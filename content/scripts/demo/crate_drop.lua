@@ -1,7 +1,9 @@
 -- Drops the crates under its node onto the pedestal, at start and every few
 -- seconds after: each child named "crate" goes back above the pedestal at an
 -- offset and tumble of its own, at rest. Their colliders fit the boxes they
--- draw. The showcase (projects/showcase) runs it on its physics demo.
+-- draw. The showcase (projects/showcase) runs it on its physics demo. On an
+-- engine built without physics, which binds no rigid body, the crates are
+-- placed at every drop all the same and stay where they are placed.
 local crate_drop = {
     properties = {
         period = 8.0, -- seconds of game time between drops
@@ -33,6 +35,11 @@ function crate_drop:on_start()
         end
     end
     self.elapsed = 0
+    -- A node's rigidbody() is bound only when the engine has physics.
+    self.has_physics = self.node.rigidbody ~= nil
+    if not self.has_physics then
+        log.info("crate drop: the engine has no physics; the crates are placed but do not fall")
+    end
     self:drop()
 end
 
@@ -42,7 +49,7 @@ function crate_drop:drop()
         -- Moving a dynamic body's node teleports the body.
         crate.position = self.pedestal + offsets[slot]
         crate.euler = tumbles[slot]
-        local body = crate:rigidbody()
+        local body = self.has_physics and crate:rigidbody()
         if body then
             body.linear_velocity = vec3(0, 0, 0)
             body.angular_velocity = vec3(0, 0, 0)
