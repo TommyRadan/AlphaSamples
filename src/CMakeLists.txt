@@ -18,14 +18,20 @@
 #   post_tint_demo  a lit sphere seen through a colour-tint post pass the
 #                 module registers before tonemap, with bloom switched off
 #                 through the renderer's pass API
+set(alpha_samples_sources
+    custom_material_demo_module.cpp
+    modules.cpp
+    post_tint_demo_module.cpp
+)
+# The native sample's gameplay is physics: it is built, and registered
+# (modules.cpp), when the engine has physics (ALPHAENGINE_WITH_PHYSICS).
+if(ALPHAENGINE_WITH_PHYSICS)
+    list(APPEND alpha_samples_sources native_sample_module.cpp)
+endif()
 alpha_add_game(AlphaSamples
     PROJECT ${PROJECT_SOURCE_DIR}/projects/showcase/project.json
     CONTENT ${PROJECT_SOURCE_DIR}/content
-    SOURCES
-        custom_material_demo_module.cpp
-        modules.cpp
-        native_sample_module.cpp
-        post_tint_demo_module.cpp
+    SOURCES ${alpha_samples_sources}
     MIN_VERSION 0.1)
 # The engine's compiler settings and warnings (libc++ under Clang, -Wall
 # -Wextra and the rest, /W4 on MSVC, ALPHAENGINE_WARNINGS_AS_ERRORS), which

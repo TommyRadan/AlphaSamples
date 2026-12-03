@@ -34,10 +34,6 @@ set(ALPHAENGINE_DEVELOPMENT_CONFIGURATION ON CACHE BOOL
 # defines, which it links with LTO when the engine's libraries are
 # compiled for it.
 set(ALPHAENGINE_LTO ON CACHE BOOL "Link-time optimisation of the first-party targets in Release")
-# The samples are plain games: they draw no editor overlay, so the engine's
-# editor, should its tree still carry one, is not built (the editor is
-# AlphaEditor's, which opens these projects).
-set(ALPHAENGINE_BUILD_EDITOR OFF CACHE BOOL "The samples use none of the editor's tools" FORCE)
 
 # The engine's source tree: the submodule alpha/ by default. Another
 # checkout of the engine builds the samples against it instead
