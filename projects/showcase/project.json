@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "AlphaEngine showcase",
+    "content_root": "../../content",
+    "startup_scene": "scenes/showcase.scene.json"
+}

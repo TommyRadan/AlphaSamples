@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2015-2026 Tomislav Radanovic
+
+# The native sample: game modules written in C++ against the engine's
+# public API (<alpha/...>), and the game's entry point (modules.cpp), which
+# offers every one of them to the application by name
+# (app::register_modules). AlphaSamples links them all, and the project it
+# runs (projects/) names the modules to install, so choosing a sample needs
+# no build change. Every other project is a scene file and Lua scripts
+# alone (content/scenes/, content/scripts/) and installs none of them:
+#
+#   custom_material_demo  a material type the module defines itself, with
+#                 shader assets from the content: spheres with rim light
+#                 and a scrolling pattern, each with an instance of its own
+#   native_sample a behaviour, a component, a system and a physics query:
+#                 crates raining onto a pad under a spinning beacon, and a
+#                 probe whose raycast marks what it sees
+#   post_tint_demo  a lit sphere seen through a colour-tint post pass the
+#                 module registers before tonemap, with bloom switched off
+#                 through the renderer's pass API
+alpha_add_game(AlphaSamples
+    PROJECT ${PROJECT_SOURCE_DIR}/projects/showcase/project.json
+    CONTENT ${PROJECT_SOURCE_DIR}/content
+    SOURCES
+        custom_material_demo_module.cpp
+        modules.cpp
+        native_sample_module.cpp
+        post_tint_demo_module.cpp
+    MIN_VERSION 0.1)
+# The engine's compiler settings and warnings (libc++ under Clang, -Wall
+# -Wextra and the rest, /W4 on MSVC, ALPHAENGINE_WARNINGS_AS_ERRORS), which
+# the samples are held to like the engine's own code.
+alpha_target_settings(AlphaSamples)
+
+# The engine's cook tool (AlphaEngine::cook), which alpha_add_game() builds
+# with every game, copied beside the runner after every link, so the
+# projects are cooked with the tool of the same build:
+# `<runner directory>/alpha_cook projects/<name> <output>`.
+add_custom_command(TARGET AlphaSamples POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:AlphaEngine::cook>" "$<TARGET_FILE_DIR:AlphaSamples>"
+    VERBATIM)
