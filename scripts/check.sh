@@ -111,6 +111,9 @@ log_dir="$repo_root/build-logs"
 mkdir -p "$log_dir"
 
 # A preset's build directory: "build" for debug, "build-<preset>" for the rest (see CMakePresets.json).
+# Every preset links the runner to the same Binaries/AlphaSamples, which a build directory's own record
+# counts as up to date after another preset has written it: remove it, so each build links its own.
+runner_output=Binaries/AlphaSamples
 build_dir_for() { if [ "$1" = debug ]; then echo build; else echo "build-$1"; fi; }
 build_dir=$(build_dir_for "$preset")
 
@@ -190,6 +193,7 @@ if [ "$run_build" = 1 ]; then
     section "configure and build ($preset)"
     targets=(AlphaSamples)
     if cmake --preset "$preset" "${launcher_args[@]}" "${engine_args[@]}" -DALPHAENGINE_WARNINGS_AS_ERRORS=ON > "$log_dir/configure-$preset.log" 2>&1; then
+        rm -f "$runner_output"
         if cmake --build "$build_dir" --target "${targets[@]}" 2>&1 | tee "$log_dir/build-$preset.log" | grep -E 'error|warning:|FAILED' | head -40; [ "${PIPESTATUS[0]}" = 0 ]; then
             record "build ($preset)" pass "${targets[*]}"
             built=1
@@ -389,7 +393,7 @@ fi
 if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
     section "configure and build (release)"
     if cmake --preset release "${launcher_args[@]}" "${engine_args[@]}" -DALPHAENGINE_WARNINGS_AS_ERRORS=ON > "$log_dir/configure-release.log" 2>&1 \
-        && cmake --build build-release --target AlphaSamples > "$log_dir/build-release.log" 2>&1; then
+        && rm -f "$runner_output" && cmake --build build-release --target AlphaSamples > "$log_dir/build-release.log" 2>&1; then
         record "build (release)" pass "AlphaSamples"
         if [ "$run_smoke" = 1 ]; then
             section "release smoke run"
