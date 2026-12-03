@@ -1,0 +1,1406 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2015-2026 Tomislav Radanovic
+
+name: CI
+
+# On a push or pull request to main the samples build against the engine
+# commit the submodule alpha/ pins. The engine's own CI calls this
+# workflow (workflow_call) with the engine commit under test, which then
+# takes alpha/'s place, and the samples' main: every job but the style
+# gates runs the samples on that engine, so a change to the engine is
+# smoke-run on every project and backend before it lands.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      engine_repository:
+        description: The repository of the engine commit to build the samples against
+        type: string
+        default: TommyRadan/AlphaEngine
+      engine_ref:
+        description: The engine commit (or ref) to build the samples against in place of the submodule's
+        type: string
+        required: true
+      samples_ref:
+        description: The samples' commit (or ref) to build
+        type: string
+        default: main
+
+# A workflow the engine's CI calls runs in the caller's context, where
+# github.workflow and github.ref are the caller's: the prefix keeps this
+# group apart from the caller's own.
+concurrency:
+  group: samples-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SOURCE_DIRS: "src"
+  CLANG_VERSION: "18"
+  VULKAN_SDK_VERSION: "1.3.296.0"
+  SCCACHE_VERSION: "0.18.0"
+  # Dev packages every Linux job that configures the tree installs: the
+  # engine builds SDL3 from source, whose CMake refuses to configure on
+  # Linux without the X11 development libraries, and calls
+  # find_package(Vulkan REQUIRED) unconditionally.
+  LINUX_DEV_PACKAGES: >-
+    cmake
+    ninja-build
+    libvulkan-dev
+    libx11-dev
+    libxext-dev
+    libxrandr-dev
+    libxcursor-dev
+    libxi-dev
+    libxfixes-dev
+    libxss-dev
+
+# Every job that configures the tree checks it out the same two steps: the
+# samples with the submodule alpha/, or, when the engine's CI calls this
+# workflow, the samples' main and the engine commit under test in alpha/'s
+# place. Every such job caches the FetchContent checkouts of the engine's
+# dependencies, one entry per OS, keyed on this repository's and the
+# engine's CMake files; each build job's own ccache / sccache cache covers
+# the compiled objects.
+
+jobs:
+  # The Linux jobs run on ubuntu-24.04, as the engine's do: the format,
+  # naming and Clang build checks are written against clang-format 18,
+  # clang-tidy 18 and Clang 18 with libc++.
+  # ---------------------------------------------------------------------------
+  # clang-format and the SPDX lines: the style gate over this repository's
+  # files. It does not compile, needs no engine, and does not run when the
+  # engine's CI calls the workflow.
+  # ---------------------------------------------------------------------------
+  format:
+    name: clang-format
+    if: ${{ !inputs.engine_ref }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format ${{ env.CLANG_VERSION }}
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format-${CLANG_VERSION}
+          sudo update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-${CLANG_VERSION} 100
+          clang-format --version
+
+      - name: Verify .clang-format is committed
+        run: test -f .clang-format
+
+      - name: Run clang-format --dry-run -Werror
+        run: |
+          set -euo pipefail
+          files=$(find ${SOURCE_DIRS} -type f \( -name '*.cpp' -o -name '*.hpp' \) -print)
+          if [ -z "${files}" ]; then
+            echo "No source files found under: ${SOURCE_DIRS}" >&2
+            exit 1
+          fi
+          echo "Checking $(echo "${files}" | wc -l) files"
+          echo "${files}" | xargs clang-format --style=file --dry-run -Werror
+
+      - name: Check SPDX licence lines
+        run: |
+          set -euo pipefail
+          # Every first-party source, build file, script and workflow must
+          # start with the SPDX identifier line (line 2 after a shebang).
+          files=$(git ls-files -- src scripts .claude/hooks CMakeLists.txt .github/workflows \
+            | grep -E '(\.(cpp|hpp|h|c|cmake|ps1|yml|sh|py)|CMakeLists\.txt)$')
+          echo "Checking $(echo "${files}" | wc -l) files"
+          failed=0
+          for file in ${files}; do
+            line_to_check=1
+            if head -1 "$file" | grep -q '^#!'; then
+              line_to_check=2
+            fi
+            if ! sed -n "${line_to_check}p" "$file" | grep -q 'SPDX-License-Identifier: MIT'; then
+              echo "Missing SPDX header: $file"
+              failed=1
+            fi
+          done
+          if [ $failed -ne 0 ]; then
+            echo "SPDX licence check failed"
+            exit 1
+          fi
+          echo "SPDX licence check passed"
+
+  # ---------------------------------------------------------------------------
+  # clang-tidy: the checks .clang-tidy enables, every finding an error, over
+  # the native sample (not the engine, which its own CI checks). Not run
+  # when the engine's CI calls the workflow.
+  # ---------------------------------------------------------------------------
+  tidy:
+    name: clang-tidy
+    if: ${{ !inputs.engine_ref }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          # The engine's alpha_target_settings passes -stdlib=libc++ to the
+          # first-party targets when the compiler is Clang, so clang-tidy
+          # needs the libc++ headers.
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} \
+            clang-${CLANG_VERSION} \
+            clang-tidy-${CLANG_VERSION} \
+            libc++-${CLANG_VERSION}-dev \
+            libc++abi-${CLANG_VERSION}-dev
+          sudo update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-${CLANG_VERSION} 100
+          sudo update-alternatives --install /usr/bin/run-clang-tidy run-clang-tidy /usr/bin/run-clang-tidy-${CLANG_VERSION} 100
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-${CLANG_VERSION} 100
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-${CLANG_VERSION} 100
+          clang-tidy --version
+
+      - name: Verify .clang-tidy is committed
+        run: test -f .clang-tidy
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      # Configure only: clang-tidy reads compile_commands.json.
+      - name: Configure (compile_commands.json)
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Run clang-tidy
+        run: |
+          set -euo pipefail
+          # Anchored to the workspace root, so nothing under alpha/ matches.
+          pattern="${GITHUB_WORKSPACE}/(src)/"
+          run-clang-tidy -p build -quiet "${pattern}"
+
+  # ---------------------------------------------------------------------------
+  # build-linux: compiles the showcases' runner (AlphaSamples, with every
+  # native sample module, and the cook tool copied beside it) with GCC and
+  # with Clang + libc++ in Debug, with warnings as errors. The smoke jobs
+  # below run what GCC builds; this job keeps the Clang + libc++ build of
+  # the samples green.
+  # ---------------------------------------------------------------------------
+  build-linux:
+    name: build (linux-${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc
+            cxx: g++
+            cmake_args: ""
+          - compiler: clang
+            cc: clang
+            cxx: clang++
+            # The engine puts its targets on libc++ under Clang, and a
+            # libc++ translation unit cannot link a libstdc++ library, so
+            # the whole tree, the fetched dependencies among it, builds
+            # against libc++.
+            cmake_args: -DCMAKE_CXX_FLAGS=-stdlib=libc++
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          case "${{ matrix.compiler }}" in
+            gcc)
+              sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache g++
+              ;;
+            clang)
+              sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache \
+                clang-${CLANG_VERSION} \
+                libc++-${CLANG_VERSION}-dev \
+                libc++abi-${CLANG_VERSION}-dev
+              sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-${CLANG_VERSION} 100
+              sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-${CLANG_VERSION} 100
+              ;;
+          esac
+          ${{ matrix.cxx }} --version
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-${{ matrix.compiler }}-debug-${{ github.sha }}
+          restore-keys: ccache-linux-${{ matrix.compiler }}-debug-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+            -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON \
+            ${{ matrix.cmake_args }}
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      - name: Verify output
+        run: |
+          set -euo pipefail
+          test -x Binaries/AlphaSamples
+          test -x Binaries/alpha_cook
+          # The project the runner runs by default: the showcase.
+          test -f Binaries/project.json
+
+  # ---------------------------------------------------------------------------
+  # smoke: runs the Debug runner headlessly under Xvfb, on Mesa's software
+  # Vulkan implementation (lavapipe) with the Khronos validation layer, for
+  # a bounded number of frames (--frames), failing on any [ERR] or [FTL]
+  # line (--fail-on-error), so a validation message, not only a crash,
+  # fails CI. The default project runs twice, with the layer's default
+  # checks and with synchronization validation added, which catches a
+  # missing barrier the default checks miss, then with the async compute
+  # passes forced to run as async work on lavapipe's single queue; every
+  # other project under projects/ then runs the same two ways, for fewer
+  # frames. The plain entry then cooks and runs the crate, streaming and
+  # lod projects, and runs the install folder from where it is moved to.
+  # Every run records the shader variants it compiled, and a variant that
+  # neither the engine's manifest nor the runner's lists fails the job: a
+  # Release build, which compiles none at run time, would fail on it.
+  #
+  # The second entry repeats the runs under AddressSanitizer +
+  # UndefinedBehaviorSanitizer. Its leak check reads
+  # .github/lsan-suppressions.txt, which covers the state libX11 keeps in
+  # its own globals: SDL unloads the library at shutdown, so that state is
+  # unreachable by the time LeakSanitizer runs.
+  # ---------------------------------------------------------------------------
+  smoke:
+    name: smoke (linux vulkan ${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: plain
+            cmake_args: ""
+          - name: asan+ubsan
+            cmake_args: -DALPHAENGINE_SANITIZE=address,undefined
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
+      ALPHAENGINE_GRAPHICS_BACKEND: vulkan
+      SDL_AUDIO_DRIVER: dummy
+      ASAN_OPTIONS: detect_leaks=1
+      LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan-suppressions.txt:print_suppressions=0
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      ALPHAENGINE_SHADER_VARIANTS_OUT: ${{ github.workspace }}/shader-variants.jsonl
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache g++ \
+            mesa-vulkan-drivers vulkan-validationlayers xvfb
+          g++ --version
+
+      # GCC 13's libasan aborts at startup ("unexpected memory mapping") when
+      # the kernel randomises mmap with more than 28 bits of entropy; only
+      # the sanitizer entry links libasan.
+      - name: Limit mmap randomisation for the sanitizer runtime
+        if: matrix.name == 'asan+ubsan'
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      # Keyed on the entry: the sanitizers change every object file.
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-smoke-${{ matrix.name }}-debug-${{ github.sha }}
+          restore-keys: ccache-linux-smoke-${{ matrix.name }}-debug-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON \
+            ${{ matrix.cmake_args }}
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      # A smaller window than the engine's default keeps lavapipe's
+      # software rasterizer inside the timeout.
+      - name: Smoke run (validation)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-validation.log
+
+      - name: Smoke run (synchronization validation)
+        timeout-minutes: 8
+        env:
+          VK_LAYER_ENABLES: VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
+        run: |
+          set -euo pipefail
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-sync-validation.log
+
+      # Lavapipe has a single queue, so the frame graph's async compute
+      # passes would record in place; forcing them to run as async work on
+      # the graphics queue checks the cross-queue synchronisation the
+      # frame graph sets up, under synchronization validation.
+      - name: Smoke run (async compute, synchronization validation)
+        timeout-minutes: 8
+        env:
+          VK_LAYER_ENABLES: VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
+          ALPHAENGINE_ASYNC_COMPUTE: "on"
+        run: |
+          set -euo pipefail
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-async-compute.log
+
+      - name: Smoke run (every other project)
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          sync_validation=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
+          for project in projects/*/; do
+            name=$(basename "${project}")
+            if [ "${name}" = showcase ]; then
+              continue
+            fi
+            echo "::group::${name}"
+            xvfb-run -a ./Binaries/AlphaSamples --project "${project}" \
+              --width 640 --height 360 --frames 120 --fail-on-error \
+              2>&1 | tee "smoke-project-${name}.log"
+            echo "::endgroup::"
+            echo "::group::${name} (synchronization validation)"
+            VK_LAYER_ENABLES=${sync_validation} xvfb-run -a ./Binaries/AlphaSamples --project "${project}" \
+              --width 640 --height 360 --frames 120 --fail-on-error \
+              2>&1 | tee "smoke-project-${name}-sync.log"
+            echo "::endgroup::"
+          done
+
+      # The cooked build: alpha_cook cooks the crate project, whose scene
+      # draws a glTF model with a PNG texture, into a directory that must
+      # hold neither, and the runner runs it from there; then cooks it
+      # again packed into an archive, which the engine mounts as its
+      # content root; then cooks the streaming demo and runs it, with
+      # synchronization validation, while its textures stream, and the
+      # level-of-detail demo, whose meshes draw the levels the cook builds.
+      - name: Smoke run (cooked projects)
+        if: matrix.name == 'plain'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          ./Binaries/alpha_cook projects/crate "${RUNNER_TEMP}/cooked-crate" 2>&1 | tee cook-crate.log
+          if find "${RUNNER_TEMP}/cooked-crate" -type f \( -name '*.gltf' -o -name '*.glb' -o -name '*.bin' -o -name '*.png' \) \
+              | grep .; then
+            echo "::error::the cooked content holds source files"
+            exit 1
+          fi
+          xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-crate" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-crate.log
+          ./Binaries/alpha_cook --archive projects/crate "${RUNNER_TEMP}/cooked-crate-archive" 2>&1 | tee cook-crate-archive.log
+          test -f "${RUNNER_TEMP}/cooked-crate-archive/content.apak"
+          test ! -e "${RUNNER_TEMP}/cooked-crate-archive/content"
+          xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-crate-archive" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-crate-archive.log
+          # The streaming demo cooked: its textures stream by screen size within the project's budget.
+          ./Binaries/alpha_cook --archive projects/streaming "${RUNNER_TEMP}/cooked-streaming" 2>&1 | tee cook-streaming.log
+          VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT \
+            xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streaming" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-streaming.log
+          # The level-of-detail demo cooked: its meshes draw the levels the cook builds.
+          ./Binaries/alpha_cook --archive projects/lod "${RUNNER_TEMP}/cooked-lod" 2>&1 | tee cook-lod.log
+          xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-lod" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-lod.log
+
+      # The install folder (alpha_package_game()) must run wherever it is
+      # moved: install to a temporary prefix, move the folder, and run the
+      # moved executable from inside it on the default project and on one
+      # other project, with the shader override off so nothing is read
+      # from the checkout. Once is enough, so only the plain entry runs it.
+      - name: Smoke run (moved install)
+        if: matrix.name == 'plain'
+        timeout-minutes: 8
+        env:
+          ALPHAENGINE_SHADER_DIR: "off"
+        run: |
+          set -euo pipefail
+          cmake --install build --prefix "${RUNNER_TEMP}/samples-install"
+          mv "${RUNNER_TEMP}/samples-install" "${RUNNER_TEMP}/samples-moved"
+          cd "${RUNNER_TEMP}/samples-moved"
+          test -f content/engine/fonts/DejaVuSans-ascii.ttf
+          test -f projects/showcase/project.json
+          xvfb-run -a ./AlphaSamples --width 640 --height 360 --frames 60 --fail-on-error \
+            2>&1 | tee "${GITHUB_WORKSPACE}/smoke-install-default.log"
+          xvfb-run -a ./AlphaSamples --project projects/fog --width 640 --height 360 --frames 60 --fail-on-error \
+            2>&1 | tee "${GITHUB_WORKSPACE}/smoke-install-fog.log"
+
+      # Every run above recorded the shader variants it compiled
+      # (ALPHAENGINE_SHADER_VARIANTS_OUT); one that neither the engine's
+      # manifest (alpha/shaders/variants.json) nor the runner's
+      # (projects/showcase/variants.json) lists is one a Release build,
+      # which compiles none at run time, would fail on.
+      - name: Shader variants
+        run: python3 alpha/scripts/record_shader_variants.py --check --game projects/showcase shader-variants.jsonl
+
+      - name: Upload smoke logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-${{ matrix.name }}
+          path: smoke-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # smoke-release: builds the runner in Release, where asserts are compiled
+  # out and the optimiser can expose undefined behaviour the Debug build
+  # hides, and runs the default project headlessly on lavapipe for 300
+  # frames and every other project for 120. The validation layer stays
+  # off, as in a shipped build; a non-zero exit or any [ERR] / [FTL] line
+  # fails the step, as does a run that loads the shader compiler: a Release
+  # build runs on the shader variants it compiled, and one it lacks fails
+  # the run.
+  # ---------------------------------------------------------------------------
+  smoke-release:
+    name: smoke (linux vulkan release)
+    runs-on: ubuntu-24.04
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      ALPHAENGINE_GRAPHICS_BACKEND: vulkan
+      SDL_AUDIO_DRIVER: dummy
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache g++ \
+            mesa-vulkan-drivers xvfb
+          g++ --version
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-smoke-release-${{ github.sha }}
+          restore-keys: ccache-linux-smoke-release-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      - name: Smoke run (release)
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-release.log
+          for dir in projects/*/; do
+            project=$(basename "$dir")
+            [ "$project" = showcase ] && continue
+            xvfb-run -a ./Binaries/AlphaSamples --project "projects/$project" \
+              --width 640 --height 360 --frames 120 --fail-on-error \
+              2>&1 | tee "smoke-release-$project.log"
+          done
+          if grep -l 'Shader compiler: DXC from' smoke-release*.log; then
+            echo "::error::a Release run loaded the shader compiler"
+            exit 1
+          fi
+
+      - name: Upload smoke log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-release
+          path: smoke-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # smoke-shared: builds the runner on the engine as one shared library
+  # (ALPHAENGINE_SHARED, libAlphaEngine.so) in Debug and runs it headlessly
+  # on lavapipe with the Khronos validation layer: the default project for
+  # 300 frames, then the native sample, whose game modules live in the
+  # executable and reach the engine through the library's exports, for
+  # 120.
+  # ---------------------------------------------------------------------------
+  smoke-shared:
+    name: smoke (linux vulkan shared)
+    runs-on: ubuntu-24.04
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
+      ALPHAENGINE_GRAPHICS_BACKEND: vulkan
+      SDL_AUDIO_DRIVER: dummy
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache g++ \
+            mesa-vulkan-drivers vulkan-validationlayers xvfb
+          g++ --version
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-smoke-shared-debug-${{ github.sha }}
+          restore-keys: ccache-linux-smoke-shared-debug-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON \
+            -DALPHAENGINE_SHARED=ON
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      - name: Smoke run (shared engine, validation)
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          if ! ldd ./Binaries/AlphaSamples | grep -q 'libAlphaEngine\.so => '; then
+            echo "::error::AlphaSamples does not load libAlphaEngine.so"
+            exit 1
+          fi
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-shared.log
+          xvfb-run -a ./Binaries/AlphaSamples --project projects/native_sample \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-shared-native_sample.log
+
+      - name: Upload smoke log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-shared
+          path: smoke-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # build-windows: MSVC (Debug, Development, Release) with the Vulkan SDK
+  # from the LunarG installer at a pinned version, through Ninja and
+  # sccache, as the engine's own Windows job builds. It checks that a
+  # Debug or Development build carries the Khronos validation layer and the
+  # shader compiler beside the runner, then installs and packages the
+  # runner and checks the folder: the executable, the showcase's project
+  # and cooked content (the engine content it uses among it), every
+  # project, the MSVC runtime outside Debug, the shader compiler's library
+  # (which the Direct3D 12 backend reflects its shaders with) and the
+  # validation layer outside Release.
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: build (windows-msvc ${{ matrix.configuration }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Development, Release]
+    env:
+      SCCACHE_DIR: ${{ github.workspace }}\.sccache
+      SCCACHE_CACHE_SIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install Vulkan SDK
+        shell: pwsh
+        run: |
+          $version = "${env:VULKAN_SDK_VERSION}"
+          $url = "https://sdk.lunarg.com/sdk/download/$version/windows/VulkanSDK-$version-Installer.exe"
+          Write-Host "Downloading Vulkan SDK $version from $url"
+          # The LunarG download occasionally drops mid-transfer, so retry
+          # with backoff.
+          $maxAttempts = 4
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+          {
+            try
+            {
+              Invoke-WebRequest -Uri $url -OutFile VulkanSDK.exe -UseBasicParsing
+              break
+            }
+            catch
+            {
+              if ($attempt -eq $maxAttempts) { throw }
+              $delay = [math]::Pow(2, $attempt)
+              Write-Host "Download attempt $attempt failed: $($_.Exception.Message). Retrying in $delay s..."
+              Start-Sleep -Seconds $delay
+            }
+          }
+          Start-Process -FilePath .\VulkanSDK.exe `
+            -ArgumentList "--accept-licenses","--default-answer","--confirm-command","install" `
+            -Wait -NoNewWindow
+          $sdk = "C:\VulkanSDK\$version"
+          if (-not (Test-Path $sdk)) { throw "Vulkan SDK install failed: $sdk missing" }
+          "VULKAN_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$sdk\Bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          Write-Host "Installed Vulkan SDK at $sdk"
+
+      - name: Install sccache
+        shell: pwsh
+        run: |
+          $version = "${env:SCCACHE_VERSION}"
+          $archive = "sccache-v$version-x86_64-pc-windows-msvc"
+          $url = "https://github.com/mozilla/sccache/releases/download/v$version/$archive.zip"
+          $maxAttempts = 4
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+          {
+            try
+            {
+              Invoke-WebRequest -Uri $url -OutFile sccache.zip -UseBasicParsing
+              break
+            }
+            catch
+            {
+              if ($attempt -eq $maxAttempts) { throw }
+              Start-Sleep -Seconds ([math]::Pow(2, $attempt))
+            }
+          }
+          Expand-Archive -Path sccache.zip -DestinationPath sccache-extracted
+          $sccacheDir = (Resolve-Path "sccache-extracted\$archive").Path
+          if (-not (Test-Path "$sccacheDir\sccache.exe")) { throw "sccache.exe missing after extraction" }
+          $sccacheDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-windows-msvc-${{ matrix.configuration }}-${{ github.sha }}
+          restore-keys: sccache-windows-msvc-${{ matrix.configuration }}-
+
+      - name: Configure (MSVC)
+        shell: pwsh
+        run: |
+          $ciArgs = @()
+          if ('${{ matrix.configuration }}' -ne 'Release')
+          {
+            # /Zi shares one PDB through mspdbsrv, which sccache cannot key
+            # per object; /Z7 embeds the debug information in each object.
+            $ciArgs = @('-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded')
+          }
+          cmake -S . -B build `
+            -G Ninja `
+            -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} `
+            -DCMAKE_C_COMPILER=cl `
+            -DCMAKE_CXX_COMPILER=cl `
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON `
+            @ciArgs
+          if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake --build build --target AlphaSamples
+          if ($LASTEXITCODE -ne 0) { throw "cmake build failed" }
+
+      - name: Verify output
+        shell: pwsh
+        run: |
+          foreach ($f in @("Binaries\AlphaSamples.exe", "Binaries\alpha_cook.exe", "Binaries\project.json")) {
+            if (-not (Test-Path $f)) { throw "Missing $f" }
+          }
+
+      - name: Check the run-time files beside the executable
+        if: matrix.configuration != 'Release'
+        shell: pwsh
+        run: |
+          $files = @(
+            "Binaries\VkLayer_khronos_validation.dll",
+            "Binaries\VkLayer_khronos_validation.json",
+            "Binaries\dxcompiler.dll"
+          )
+          foreach ($f in $files) {
+            if (-not (Test-Path $f)) { throw "Missing $f" }
+            Write-Host "Found $f"
+          }
+
+      - name: Install and package
+        shell: pwsh
+        run: |
+          cmake --install build --prefix install-test
+          if ($LASTEXITCODE -ne 0) { throw "cmake --install failed" }
+          $expected = @("AlphaSamples.exe", "project.json", "content", "projects\showcase\project.json", "content\engine\fonts\DejaVuSans-ascii.ttf", "dxcompiler.dll")
+          if ("${{ matrix.configuration }}" -ne "Release") {
+            $expected += "VkLayer_khronos_validation.json"
+          } else {
+            if (Test-Path "install-test\VkLayer_khronos_validation.json") { throw "Release install carries the validation layer" }
+          }
+          if ("${{ matrix.configuration }}" -ne "Debug") {
+            $expected += "vcruntime140.dll"
+          }
+          foreach ($f in $expected) {
+            if (-not (Test-Path (Join-Path "install-test" $f))) { throw "Missing install-test\$f" }
+          }
+          Get-ChildItem install-test | ForEach-Object { Write-Host $_.Name }
+          cmake --build build --target package
+          if ($LASTEXITCODE -ne 0) { throw "cpack failed" }
+          Get-ChildItem build\packages\*.zip | ForEach-Object { Write-Host "$($_.Name) ($($_.Length) bytes)" }
+
+      - name: Upload the package (Release)
+        if: matrix.configuration == 'Release' && !inputs.engine_ref
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlphaSamples-windows-Release
+          path: build/packages/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # smoke-windows-d3d12: the Direct3D 12 backend's smoke run on WARP,
+  # Windows' software rasterizer, with the Direct3D 12 debug layer on,
+  # which routes every debug-layer error to the log as an [ERR] line;
+  # --fail-on-error fails the run on any [ERR] / [FTL] line or a non-zero
+  # exit. The debug layer comes with Windows' Graphics Tools optional
+  # feature, which the runner image leaves out, so the job installs it
+  # first, and checks the log for the lines that say the run was on WARP
+  # with the layer on. The default project runs for 120 frames, every
+  # other project for 60.
+  # ---------------------------------------------------------------------------
+  smoke-windows-d3d12:
+    name: smoke (windows d3d12)
+    runs-on: windows-latest
+    env:
+      SCCACHE_DIR: ${{ github.workspace }}\.sccache
+      SCCACHE_CACHE_SIZE: 1G
+      SDL_AUDIO_DRIVER: dummy
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install the Direct3D 12 debug layer (Graphics Tools)
+        shell: pwsh
+        run: |
+          $name = "Tools.Graphics.DirectX~~~~0.0.1.0"
+          $capability = Get-WindowsCapability -Online -Name $name
+          Write-Host "Graphics Tools: $($capability.State)"
+          if ($capability.State -ne "Installed")
+          {
+            Add-WindowsCapability -Online -Name $name | Out-Host
+          }
+          $layer = Join-Path $env:SystemRoot "System32\d3d12SDKLayers.dll"
+          if (-not (Test-Path $layer)) { throw "The Direct3D 12 debug layer is missing: $layer" }
+          Write-Host "Found $layer"
+
+      - name: Install Vulkan SDK
+        shell: pwsh
+        run: |
+          $version = "${env:VULKAN_SDK_VERSION}"
+          $url = "https://sdk.lunarg.com/sdk/download/$version/windows/VulkanSDK-$version-Installer.exe"
+          $maxAttempts = 4
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+          {
+            try
+            {
+              Invoke-WebRequest -Uri $url -OutFile VulkanSDK.exe -UseBasicParsing
+              break
+            }
+            catch
+            {
+              if ($attempt -eq $maxAttempts) { throw }
+              Start-Sleep -Seconds ([math]::Pow(2, $attempt))
+            }
+          }
+          Start-Process -FilePath .\VulkanSDK.exe `
+            -ArgumentList "--accept-licenses","--default-answer","--confirm-command","install" `
+            -Wait -NoNewWindow
+          $sdk = "C:\VulkanSDK\$version"
+          if (-not (Test-Path $sdk)) { throw "Vulkan SDK install failed: $sdk missing" }
+          "VULKAN_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$sdk\Bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install sccache
+        shell: pwsh
+        run: |
+          $version = "${env:SCCACHE_VERSION}"
+          $archive = "sccache-v$version-x86_64-pc-windows-msvc"
+          $url = "https://github.com/mozilla/sccache/releases/download/v$version/$archive.zip"
+          $maxAttempts = 4
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+          {
+            try
+            {
+              Invoke-WebRequest -Uri $url -OutFile sccache.zip -UseBasicParsing
+              break
+            }
+            catch
+            {
+              if ($attempt -eq $maxAttempts) { throw }
+              Start-Sleep -Seconds ([math]::Pow(2, $attempt))
+            }
+          }
+          Expand-Archive -Path sccache.zip -DestinationPath sccache-extracted
+          $sccacheDir = (Resolve-Path "sccache-extracted\$archive").Path
+          if (-not (Test-Path "$sccacheDir\sccache.exe")) { throw "sccache.exe missing after extraction" }
+          $sccacheDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-windows-msvc-d3d12-smoke-${{ github.sha }}
+          restore-keys: |
+            sccache-windows-msvc-d3d12-smoke-
+            sccache-windows-msvc-Debug-
+
+      - name: Configure (MSVC Debug)
+        shell: pwsh
+        run: |
+          cmake -S . -B build `
+            -G Ninja `
+            -DCMAKE_BUILD_TYPE=Debug `
+            -DCMAKE_C_COMPILER=cl `
+            -DCMAKE_CXX_COMPILER=cl `
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded `
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON
+          if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
+
+      - name: Build the runner
+        shell: pwsh
+        run: |
+          cmake --build build --target AlphaSamples
+          if ($LASTEXITCODE -ne 0) { throw "cmake build failed" }
+
+      - name: Smoke run (d3d12, WARP, debug layer)
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          .\Binaries\AlphaSamples.exe --backend d3d12 --d3d12-adapter warp --d3d12-debug-layer on `
+            --width 640 --height 360 --frames 120 --fail-on-error 2>&1 | Tee-Object -FilePath smoke-d3d12.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) { throw "the smoke run exited with $code" }
+          $log = Get-Content smoke-d3d12.log -Raw
+          if ($log -notmatch "d3d12: debug layer enabled") { throw "the run did not enable the Direct3D 12 debug layer" }
+          if ($log -notmatch "d3d12: adapter '.*' \(software\)") { throw "the run did not render on WARP" }
+
+      - name: Smoke run every other project (d3d12, WARP, debug layer)
+        timeout-minutes: 45
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($project in Get-ChildItem projects -Directory) {
+            if ($project.Name -eq "showcase") { continue }
+            $log = "smoke-d3d12-$($project.Name).log"
+            Write-Host "::group::$($project.Name)"
+            .\Binaries\AlphaSamples.exe --project $project.FullName --backend d3d12 --d3d12-adapter warp `
+              --d3d12-debug-layer on --width 640 --height 360 --frames 60 --fail-on-error 2>&1 |
+              Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -ne 0) { $failed += "$($project.Name) (exit $code)" }
+          }
+          if ($failed.Count -ne 0) { throw "these projects failed on d3d12: $($failed -join ', ')" }
+
+      - name: Upload smoke log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-windows-d3d12
+          path: smoke-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # build-macos: Apple Clang (Debug, Development, Release) on an arm64 macOS
+  # runner against the LunarG macOS SDK (the Vulkan loader, MoltenVK and
+  # DXC), building the runner (and the cook tool beside it) with ccache.
+  # ---------------------------------------------------------------------------
+  build-macos:
+    name: build (macos ${{ matrix.configuration }})
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Development, Release]
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install Ninja and ccache
+        run: |
+          set -euxo pipefail
+          brew install ninja ccache
+          cmake --version
+          clang++ --version
+
+      - name: Install Vulkan SDK
+        run: |
+          set -euo pipefail
+          url="https://sdk.lunarg.com/sdk/download/${VULKAN_SDK_VERSION}/mac/vulkansdk-macos-${VULKAN_SDK_VERSION}.zip"
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 2 --output "${RUNNER_TEMP}/vulkansdk.zip" "${url}"
+          unzip -q "${RUNNER_TEMP}/vulkansdk.zip" -d "${RUNNER_TEMP}/vulkansdk-installer"
+          app=$(find "${RUNNER_TEMP}/vulkansdk-installer" -maxdepth 1 -name 'InstallVulkan*.app' | head -1)
+          if [ -z "${app}" ]; then
+            echo "No InstallVulkan*.app in the SDK archive" >&2
+            exit 1
+          fi
+          root="${HOME}/VulkanSDK/${VULKAN_SDK_VERSION}"
+          "${app}/Contents/MacOS/$(basename "${app}" .app)" \
+            --root "${root}" --accept-licenses --default-answer --confirm-command install copy_only=1
+          sdk="${root}/macOS"
+          if [ ! -f "${sdk}/include/vulkan/vulkan.h" ]; then
+            echo "Vulkan SDK install failed: ${sdk}/include/vulkan/vulkan.h missing" >&2
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-macos-appleclang-${{ matrix.configuration }}-${{ github.sha }}
+          restore-keys: ccache-macos-appleclang-${{ matrix.configuration }}-
+
+      # SDL3 and Jolt build with precompiled headers, which ccache does not
+      # cache; without them every compile is cacheable.
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      - name: Verify output
+        run: |
+          set -euo pipefail
+          test -x Binaries/AlphaSamples
+          test -x Binaries/alpha_cook
+          test -f Binaries/project.json
+
+      - name: Compiler cache statistics
+        if: always()
+        run: ccache --show-stats --verbose
+
+  # ---------------------------------------------------------------------------
+  # smoke-macos-metal: runs the Debug runner on the Metal backend, on the
+  # runner's Metal device, with Metal's API validation layer and shader
+  # validation on: the default project for 300 frames and every other
+  # project for 120. --fail-on-error fails a run on any [ERR] / [FTL] line,
+  # which includes a command buffer that completed with an error; the
+  # validation layer aborts the process on an error and logs a warning
+  # (MTL_DEBUG_LAYER_WARNING_MODE=nslog), which fails the job unless the
+  # allowlist of the validation-messages step names it. The log must also
+  # show the Metal device coming up, so a silent fallback to another
+  # backend fails the job.
+  # ---------------------------------------------------------------------------
+  smoke-macos-metal:
+    name: smoke (macos metal)
+    runs-on: macos-15
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      MTL_DEBUG_LAYER: "1"
+      MTL_DEBUG_LAYER_WARNING_MODE: nslog
+      MTL_SHADER_VALIDATION: "1"
+      SDL_AUDIO_DRIVER: dummy
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install Ninja and ccache
+        run: |
+          set -euxo pipefail
+          brew install ninja ccache
+          cmake --version
+          clang++ --version
+
+      # The configure needs the Vulkan SDK on every platform (the Vulkan
+      # backend is always built, and DXC comes from it).
+      - name: Install Vulkan SDK
+        run: |
+          set -euo pipefail
+          url="https://sdk.lunarg.com/sdk/download/${VULKAN_SDK_VERSION}/mac/vulkansdk-macos-${VULKAN_SDK_VERSION}.zip"
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 2 --output "${RUNNER_TEMP}/vulkansdk.zip" "${url}"
+          unzip -q "${RUNNER_TEMP}/vulkansdk.zip" -d "${RUNNER_TEMP}/vulkansdk-installer"
+          app=$(find "${RUNNER_TEMP}/vulkansdk-installer" -maxdepth 1 -name 'InstallVulkan*.app' | head -1)
+          if [ -z "${app}" ]; then
+            echo "No InstallVulkan*.app in the SDK archive" >&2
+            exit 1
+          fi
+          root="${HOME}/VulkanSDK/${VULKAN_SDK_VERSION}"
+          "${app}/Contents/MacOS/$(basename "${app}" .app)" \
+            --root "${root}" --accept-licenses --default-answer --confirm-command install copy_only=1
+          sdk="${root}/macOS"
+          if [ ! -f "${sdk}/include/vulkan/vulkan.h" ]; then
+            echo "Vulkan SDK install failed: ${sdk}/include/vulkan/vulkan.h missing" >&2
+            exit 1
+          fi
+          echo "VULKAN_SDK=${sdk}" >> "${GITHUB_ENV}"
+          echo "${sdk}/bin" >> "${GITHUB_PATH}"
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/_deps/*-src
+            build/_deps/*-subbuild
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
+          restore-keys: fetchcontent-${{ runner.os }}-
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-macos-smoke-metal-debug-${{ github.sha }}
+          restore-keys: |
+            ccache-macos-smoke-metal-debug-
+            ccache-macos-appleclang-Debug-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON
+
+      - name: Build the runner
+        run: cmake --build build --target AlphaSamples
+
+      - name: Metal device
+        run: system_profiler SPDisplaysDataType || true
+
+      # A small window keeps the run short on the runner's virtual GPU.
+      - name: Smoke run (Metal, API and shader validation)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          ./Binaries/AlphaSamples --backend metal \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-metal.log
+          if ! grep -q "metal: device '" smoke-metal.log; then
+            echo "The run did not bring the Metal device up" >&2
+            exit 1
+          fi
+
+      - name: Smoke run (Metal, every project)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          for project in projects/*/; do
+            name=$(basename "${project}")
+            if [ "${name}" = showcase ]; then
+              continue
+            fi
+            echo "::group::${name}"
+            ./Binaries/AlphaSamples --backend metal --project "${project}" \
+              --width 640 --height 360 --frames 120 --fail-on-error \
+              2>&1 | tee "smoke-metal-${name}.log"
+            echo "::endgroup::"
+          done
+
+      # The validation layer aborts on an error but only logs a warning,
+      # through NSLog to stderr, where --fail-on-error does not see it. Each
+      # such message is an NSLog line, "<date> <time> AlphaSamples[pid:tid]
+      # <text>", whose text names the check ("Set Vertex Bytes Validation")
+      # with the finding on the next line; any message the allowlist does
+      # not name fails the job, with the count of each kind. The allowlist
+      # holds only performance hints a correct frame can trip:
+      # - the layer's own banners;
+      # - a pass that only clears or loads its attachments, with no draw;
+      # - Dear ImGui's Metal backend, should a run draw the engine's
+      #   overlay: it sets its viewport, scissor, texture and vertex buffer
+      #   offset for every draw command whether or not they changed.
+      - name: Metal validation messages
+        run: |
+          set -euo pipefail
+          allowed='^(Metal (API|GPU) Validation Enabled'
+          allowed+='|End Encoding Validation: endEncoding without draw\.'
+          allowed+='|Viewport Validation: redundant setViewport\.'
+          allowed+='|Set Scissor Rect Validation: redundant setScissorRect\.'
+          allowed+='|redundant setting of <AppleParavirt(Texture|Buffer): 0x[0-9a-f]+>'
+          allowed+='|Set Vertex Buffer Offset Validation: unused binding in encoder at buffer index 0\.)$'
+          messages=$(awk '
+            /AlphaSamples\[[0-9]+:[0-9]+\] / {
+              sub(/.*AlphaSamples\[[0-9]+:[0-9]+\] /, "")
+              sub(/[ \t\r]+$/, "")
+              if ($0 ~ / Validation$/ && (getline detail) > 0) {
+                sub(/[ \t\r]+$/, "", detail)
+                print $0 ": " detail
+              } else {
+                print $0
+              }
+            }' smoke-metal*.log | grep -vE -- "${allowed}" | sort | uniq -c | sort -rn || true)
+          if [ -n "${messages}" ]; then
+            echo "Metal validation reported, by count:" >&2
+            echo "${messages}" | head -50 >&2
+            exit 1
+          fi
+
+      # The logs and the engine's crash reports, whose stack names the
+      # call a validation abort came from.
+      - name: Upload smoke log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-macos-metal
+          path: |
+            smoke-*.log
+            ~/Library/Application Support/AlphaEngine/AlphaEngine/crashes/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Compiler cache statistics
+        if: always()
+        run: ccache --show-stats --verbose
