@@ -29,6 +29,33 @@ cmake --build build --target AlphaSamples
 | `lod` | levels of detail the cook builds, once cooked |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
-`cmake --install build --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
+`cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
+
+## Starting a new game
+
+`hello_world/` is the smallest complete game: a project (`project.json`) whose startup scene (`content/scenes/main.scene.json`) runs a Lua script (`content/scripts/hello.lua`), and a game module in C++ (`src/hello_world.cpp`), built with its own `CMakeLists.txt`. Start a game from a copy of it, with the engine as its git submodule `alpha/`:
+
+```
+mkdir my_game && cd my_game
+git init
+cp -R <AlphaSamples>/hello_world/. .
+git submodule add https://github.com/TommyRadan/AlphaEngine alpha
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+./build/HelloWorld
+```
+
+`HelloWorld` (`build\HelloWorld.exe` on Windows) runs the project's startup scene: a turning cube under a "Hello, world" label, and a sphere the C++ module adds. The engine's build dependencies apply (the Vulkan SDK, and on Linux the X11 development libraries). `git -C alpha checkout <commit>` pins the engine to a commit of its `master`; `-DALPHAENGINE_DIR=<dir>` builds against an engine checkout elsewhere instead of `alpha/`.
+
+To package it, configure a Release build and build its `package` target:
+
+```
+cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release --target package
+```
+
+`build-release/packages/HelloWorld-0.1.0-<system>.zip` holds the executable and its cooked content, which run wherever the archive is unpacked, with no shader compiler and no engine checkout.
+
+Then make it your game: rename the game in `CMakeLists.txt` (`project()`, `alpha_add_game()`, `alpha_package_game()`) and `project.json`, add scenes and scripts under `content/`, and game modules under `src/` (each listed among the `SOURCES` and registered in `app::register_modules`, and named in the project's `modules`). A game written in Lua alone drops `src/`, the `SOURCES` and the `modules`.
 
 See `CLAUDE.md` for the layout, the checks (`scripts/check.sh`) and the conventions.
