@@ -76,10 +76,18 @@ add_subdirectory(src)
 # the showcase's content cooked by alpha_cook as the project it runs with
 # no arguments, and every project under projects/ beside it, whose
 # ../../content content roots reach the cooked content/ (see
-# alpha/cmake/packaging.cmake). `cmake --install build --prefix <dir>`
-# stages it, `cmake --build build --target package` zips it into
-# build/packages/.
+# alpha/cmake/packaging.cmake). Each game's files are an install
+# component of its name: `cmake --install build --component AlphaSamples
+# --prefix <dir>` stages it, `cmake --build build --target package` zips
+# each game into build/packages/.
 alpha_package_game(AlphaSamples PROJECTS "${PROJECT_SOURCE_DIR}/projects")
+
+# Hello world, the smallest complete game, the one to copy to start a new
+# game: a game of its own (hello_world/CMakeLists.txt), built here on the
+# samples' engine and, copied out with the engine as its submodule, on
+# its own. Its executable goes to build/hello_world/, beside its own
+# project.json.
+add_subdirectory(hello_world)
 
 # Binaries/ at the top level, as the engine's own top-level build writes
 # its executables there.

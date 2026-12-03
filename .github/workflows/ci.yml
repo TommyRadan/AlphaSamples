@@ -509,7 +509,7 @@ jobs:
           ALPHAENGINE_SHADER_DIR: "off"
         run: |
           set -euo pipefail
-          cmake --install build --prefix "${RUNNER_TEMP}/samples-install"
+          cmake --install build --component AlphaSamples --prefix "${RUNNER_TEMP}/samples-install"
           mv "${RUNNER_TEMP}/samples-install" "${RUNNER_TEMP}/samples-moved"
           cd "${RUNNER_TEMP}/samples-moved"
           test -f content/engine/fonts/DejaVuSans-ascii.ttf
@@ -902,7 +902,7 @@ jobs:
       - name: Install and package
         shell: pwsh
         run: |
-          cmake --install build --prefix install-test
+          cmake --install build --component AlphaSamples --prefix install-test
           if ($LASTEXITCODE -ne 0) { throw "cmake --install failed" }
           $expected = @("AlphaSamples.exe", "project.json", "content", "projects\showcase\project.json", "content\engine\fonts\DejaVuSans-ascii.ttf", "dxcompiler.dll")
           if ("${{ matrix.configuration }}" -ne "Release") {
@@ -926,7 +926,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AlphaSamples-windows-Release
-          path: build/packages/*.zip
+          path: build/packages/*-AlphaSamples.zip
           if-no-files-found: error
           retention-days: 14
 
