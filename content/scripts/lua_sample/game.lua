@@ -16,6 +16,9 @@ local game = {
 }
 
 local crate_layer = 1
+-- The goal's centre, and the probe rays' direction, straight down: built once, not every frame.
+local goal_centre = vec3(2, 0, 0.5)
+local down = vec3(0, 0, -1)
 local crate_mesh = "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent"
 local ground_mesh = "plane:20x20:1x1:position_uv_normal_tangent"
 -- The engine's built-in font (engine_content/ in the engine's tree), read through the engine:/ prefix.
@@ -46,7 +49,7 @@ function game:build_world()
 
     -- A trigger: crates falling into it score.
     local goal = scene:create_node("goal")
-    goal.position = vec3(2, 0, 0.5)
+    goal.position = goal_centre
     goal:add_component("collider", { fit_to_mesh = false, half_extents = vec3(1.5, 1.5, 0.5), trigger = true })
 
     -- The beacon beside the goal, from its prefab: it flares up when a crate scores.
@@ -188,7 +191,6 @@ function game:on_update(dt)
     -- A probe ray sweeping a circle above the ground: what does it see first, and how far down is the ground?
     local t = time.total
     local origin = vec3(2 + 3 * math.cos(t * 0.7), 3 * math.sin(t * 0.7), 8)
-    local down = vec3(0, 0, -1)
     local hit = physics.raycast(origin, down, 20)
     local floor = physics.raycast(origin, down, 20, 1 << 0)
     if hit then
@@ -196,7 +198,7 @@ function game:on_update(dt)
     else
         self.probe = "nothing"
     end
-    local near_goal = #physics.overlap_sphere(vec3(2, 0, 0.5), 2, 1 << crate_layer)
+    local near_goal = #physics.overlap_sphere(goal_centre, 2, 1 << crate_layer)
 
     if self.status then
         local text = string.format("crates %d  landed %d  scored %d  near goal %d  probe: %s%s",

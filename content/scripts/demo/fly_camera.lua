@@ -6,9 +6,10 @@
 -- actions this script binds, so settings.json's input.bindings can rebind
 -- them; the mouse-look speed and direction come from the input settings.
 --
--- The node's pose is the camera's, read fresh every frame, so anything else
--- that places the node simply hands over to the controls. The node moves in
--- its parent's frame, which is world space under the scene root.
+-- The node's pose is the camera's, read fresh whenever the controls move or
+-- turn it, so anything else that places the node simply hands over to the
+-- controls; a frame with no control held leaves the node alone. The node
+-- moves in its parent's frame, which is world space under the scene root.
 local fly_camera = {
     properties = {
         speed = 3.0, -- metres per second
@@ -53,7 +54,27 @@ function fly_camera:on_start()
     bind_controls()
 end
 
+-- The move actions; while none of them is down the camera stays where it is,
+-- and on_update reads and writes nothing of the node.
+local move_actions = { "move_forward", "move_back", "move_left", "move_right", "move_up", "move_down" }
+
+local function any_move_down()
+    for _, action in ipairs(move_actions) do
+        if input.is_action_down(action) then
+            return true
+        end
+    end
+    return false
+end
+
 function fly_camera:on_update(dt)
+    if any_move_down() then
+        self:move(dt)
+    end
+    self:look(dt)
+end
+
+function fly_camera:move(dt)
     local node = self.node
     local position = node.position
     local forward = node.forward
@@ -82,23 +103,25 @@ function fly_camera:on_update(dt)
         position = position - up * distance
     end
     node.position = position
-
-    self:look(dt)
 end
 
 function fly_camera:look(dt)
     -- The mouse looks only while "look_enable" is held; the right stick
-    -- always does, as a gamepad camera usually works.
-    local delta = vec2(0, 0)
+    -- always does, as a gamepad camera usually works. The look is kept as
+    -- two numbers, so a frame with none builds no vector.
+    local dx, dy = 0, 0
     if input.is_action_down("look_enable") then
-        delta = delta + input.mouse_delta()
+        local mouse = input.mouse_delta()
+        dx, dy = mouse.x, mouse.y
     end
     local stick_x = input.get_axis("look_x")
     local stick_y = input.get_axis("look_y")
     if stick_x ~= 0 or stick_y ~= 0 then
-        delta = delta + vec2(stick_x, stick_y) * (gamepad_look_speed * dt)
+        local rate = gamepad_look_speed * dt
+        dx = dx + stick_x * rate
+        dy = dy + stick_y * rate
     end
-    if delta.x == 0 and delta.y == 0 then
+    if dx == 0 and dy == 0 then
         return
     end
 
@@ -114,8 +137,8 @@ function fly_camera:look(dt)
     -- the settings reverse the pitch.
     local sensitivity = input.mouse_sensitivity()
     local pitch_direction = input.mouse_reversed() and 1 or -1
-    local yaw = mat4.rotate(-delta.x * sensitivity, up)
-    local pitch = mat4.rotate(pitch_direction * delta.y * sensitivity, right)
+    local yaw = mat4.rotate(-dx * sensitivity, up)
+    local pitch = mat4.rotate(pitch_direction * dy * sensitivity, right)
 
     -- Yaw about the world up axis after pitching about the current right
     -- axis; past the pitch limit keep the yaw alone.
