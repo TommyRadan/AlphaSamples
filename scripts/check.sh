@@ -5,10 +5,10 @@
 # Runs, on Linux, the checks CI runs on a pull request and prints a
 # pass / fail summary: the SPDX lines, clang-format, the build of the
 # showcases' runner (AlphaSamples, with the cook tool alpha_cook beside
-# it) with compiler warnings as errors, clang-tidy over the native
-# sample, and the headless smoke runs on lavapipe with validation and with
-# synchronization validation, against the engine checked out at alpha/
-# (or --engine).
+# it) and of hello_world (HelloWorld) with compiler warnings as errors,
+# clang-tidy over the native code, and the headless smoke runs on
+# lavapipe with validation and with synchronization validation, against
+# the engine checked out at alpha/ (or --engine).
 #
 # By default the SPDX, format and clang-tidy steps look only at the files
 # that differ from the merge base with origin/main (committed, staged,
@@ -26,7 +26,8 @@
 #   --base <ref>     compare against <ref> instead of origin/main
 #   --fix            reformat with clang-format instead of failing on a diff
 #   --preset <name>  configure / build preset from CMakePresets.json (default: debug)
-#   --frames <n>     smoke-run length in frames on the default project (default: 300, as in CI)
+#   --frames <n>     smoke-run length in frames on the default project (default: 300, as in CI);
+#                    hello_world runs for 120
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
 #                    the cooked crate (loose and archived), streaming and lod projects, as in CI
@@ -105,8 +106,8 @@ case $capture_dir in
     *) capture_dir="$repo_root/$capture_dir" ;;
 esac
 
-source_dirs=(src)
-spdx_paths=(src scripts .claude/hooks CMakeLists.txt .github/workflows)
+source_dirs=(src hello_world/src)
+spdx_paths=(src hello_world scripts .claude/hooks CMakeLists.txt .github/workflows)
 log_dir="$repo_root/build-logs"
 mkdir -p "$log_dir"
 
@@ -191,7 +192,7 @@ fi
 built=0
 if [ "$run_build" = 1 ]; then
     section "configure and build ($preset)"
-    targets=(AlphaSamples)
+    targets=(AlphaSamples HelloWorld)
     if cmake --preset "$preset" "${launcher_args[@]}" "${engine_args[@]}" -DALPHAENGINE_WARNINGS_AS_ERRORS=ON > "$log_dir/configure-$preset.log" 2>&1; then
         rm -f "$runner_output"
         if cmake --build "$build_dir" --target "${targets[@]}" 2>&1 | tee "$log_dir/build-$preset.log" | grep -E 'error|warning:|FAILED' | head -40; [ "${PIPESTATUS[0]}" = 0 ]; then
@@ -258,6 +259,8 @@ if [ "$demos" = 1 ]; then
     done
 fi
 binary=./Binaries/AlphaSamples
+# hello_world's executable, beside the project.json it runs with no --project.
+hello_binary="./$build_dir/hello_world/HelloWorld"
 # Every smoke run records the shader variants it compiles here, which the check below holds to the manifests a
 # Release build precompiles: the engine's alpha/shaders/variants.json and the runner's projects/showcase/variants.json.
 shader_variants="$log_dir/shader-variants.jsonl"
@@ -300,6 +303,9 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     # synchronisation the frame graph sets up.
     smoke "smoke (async compute, sync)" "$log_dir/smoke-async.log" "$demo_frames" -- \
         "$sync_validation" ALPHAENGINE_ASYNC_COMPUTE=on
+    binary=$hello_binary smoke "smoke hello_world" "$log_dir/smoke-hello_world.log" "$demo_frames" --
+    binary=$hello_binary smoke "smoke hello_world (sync)" "$log_dir/smoke-hello_world-sync.log" "$demo_frames" -- \
+        "$sync_validation"
     for project in "${demo_projects[@]}"; do
         smoke "smoke $project" "$log_dir/smoke-$project.log" "$demo_frames" "$project" --
         smoke "smoke $project (sync)" "$log_dir/smoke-$project-sync.log" "$demo_frames" "$project" -- \
@@ -393,8 +399,8 @@ fi
 if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
     section "configure and build (release)"
     if cmake --preset release "${launcher_args[@]}" "${engine_args[@]}" -DALPHAENGINE_WARNINGS_AS_ERRORS=ON > "$log_dir/configure-release.log" 2>&1 \
-        && rm -f "$runner_output" && cmake --build build-release --target AlphaSamples > "$log_dir/build-release.log" 2>&1; then
-        record "build (release)" pass "AlphaSamples"
+        && rm -f "$runner_output" && cmake --build build-release --target AlphaSamples HelloWorld > "$log_dir/build-release.log" 2>&1; then
+        record "build (release)" pass "AlphaSamples HelloWorld"
         if [ "$run_smoke" = 1 ]; then
             section "release smoke run"
             # A Release build runs on the shader variants it compiled and never loads the shader compiler.
@@ -405,6 +411,8 @@ if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
                 fi
             }
             release_smoke "smoke (release)" "$log_dir/smoke-release.log" "$frames" --
+            binary=./build-release/hello_world/HelloWorld release_smoke "smoke hello_world (release)" \
+                "$log_dir/smoke-hello_world-release.log" "$demo_frames" --
             for project in "${demo_projects[@]}"; do
                 release_smoke "smoke $project (release)" "$log_dir/smoke-$project-release.log" "$demo_frames" \
                     "$project" --
