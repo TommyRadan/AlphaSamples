@@ -35,7 +35,10 @@ namespace
     // Multiplies the HDR scene colour by a constant colour, in place: one
     // fullscreen triangle emits the colour and the pipeline blends it as
     // (zero, src_color), so the target's own texels are scaled without
-    // being sampled.
+    // being sampled. Its fragment shader, passes/tint.hlsl, is a shader
+    // asset of the content (content/shaders/passes/), which the shader
+    // library finds there as it finds a material's; the vertex shader is
+    // the engine's built-in passes/fullscreen.hlsl.
     struct tint_pass final : alpha::pass
     {
         tint_pass(gpu::device& device, const alpha::math::vec3& color) : m_device(&device)
