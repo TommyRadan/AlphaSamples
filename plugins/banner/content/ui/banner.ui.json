@@ -1,0 +1,45 @@
+{
+    "format": "alphaengine.ui",
+    "version": 1,
+    "styles": {
+        "banner": {
+            "color": "#141418c0"
+        },
+        "banner_text": {
+            "color": "#f0f0f0ff",
+            "font": "engine:/fonts/DejaVuSans-ascii.ttf",
+            "font_size": 22.0
+        }
+    },
+    "widgets": [
+        {
+            "name": "banner",
+            "type": "panel",
+            "anchor": "top",
+            "pivot": "top",
+            "position": [
+                0.0,
+                12.0
+            ],
+            "size": [
+                420.0,
+                40.0
+            ],
+            "style": "banner",
+            "children": [
+                {
+                    "name": "text",
+                    "type": "label",
+                    "anchor": "center",
+                    "pivot": "center",
+                    "size": [
+                        420.0,
+                        40.0
+                    ],
+                    "style": "banner_text",
+                    "text": ""
+                }
+            ]
+        }
+    ]
+}

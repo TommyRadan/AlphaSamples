@@ -23,6 +23,9 @@ set(alpha_samples_sources
     modules.cpp
     post_tint_demo_module.cpp
 )
+# The runner also names the reference plugin, banner (../plugins/banner/,
+# found through the plugin path the root CMakeLists.txt sets), whose game
+# module the plugin project (projects/plugin/) installs.
 # The native sample's gameplay is physics: it is built, and registered
 # (modules.cpp), when the engine has physics (among ALPHAENGINE_FEATURES,
 # which the engine's source tree and an installed package both set).
@@ -33,6 +36,7 @@ alpha_add_game(AlphaSamples
     PROJECT ${PROJECT_SOURCE_DIR}/projects/showcase/project.json
     CONTENT ${PROJECT_SOURCE_DIR}/content
     SOURCES ${alpha_samples_sources}
+    PLUGINS banner
     MIN_VERSION 0.1)
 
 # The engine's cook tool (AlphaEngine::cook), which alpha_add_game() builds
