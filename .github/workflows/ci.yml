@@ -673,9 +673,13 @@ jobs:
   # smoke-shared: builds the runner on the engine as one shared library
   # (ALPHAENGINE_SHARED, libAlphaEngine.so) in Debug and runs it headlessly
   # on lavapipe with the Khronos validation layer: the default project for
-  # 300 frames, then the native sample, whose game modules live in the
-  # executable and reach the engine through the library's exports, for
-  # 120.
+  # 300 frames, then the native sample, whose game modules live in the game
+  # module library AlphaSamplesGameplay beside the runner and reach the
+  # engine through its exports, for 120; then it reloads that library
+  # while the native sample runs (scripts/check_module_reload.sh), from a
+  # second build laid out unlike the first, and checks that the second
+  # build runs with the state the first left and that the runner exits
+  # cleanly.
   # ---------------------------------------------------------------------------
   smoke-shared:
     name: smoke (linux vulkan shared)
@@ -757,12 +761,20 @@ jobs:
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-shared-native_sample.log
 
+      - name: Reload the game module library
+        timeout-minutes: 12
+        env:
+          RELOAD_ARTIFACTS: reload-failure
+        run: scripts/check_module_reload.sh Binaries xvfb-run -a -- --backend vulkan
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-shared
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            reload-failure/
           if-no-files-found: ignore
           retention-days: 14
 

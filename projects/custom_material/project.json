@@ -4,5 +4,6 @@
     "name": "Custom material",
     "content_root": "../../content",
     "startup_scene": "scenes/custom_material.scene.json",
+    "module_libraries": ["AlphaSamplesGameplay"],
     "modules": ["custom_material_demo"]
 }
