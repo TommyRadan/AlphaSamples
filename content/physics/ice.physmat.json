@@ -1,0 +1,6 @@
+{
+    "friction": 0.02,
+    "restitution": 0.0,
+    "friction_combine": "minimum",
+    "restitution_combine": "minimum"
+}

@@ -1,0 +1,6 @@
+{
+    "friction": 1.0,
+    "restitution": 0.85,
+    "friction_combine": "maximum",
+    "restitution_combine": "maximum"
+}
