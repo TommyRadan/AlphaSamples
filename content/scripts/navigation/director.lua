@@ -1,0 +1,142 @@
+-- The navigation sample's director. Once the scene's navigation mesh is
+-- built from its colliders, it checks that a path goes around a pillar and
+-- through the gateway in the wall, and sends two groups of agents across
+-- the level at each other: they find their paths around the pillars and
+-- steer around each other in the gateway. Then it shuts the door: the
+-- mesh's tiles under it are built again and the agents plan their paths
+-- around it (none is left, so they stop at the wall); it checks that no
+-- path goes through the wall, opens the door again and checks that one
+-- does. A check that fails is an error, so a smoke run with
+-- --fail-on-error fails on it. After the checks the door keeps opening
+-- and shutting, and each agent walks back once it arrives.
+local director = {}
+
+-- Frames from the mesh being built to the door shutting, from the door
+-- shutting to it opening, and the most frames a change may take to reach
+-- the mesh.
+local shut_after = 30
+local open_after = 40
+local change_frames = 20
+-- Seconds the door stays as it is once the checks are done.
+local door_period = 4.0
+
+local west = vec3(-10, 0, 0)
+local east = vec3(10, 0, 0)
+
+local function flat_distance(a, b)
+    return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
+end
+
+-- Whether the path from from to to over the mesh reaches it.
+local function reaches(from, to)
+    local path = navigation.find_path(from, to)
+    return path ~= nil and flat_distance(path[#path], to) < 0.5, path
+end
+
+function director:on_start()
+    self.frame = 0
+    self.phase = "wait"
+    self.agents = {}
+    self.door = self.node:scene():find("door")
+    if self.door == nil then
+        log.error("navigation: the scene has no door")
+    end
+end
+
+-- Sends every agent to the other side of the level, at its own row.
+function director:send_agents()
+    local scene = self.node:scene()
+    for _, side in ipairs({ "west", "east" }) do
+        for index = 1, 4 do
+            local node = scene:find("agent_" .. side .. "_" .. index)
+            local agent = node and node:get_component("nav_agent")
+            if agent == nil then
+                log.error("navigation: agent_" .. side .. "_" .. index .. " is missing")
+            else
+                local start = node.position
+                local goal = vec3(-start.x, start.y, 0)
+                agent:set_destination(goal)
+                self.agents[#self.agents + 1] = { agent = agent, start = start, goal = goal }
+            end
+        end
+    end
+end
+
+-- The checks of the mesh as the level is built: around a pillar, through
+-- the open gateway.
+function director:check_open_level()
+    local ok, path = reaches(west, vec3(-2, 0, 0))
+    if not ok then
+        log.error("navigation: no path leads past the first pillar")
+    else
+        local around = false
+        for _, point in ipairs(path) do
+            around = around or math.abs(point.y) > 0.75
+        end
+        if not around then
+            log.error("navigation: the path past the first pillar goes through it")
+        end
+    end
+    if not reaches(west, east) then
+        log.error("navigation: no path leads through the open gateway")
+    end
+end
+
+function director:on_update(dt)
+    self.frame = self.frame + 1
+    if self.phase == "wait" then
+        if navigation.ready() then
+            navigation.set_debug_draw(true)
+            self:check_open_level()
+            self:send_agents()
+            log.info("navigation: the mesh is built; " .. #self.agents .. " agents are on their way")
+            self.phase = "open"
+            self.since = self.frame
+        elseif self.frame > change_frames then
+            log.error("navigation: the mesh was not built within " .. change_frames .. " frames")
+            self.phase = "done"
+        end
+    elseif self.phase == "open" and self.frame - self.since >= shut_after then
+        self.door.active = true
+        self.phase = "shutting"
+        self.since = self.frame
+    elseif self.phase == "shutting" then
+        if not reaches(west, east) then
+            log.info("navigation: the door is shut; no path goes through the wall")
+            self.phase = "shut"
+            self.since = self.frame
+        elseif self.frame - self.since > change_frames then
+            log.error("navigation: a path still goes through the shut door")
+            self.phase = "done"
+        end
+    elseif self.phase == "shut" and self.frame - self.since >= open_after then
+        self.door.active = false
+        self.phase = "opening"
+        self.since = self.frame
+    elseif self.phase == "opening" then
+        if reaches(west, east) then
+            log.info("navigation: the door is open again; the agents walk through")
+            self.phase = "done"
+            self.timer = 0
+        elseif self.frame - self.since > change_frames then
+            log.error("navigation: no path goes through the door once it is open")
+            self.phase = "done"
+        end
+    elseif self.phase == "done" and self.timer ~= nil then
+        self.timer = self.timer + dt
+        if self.timer >= door_period then
+            self.timer = 0
+            self.door.active = not self.door.active
+        end
+    end
+
+    -- An agent that arrives walks back.
+    for _, entry in ipairs(self.agents) do
+        if entry.agent:arrived() then
+            entry.start, entry.goal = entry.goal, entry.start
+            entry.agent:set_destination(entry.goal)
+        end
+    end
+end
+
+return director

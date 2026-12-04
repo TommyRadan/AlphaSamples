@@ -1,0 +1,787 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "navigation_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/navigation/director.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [1.0, 1.0, 1.0],
+                        "intensity": 0.25
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [0.9504174, 0.04754295, 0.2468707, -0.18303366],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [1.0, 0.97, 0.9],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-17.0, 0.0, 12.0],
+                "rotation": [0.9455186, 0.0, 0.32556815, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, -0.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:30x20x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.55, 0.56, 0.6, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "wall_north",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 5.5, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x9x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "wall_south",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, -5.5, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x9x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "door",
+            "parent": null,
+            "active": false,
+            "transform": {
+                "position": [0.0, 0.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x2x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.6, 0.3, 0.15, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "pillar_1",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-6.0, 0.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.5x1.5x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "pillar_2",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-5.0, 6.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.5x1.5x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "pillar_3",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [6.0, -3.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.5x1.5x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "pillar_4",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [7.0, 4.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.5x1.5x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "navmesh",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "navmesh",
+                    "fields": {
+                        "agent_radius": 0.4,
+                        "agent_height": 1.8
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "agent_west_1",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-12.0, -6.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "agent_west_1_body",
+            "parent": 14,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.2, 0.5, 0.9, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "agent_west_2",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-12.0, -2.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "agent_west_2_body",
+            "parent": 16,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.2, 0.5, 0.9, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "agent_west_3",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-12.0, 2.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "agent_west_3_body",
+            "parent": 18,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.2, 0.5, 0.9, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "agent_west_4",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-12.0, 6.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "agent_west_4_body",
+            "parent": 20,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.2, 0.5, 0.9, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "name": "agent_east_1",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [12.0, -6.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "name": "agent_east_1_body",
+            "parent": 22,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.9, 0.35, 0.2, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "agent_east_2",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [12.0, -2.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 25,
+            "name": "agent_east_2_body",
+            "parent": 24,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.9, 0.35, 0.2, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "name": "agent_east_3",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [12.0, 2.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 27,
+            "name": "agent_east_3_body",
+            "parent": 26,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.9, 0.35, 0.2, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 28,
+            "name": "agent_east_4",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [12.0, 6.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.5,
+                        "max_acceleration": 8.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 29,
+            "name": "agent_east_4_body",
+            "parent": 28,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.9],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.7x0.7x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.9, 0.35, 0.2, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
