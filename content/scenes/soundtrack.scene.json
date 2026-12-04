@@ -1,0 +1,56 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "soundtrack_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/level_cycle.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "music",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "audio_source",
+                    "fields": {
+                        "clip": {
+                            "guid": "0dc36b599997bfffc162615c56fcc655",
+                            "path": "audio/soundtrack.ogg"
+                        },
+                        "gain": 0.8,
+                        "loop": true,
+                        "play_on_attach": true
+                    }
+                }
+            ]
+        }
+    ]
+}

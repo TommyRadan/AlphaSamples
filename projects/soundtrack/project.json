@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Streamed soundtrack",
+    "content_root": "../../content",
+    "startup_scene": "scenes/soundtrack.scene.json"
+}
