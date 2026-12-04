@@ -1,0 +1,14 @@
+{
+    "format": "alphaengine.strings",
+    "version": 1,
+    "locale": "ja",
+    "strings": {
+        "localization": {
+            "title": "ローカリゼーション",
+            "greeting": "こんにちは、世界！",
+            "language": "日本語",
+            "version": "AlphaEngine バージョン 2.0",
+            "hint": "スペースキーで言語を切り替えます"
+        }
+    }
+}
