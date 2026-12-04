@@ -14,22 +14,11 @@
 # which has added the engine already, it uses that engine.
 cmake_minimum_required(VERSION 3.25)
 
-# The oldest macOS the engine runs on, which a top-level project sets
-# before its project() call.
-if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin" AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "The oldest macOS the build runs on")
-endif()
-
-project(HelloWorld VERSION 0.1.0 LANGUAGES CXX)
-
-if(PROJECT_IS_TOP_LEVEL)
-    get_property(hello_world_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
-    if(NOT hello_world_multi_config AND NOT CMAKE_BUILD_TYPE)
-        set(CMAKE_BUILD_TYPE Debug)
-    endif()
-endif()
-
-if(NOT TARGET AlphaEngine::Engine)
+# As a game of its own: the engine's source tree, and the engine's
+# settings that take effect only before project() (the Development
+# configuration of a multi-config generator, the oldest macOS the build
+# runs on).
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/alpha/CMakeLists.txt")
         set(hello_world_engine "${CMAKE_CURRENT_SOURCE_DIR}/alpha")
     else()
@@ -39,6 +28,16 @@ if(NOT TARGET AlphaEngine::Engine)
     if(NOT EXISTS "${ALPHAENGINE_DIR}/CMakeLists.txt")
         message(FATAL_ERROR "No engine at ALPHAENGINE_DIR (${ALPHAENGINE_DIR}): add it with "
             "git submodule add https://github.com/TommyRadan/AlphaEngine alpha")
+    endif()
+    include("${ALPHAENGINE_DIR}/cmake/AlphaEnginePreProject.cmake")
+endif()
+
+project(HelloWorld VERSION 0.1.0 LANGUAGES CXX)
+
+if(PROJECT_IS_TOP_LEVEL)
+    get_property(hello_world_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    if(NOT hello_world_multi_config AND NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Debug)
     endif()
     add_subdirectory("${ALPHAENGINE_DIR}" alpha)
 endif()

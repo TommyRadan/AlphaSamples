@@ -16,8 +16,7 @@
 # checks a changed header through the translation units in its directory.
 #
 # Every smoke run records the shader variants it compiles, and the script
-# fails on one that neither the engine's manifest
-# (alpha/shaders/variants.json) nor the runner's
+# fails on one that neither the engine's manifest nor the runner's
 # (projects/showcase/variants.json) lists: what a Release build, which
 # compiles no shader at run time, would fail on.
 #
@@ -38,7 +37,8 @@
 #   --capture <dir>  also write a reproducible capture into <dir>: a screenshot and the
 #                    per-frame statistics of each project run (AlphaSamples.* for the default,
 #                    <project>.* for the rest), at a fixed 1/60 s frame time; compare two with
-#                    alpha/scripts/compare_capture.py dir <a> <b>
+#                    the engine's compare_capture.py dir <a> <b> (in the directory the build's
+#                    ALPHAENGINE_SCRIPTS_DIR names)
 #   --engine <dir>   build against the engine checkout <dir> instead of the submodule alpha/
 #                    (ALPHAENGINE_DIR), as the engine's own checks run the samples
 #   --no-tidy        skip clang-tidy
@@ -262,8 +262,10 @@ binary=./Binaries/AlphaSamples
 # hello_world's executable, beside the project.json it runs with no --project.
 hello_binary="./$build_dir/hello_world/HelloWorld"
 # Every smoke run records the shader variants it compiles here, which the check below holds to the manifests a
-# Release build precompiles: the engine's alpha/shaders/variants.json and the runner's projects/showcase/variants.json.
+# Release build precompiles: the engine's and the runner's projects/showcase/variants.json.
 shader_variants="$log_dir/shader-variants.jsonl"
+# The engine's scripts a game's checks run (record_shader_variants.py), in the directory the build names.
+engine_scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' "$build_dir/CMakeCache.txt" 2>/dev/null || true)
 rm -f "$shader_variants"
 smoke() { # name log frames [project name, or an absolute project directory] -- [extra env...]
     local name=$1 log=$2 run_frames=$3 project_args=()
@@ -358,13 +360,15 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     # A variant these runs compiled that neither manifest lists is one a Release build fails on.
     if [ ! -s "$shader_variants" ]; then
         record "shader variants" pass "the runs compiled no shader"
-    elif python3 "$engine_dir/scripts/record_shader_variants.py" --check --game projects/showcase "$shader_variants" \
+    elif [ -z "$engine_scripts" ]; then
+        record "shader variants" FAIL "the build names no ALPHAENGINE_SCRIPTS_DIR (see $build_dir/CMakeCache.txt)"
+    elif python3 "$engine_scripts/record_shader_variants.py" --check --game projects/showcase "$shader_variants" \
         > "$log_dir/shader-variants.log" 2>&1; then
         record "shader variants" pass "every variant the runs compiled is listed"
     else
         head -20 "$log_dir/shader-variants.log"
         record "shader variants" FAIL \
-            "run alpha/scripts/record_shader_variants.py --game projects/showcase ${shader_variants#"$repo_root"/}"
+            "run $engine_scripts/record_shader_variants.py --game projects/showcase ${shader_variants#"$repo_root"/}"
     fi
 elif [ "$run_smoke" = 1 ]; then
     record "smoke" skip "nothing built"

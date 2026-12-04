@@ -24,8 +24,9 @@ set(alpha_samples_sources
     post_tint_demo_module.cpp
 )
 # The native sample's gameplay is physics: it is built, and registered
-# (modules.cpp), when the engine has physics (ALPHAENGINE_WITH_PHYSICS).
-if(ALPHAENGINE_WITH_PHYSICS)
+# (modules.cpp), when the engine has physics (among ALPHAENGINE_FEATURES,
+# which the engine's source tree and an installed package both set).
+if("physics" IN_LIST ALPHAENGINE_FEATURES)
     list(APPEND alpha_samples_sources native_sample_module.cpp)
 endif()
 alpha_add_game(AlphaSamples
@@ -33,10 +34,6 @@ alpha_add_game(AlphaSamples
     CONTENT ${PROJECT_SOURCE_DIR}/content
     SOURCES ${alpha_samples_sources}
     MIN_VERSION 0.1)
-# The engine's compiler settings and warnings (libc++ under Clang, -Wall
-# -Wextra and the rest, /W4 on MSVC, ALPHAENGINE_WARNINGS_AS_ERRORS), which
-# the samples are held to like the engine's own code.
-alpha_target_settings(AlphaSamples)
 
 # The engine's cook tool (AlphaEngine::cook), which alpha_add_game() builds
 # with every game, copied beside the runner after every link, so the

@@ -13,6 +13,8 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target AlphaSamples
 ```
 
+To build against an installed engine package instead of the submodule (`cmake --install <engine build> --component sdk --prefix <package>`), configure with `-DALPHASAMPLES_FIND_PACKAGE=ON -DCMAKE_PREFIX_PATH=<package>`.
+
 ## Running
 
 `./Binaries/AlphaSamples` runs the showcase; `./Binaries/AlphaSamples --project projects/<name>` runs any other project under `projects/`:

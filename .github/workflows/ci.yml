@@ -535,11 +535,16 @@ jobs:
 
       # Every run above recorded the shader variants it compiled
       # (ALPHAENGINE_SHADER_VARIANTS_OUT); one that neither the engine's
-      # manifest (alpha/shaders/variants.json) nor the runner's
-      # (projects/showcase/variants.json) lists is one a Release build,
-      # which compiles none at run time, would fail on.
+      # manifest nor the runner's (projects/showcase/variants.json) lists
+      # is one a Release build, which compiles none at run time, would fail
+      # on. The engine's record_shader_variants.py is in the directory the
+      # build names (ALPHAENGINE_SCRIPTS_DIR).
       - name: Shader variants
-        run: python3 alpha/scripts/record_shader_variants.py --check --game projects/showcase shader-variants.jsonl
+        run: |
+          set -euo pipefail
+          scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build/CMakeCache.txt)
+          test -n "${scripts}"
+          python3 "${scripts}/record_shader_variants.py" --check --game projects/showcase shader-variants.jsonl
 
       - name: Upload smoke logs
         if: failure()
@@ -745,6 +750,123 @@ jobs:
         with:
           name: smoke-logs-shared
           path: smoke-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # package: builds the samples against the engine as an installed package
+  # (find_package(AlphaEngine), ALPHASAMPLES_FIND_PACKAGE) rather than the
+  # source tree, as a game built on a prebuilt engine does: it builds the
+  # engine alone in Debug, installs its sdk component, moves the engine's
+  # checkout and build away, then builds AlphaSamples and HelloWorld
+  # against the package and runs the default project 60 frames on lavapipe
+  # with validation, and checks the shader variants with the package's
+  # record_shader_variants.py. One entry: this workflow also runs on every
+  # engine pull request.
+  # ---------------------------------------------------------------------------
+  package:
+    name: package (linux gcc debug)
+    runs-on: ubuntu-24.04
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
+      ALPHAENGINE_GRAPHICS_BACKEND: vulkan
+      SDL_AUDIO_DRIVER: dummy
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      ALPHAENGINE_SHADER_VARIANTS_OUT: ${{ github.workspace }}/shader-variants.jsonl
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} ccache g++ \
+            mesa-vulkan-drivers vulkan-validationlayers xvfb
+          g++ --version
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-package-debug-${{ github.sha }}
+          restore-keys: ccache-linux-package-debug-
+
+      # The engine alone, without its unit tests, installed as a package.
+      - name: Build and install the engine package
+        run: |
+          set -euo pipefail
+          cmake -S alpha -B build-engine \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_BUILD_TESTS=OFF \
+            -DALPHAENGINE_LTO=OFF
+          cmake --build build-engine
+          cmake --install build-engine --component sdk --prefix "${RUNNER_TEMP}/alpha-package"
+
+      # The samples see the package alone: the engine's checkout and build
+      # are moved out of the way before they configure.
+      - name: Configure against the package
+        run: |
+          set -euo pipefail
+          mv alpha "${RUNNER_TEMP}/hidden-alpha"
+          mv build-engine "${RUNNER_TEMP}/hidden-build-engine"
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WARNINGS_AS_ERRORS=ON \
+            -DALPHASAMPLES_FIND_PACKAGE=ON \
+            "-DCMAKE_PREFIX_PATH=${RUNNER_TEMP}/alpha-package"
+
+      - name: Build the runner and hello_world
+        run: cmake --build build --target AlphaSamples HelloWorld
+
+      - name: Smoke run (validation)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          xvfb-run -a ./Binaries/AlphaSamples \
+            --width 640 --height 360 --frames 60 --fail-on-error \
+            2>&1 | tee package-validation.log
+
+      - name: Shader variants
+        run: |
+          set -euo pipefail
+          scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build/CMakeCache.txt)
+          case "${scripts}" in
+            "${RUNNER_TEMP}/alpha-package/"*) ;;
+            *) echo "ALPHAENGINE_SCRIPTS_DIR is '${scripts}', not the package's"; exit 1 ;;
+          esac
+          python3 "${scripts}/record_shader_variants.py" --check --game projects/showcase shader-variants.jsonl
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-logs
+          path: package-*.log
           if-no-files-found: ignore
           retention-days: 14
 
