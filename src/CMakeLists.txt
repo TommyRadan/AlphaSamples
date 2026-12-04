@@ -18,10 +18,14 @@
 #   post_tint_demo  a lit sphere seen through a colour-tint post pass the
 #                 module registers before tonemap, with bloom switched off
 #                 through the renderer's pass API
+#   save_game_demo  installs the save the game's version 1 wrote (from the
+#                 content) into a slot, which the save game project's
+#                 director script loads after saving and loading its own
 set(alpha_samples_gameplay_sources
     custom_material_demo_module.cpp
     library.cpp
     post_tint_demo_module.cpp
+    save_game_demo_module.cpp
 )
 set(alpha_samples_gameplay_features "")
 # The native sample's gameplay is physics: it is built, and registered
@@ -33,9 +37,9 @@ if("physics" IN_LIST ALPHAENGINE_FEATURES)
 endif()
 # The modules are a game module library, AlphaSamplesGameplay: with the
 # shared engine a shared library beside the runner, which the application
-# loads for a project that names it in its module_libraries (the three
-# projects that install a native module) and a tools build reloads when it
-# is rebuilt while it runs; with the static engine objects linked into the
+# loads for a project that names it in its module_libraries (the projects
+# that install a native module) and a tools build reloads when it is
+# rebuilt while it runs; with the static engine objects linked into the
 # runner. The runner has no game code of its own.
 alpha_add_game_module(AlphaSamplesGameplay
     SOURCES ${alpha_samples_gameplay_sources}

@@ -1,0 +1,9 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Save game",
+    "content_root": "../../content",
+    "startup_scene": "scenes/save_game.scene.json",
+    "module_libraries": ["AlphaSamplesGameplay"],
+    "modules": ["save_game_demo"]
+}

@@ -1,0 +1,265 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "save_game",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ground",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, -0.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "plane:30x30:1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "phong",
+                            "fields": {
+                                "diffuse": [0.55, 0.55, 0.6, 1.0],
+                                "specular": [1.0, 1.0, 1.0, 1.0],
+                                "shininess": 32.0
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "ambient",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [1.0, 1.0, 1.0],
+                        "intensity": 0.2
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "sun",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [0.9504174, 0.04754295, 0.2468707, -0.18303366],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [1.0, 0.97, 0.9],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "director",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "save",
+                    "fields": {}
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/save_game/director.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "crate_a",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, -1.5, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "save",
+                    "fields": {}
+                },
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "phong",
+                            "fields": {
+                                "diffuse": [0.9, 0.35, 0.2, 1.0],
+                                "specular": [1.0, 1.0, 1.0, 1.0],
+                                "shininess": 32.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/save_game/crate.lua",
+                        "step": [0.05, 0.0, 0.0]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "crate_b",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "save",
+                    "fields": {}
+                },
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "phong",
+                            "fields": {
+                                "diffuse": [0.25, 0.6, 0.9, 1.0],
+                                "specular": [1.0, 1.0, 1.0, 1.0],
+                                "shininess": 32.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/save_game/crate.lua",
+                        "step": [0.0, 0.0, 0.05]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "crate_c",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 1.5, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "save",
+                    "fields": {}
+                },
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "phong",
+                            "fields": {
+                                "diffuse": [0.4, 0.8, 0.3, 1.0],
+                                "specular": [1.0, 1.0, 1.0, 1.0],
+                                "shininess": 32.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/save_game/crate.lua",
+                        "step": [0.05, 0.0, 0.0]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-6.0, 0.0, 1.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 10000.0,
+                        "priority": 0,
+                        "main": false,
+                        "position": [0.0, 0.0, 0.0],
+                        "rotation": [1.0, 0.0, 0.0, 0.0],
+                        "scale": [1.0, 1.0, 1.0]
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        }
+    ]
+}

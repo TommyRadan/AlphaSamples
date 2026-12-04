@@ -25,6 +25,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `custom_material` | a material type a C++ game module defines, with shader assets from the content |
 | `post_tint` | a post-processing pass a C++ game module adds |
 | `native_sample` | gameplay in C++ through the public API: a behaviour, a component, a system and a physics query |
+| `save_game` | save games: a level saved mid-way to a slot, loaded back with its objects' positions and its scripts' state, and a save of an older version of the game loaded and migrated |
 | `plugin` | a plugin (`plugins/banner/`) that a game adds with one line, `PLUGINS banner` in its `alpha_add_game()`: its game module, its settings section and its content |
 | `lua_sample` | a game written in Lua alone |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
