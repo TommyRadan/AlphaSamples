@@ -4,5 +4,6 @@
     "name": "Post-process tint",
     "content_root": "../../content",
     "startup_scene": "scenes/post_tint.scene.json",
+    "module_libraries": ["AlphaSamplesGameplay"],
     "modules": ["post_tint_demo"]
 }

@@ -2,16 +2,17 @@
 // Copyright (c) 2015-2026 Tomislav Radanovic
 
 /**
- * @file modules.cpp
- * @brief The showcases' runner's game: every game module of the native
- *        sample under src/, offered to the application by name.
+ * @file library.cpp
+ * @brief The entry point of AlphaSamplesGameplay, the game module library of
+ *        the native sample's modules under src/: it offers every one of them
+ *        to the application that loads it (with the shared engine) or links
+ *        it in (with the static engine), by name.
  *
- * The project the executable runs (projects/) names the modules to install,
- * so choosing a game or a showcase needs no build change; a module that is
- * not registered here cannot be installed.
+ * A project names the library in its module_libraries and the modules it
+ * installs in its modules (projects/), so choosing a sample needs no build
+ * change; a module that is not registered here cannot be installed.
  */
 
-#include <alpha/application.hpp>
 #include <alpha/config.hpp>
 #include <alpha/module.hpp>
 
@@ -22,9 +23,8 @@ void register_native_sample_module(alpha::game_module_registry& registry);
 #endif
 void register_post_tint_demo_module(alpha::game_module_registry& registry);
 
-void app::register_modules(alpha::application& application)
+ALPHA_GAME_MODULE_LIBRARY(AlphaSamplesGameplay)
 {
-    alpha::game_module_registry& registry = application.modules();
     register_custom_material_demo_module(registry);
 #if ALPHA_WITH_PHYSICS
     register_native_sample_module(registry);
