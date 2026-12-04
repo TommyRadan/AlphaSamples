@@ -29,7 +29,7 @@
 #                    hello_world runs for 120
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
-#                    the cooked crate (loose and archived), streaming and lod projects, as in CI
+#                    the cooked crate (loose and archived), streaming, lod and soundtrack projects, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, as CI's release smoke job does; Binaries/ then holds the
@@ -355,6 +355,19 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             smoke "smoke cooked lod" "$log_dir/smoke-cooked-lod.log" "$demo_frames" "$lod_dir" --
         else
             record "cook lod" FAIL "see ${log_dir#"$repo_root"/}/cook-lod.log"
+        fi
+        # The soundtrack demo cooked into an archive: its music encoded as Opus, streamed from the archive while
+        # levels load beside it.
+        soundtrack_dir="$repo_root/$build_dir/cooked-soundtrack"
+        if cook soundtrack soundtrack "$soundtrack_dir" --archive \
+            && grep -q 'audio/soundtrack.ogg: [0-9]* bytes of opus' "$log_dir/cook-soundtrack.log"; then
+            record "cook soundtrack" pass "the music as Opus, in content.apak"
+            smoke "smoke cooked soundtrack" "$log_dir/smoke-cooked-soundtrack.log" "$frames" "$soundtrack_dir" --
+            if ! grep -q "'audio/soundtrack.ogg' streams (Opus" "$log_dir/smoke-cooked-soundtrack.log"; then
+                record "smoke cooked soundtrack" FAIL "the music did not stream as Opus"
+            fi
+        else
+            record "cook soundtrack" FAIL "see ${log_dir#"$repo_root"/}/cook-soundtrack.log"
         fi
     fi
     # A variant these runs compiled that neither manifest lists is one a Release build fails on.

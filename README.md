@@ -32,6 +32,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
 | `streaming` | texture streaming under a 2 MiB budget, once cooked (`alpha_cook`) |
 | `lod` | levels of detail the cook builds, once cooked |
+| `soundtrack` | music streamed while levels load, cooked to Opus in an archive |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
