@@ -106,8 +106,8 @@ case $capture_dir in
     *) capture_dir="$repo_root/$capture_dir" ;;
 esac
 
-source_dirs=(src hello_world/src)
-spdx_paths=(src hello_world scripts .claude/hooks CMakeLists.txt .github/workflows)
+source_dirs=(src hello_world/src plugins)
+spdx_paths=(src hello_world plugins scripts .claude/hooks CMakeLists.txt .github/workflows)
 log_dir="$repo_root/build-logs"
 mkdir -p "$log_dir"
 

@@ -37,7 +37,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOURCE_DIRS: "src hello_world/src"
+  SOURCE_DIRS: "src hello_world/src plugins"
   CLANG_VERSION: "18"
   VULKAN_SDK_VERSION: "1.3.296.0"
   SCCACHE_VERSION: "0.18.0"
@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           # Every first-party source, build file, script and workflow must
           # start with the SPDX identifier line (line 2 after a shebang).
-          files=$(git ls-files -- src hello_world scripts .claude/hooks CMakeLists.txt .github/workflows \
+          files=$(git ls-files -- src hello_world plugins scripts .claude/hooks CMakeLists.txt .github/workflows \
             | grep -E '(\.(cpp|hpp|h|c|cmake|ps1|yml|sh|py)|CMakeLists\.txt)$')
           echo "Checking $(echo "${files}" | wc -l) files"
           failed=0
@@ -188,7 +188,7 @@ jobs:
         run: |
           set -euo pipefail
           # Anchored to the workspace root, so nothing under alpha/ matches.
-          pattern="${GITHUB_WORKSPACE}/(src|hello_world/src)/"
+          pattern="${GITHUB_WORKSPACE}/(src|hello_world/src|plugins)/"
           run-clang-tidy -p build -quiet "${pattern}"
 
   # ---------------------------------------------------------------------------
@@ -513,9 +513,11 @@ jobs:
 
       # The install folder (alpha_package_game()) must run wherever it is
       # moved: install to a temporary prefix, move the folder, and run the
-      # moved executable from inside it on the default project and on one
-      # other project, with the shader override off so nothing is read
-      # from the checkout. Once is enough, so only the plain entry runs it.
+      # moved executable from inside it on the default project, on one
+      # other project and on the plugin project, whose plugin's content the
+      # install cooked into the runner's (content/banner/), with the shader
+      # override off so nothing is read from the checkout. Once is enough,
+      # so only the plain entry runs it.
       - name: Smoke run (moved install)
         if: matrix.name == 'plain'
         timeout-minutes: 8
@@ -532,6 +534,17 @@ jobs:
             2>&1 | tee "${GITHUB_WORKSPACE}/smoke-install-default.log"
           xvfb-run -a ./AlphaSamples --project projects/fog --width 640 --height 360 --frames 60 --fail-on-error \
             2>&1 | tee "${GITHUB_WORKSPACE}/smoke-install-fog.log"
+          # The banner plugin's UI document, cooked under its name, read
+          # with no plugin directory, and its settings from the project.
+          test -f content/banner/ui/banner.ui.json
+          if grep -q plugin_content project.json; then
+            echo "The installed project names a plugin's content directory" >&2
+            exit 1
+          fi
+          xvfb-run -a ./AlphaSamples --project projects/plugin --width 640 --height 360 --frames 60 --fail-on-error \
+            2>&1 | tee "${GITHUB_WORKSPACE}/smoke-install-plugin.log"
+          grep -q 'Banner: "The banner plugin, set by the plugin project" from banner:/ui/banner.ui.json' \
+            "${GITHUB_WORKSPACE}/smoke-install-plugin.log"
 
       # Every run above recorded the shader variants it compiled
       # (ALPHAENGINE_SHADER_VARIANTS_OUT); one that neither the engine's

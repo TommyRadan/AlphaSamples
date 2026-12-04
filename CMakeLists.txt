@@ -81,6 +81,11 @@ endif()
 # the projects ask for. The engine's record_shader_variants.py
 # (${ALPHAENGINE_SCRIPTS_DIR}) --game projects/showcase writes it from the
 # variants smoke runs compiled.
+# The plugins under plugins/ (the engine's plugin format,
+# alpha/cmake/plugins.cmake), where alpha_add_game(... PLUGINS) finds the
+# ones a game names, after the plugins/ beside the game's own
+# CMakeLists.txt: banner/, the reference plugin, which the runner names.
+list(APPEND ALPHAENGINE_PLUGIN_PATH "${PROJECT_SOURCE_DIR}/plugins")
 add_subdirectory(src)
 
 # The install folder and the zip package of the runner: the executable,
