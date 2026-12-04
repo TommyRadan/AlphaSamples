@@ -1,0 +1,14 @@
+{
+    "format": "alphaengine.strings",
+    "version": 1,
+    "locale": "en",
+    "strings": {
+        "localization": {
+            "title": "Localisation",
+            "greeting": "Hello, world!",
+            "language": "English",
+            "version": "Version 2.0 of AlphaEngine",
+            "hint": "Space switches the language"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Localisation",
+    "content_root": "../../content",
+    "startup_scene": "scenes/localization.scene.json",
+    "settings": {
+        "localization": {
+            "default_locale": "en"
+        }
+    }
+}

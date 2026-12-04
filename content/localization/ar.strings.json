@@ -1,0 +1,14 @@
+{
+    "format": "alphaengine.strings",
+    "version": 1,
+    "locale": "ar",
+    "strings": {
+        "localization": {
+            "title": "الترجمة",
+            "greeting": "مرحبا بالعالم!",
+            "language": "العربية",
+            "version": "الإصدار 2.0 من AlphaEngine",
+            "hint": "اضغط على المسافة لتغيير اللغة"
+        }
+    }
+}

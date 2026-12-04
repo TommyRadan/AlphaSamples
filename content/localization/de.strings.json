@@ -1,0 +1,14 @@
+{
+    "format": "alphaengine.strings",
+    "version": 1,
+    "locale": "de",
+    "strings": {
+        "localization": {
+            "title": "Lokalisierung",
+            "greeting": "Hallo, Welt! Grüße aus Köln.",
+            "language": "Deutsch",
+            "version": "Version 2.0 von AlphaEngine",
+            "hint": "Die Leertaste wechselt die Sprache"
+        }
+    }
+}
