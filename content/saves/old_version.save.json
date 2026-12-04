@@ -1,0 +1,94 @@
+{
+    "format": "alphaengine.save",
+    "version": 1,
+    "game_version": 1,
+    "scenes": [
+        {
+            "level": {
+                "path": "scenes/save_game.scene.json"
+            },
+            "active": true,
+            "nodes": [
+                {
+                    "key": "crate_a",
+                    "position": [0.35, -1.5, 0.0],
+                    "objects": [
+                        {
+                            "name": "lua_behavior:scripts/save_game/crate.lua",
+                            "type": "lua_behavior",
+                            "state": {
+                                "points": 7
+                            }
+                        }
+                    ]
+                },
+                {
+                    "key": "crate_b",
+                    "position": [0.0, 0.0, 0.35],
+                    "objects": [
+                        {
+                            "name": "lua_behavior:scripts/save_game/crate.lua",
+                            "type": "lua_behavior",
+                            "state": {
+                                "points": 7
+                            }
+                        }
+                    ]
+                },
+                {
+                    "key": "crate_c",
+                    "position": [0.35, 1.5, 0.0],
+                    "objects": [
+                        {
+                            "name": "lua_behavior:scripts/save_game/crate.lua",
+                            "type": "lua_behavior",
+                            "state": {
+                                "points": 7
+                            }
+                        }
+                    ]
+                },
+                {
+                    "key": "director",
+                    "objects": [
+                        {
+                            "name": "lua_behavior:scripts/save_game/director.lua",
+                            "type": "lua_behavior",
+                            "state": {
+                                "phase": "old_resumed",
+                                "expected": {
+                                    "crates": [
+                                        {
+                                            "name": "crate_a",
+                                            "position": {
+                                                "$vec3": [0.35, -1.5, 0.0]
+                                            },
+                                            "count": 7
+                                        },
+                                        {
+                                            "name": "crate_b",
+                                            "position": {
+                                                "$vec3": [0.0, 0.0, 0.35]
+                                            },
+                                            "count": 7
+                                        },
+                                        {
+                                            "name": "crate_c",
+                                            "position": {
+                                                "$vec3": [0.35, 1.5, 0.0]
+                                            },
+                                            "count": 7
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "removed": [],
+            "spawned": []
+        }
+    ],
+    "data": {}
+}

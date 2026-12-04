@@ -22,6 +22,7 @@ void register_custom_material_demo_module(alpha::game_module_registry& registry)
 void register_native_sample_module(alpha::game_module_registry& registry);
 #endif
 void register_post_tint_demo_module(alpha::game_module_registry& registry);
+void register_save_game_demo_module(alpha::game_module_registry& registry);
 
 ALPHA_GAME_MODULE_LIBRARY(AlphaSamplesGameplay)
 {
@@ -30,4 +31,5 @@ ALPHA_GAME_MODULE_LIBRARY(AlphaSamplesGameplay)
     register_native_sample_module(registry);
 #endif
     register_post_tint_demo_module(registry);
+    register_save_game_demo_module(registry);
 }
