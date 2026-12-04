@@ -21,7 +21,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 
 | Project | What it shows |
 |---|---|
-| `showcase` | shadows, physics and UI (the default) |
+| `showcase` | shadows, ambient occlusion, physics and UI (the default) |
 | `custom_material` | a material type a C++ game module defines, with shader assets from the content |
 | `post_tint` | a post-processing pass a C++ game module adds |
 | `native_sample` | gameplay in C++ through the public API: a behaviour, a component, a system and a physics query |
