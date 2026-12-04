@@ -918,9 +918,13 @@ jobs:
         run: |
           cmake --install build --component AlphaSamples --prefix install-test
           if ($LASTEXITCODE -ne 0) { throw "cmake --install failed" }
-          $expected = @("AlphaSamples.exe", "project.json", "content", "projects\showcase\project.json", "content\engine\fonts\DejaVuSans-ascii.ttf", "dxcompiler.dll")
+          $expected = @("AlphaSamples.exe", "project.json", "content", "projects\showcase\project.json", "content\engine\fonts\DejaVuSans-ascii.ttf")
+          # The tools configurations compile shaders at run time, so their
+          # install carries DXC; whether a Release install does is the
+          # engine's to decide and its own CI checks.
           if ("${{ matrix.configuration }}" -ne "Release") {
             $expected += "VkLayer_khronos_validation.json"
+            $expected += "dxcompiler.dll"
           } else {
             if (Test-Path "install-test\VkLayer_khronos_validation.json") { throw "Release install carries the validation layer" }
           }
@@ -1650,9 +1654,9 @@ jobs:
           test -e "${folder}/content"
           cd "${folder}"
           run "./${exe}" 2>&1 | tee "${GITHUB_WORKSPACE}/hello-world-package.log"
-          # A Release run compiles no shader; on Windows the Direct3D 12
-          # backend still loads DXC, from the package, to read the bindings
-          # of its precompiled shaders.
+          # A Release run compiles no shader. On Windows the engine decides
+          # whether the Direct3D 12 backend loads DXC to read the bindings
+          # of its precompiled shaders, and its own CI checks that.
           if [ "${RUNNER_OS}" != Windows ] && grep -q 'Shader compiler: DXC from' "${GITHUB_WORKSPACE}"/hello-world-*.log; then
             echo "::error::a Release run loaded the shader compiler"
             exit 1
