@@ -1,0 +1,1143 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "third_person",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.25
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "sun",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    0.8485281,
+                    -0.1414214,
+                    0.4242641,
+                    0.2828427
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "ground",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "plane:60x60:1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.7254902,
+                                    0.7372549,
+                                    0.7647059,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.95
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": false,
+                        "half_extents": [
+                            30.0,
+                            30.0,
+                            0.5
+                        ],
+                        "center": [
+                            0.0,
+                            0.0,
+                            -0.5
+                        ],
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    3.2,
+                    0.0,
+                    0.1
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x0.2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    3.6,
+                    0.0,
+                    0.2
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    0.0,
+                    0.3
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x0.6:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.4,
+                    0.0,
+                    0.4
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x0.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.8,
+                    0.0,
+                    0.5
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "step",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    5.2,
+                    0.0,
+                    0.6
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x3x1.2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8039216,
+                                    0.6666667,
+                                    0.4705882,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "landing",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.9,
+                    0.0,
+                    0.6
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3x3x1.2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.5882353,
+                                    0.5882353,
+                                    0.627451,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "ramp",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    9.980082,
+                    0.0,
+                    0.412061
+                ],
+                "rotation": [
+                    0.9848078,
+                    0.0,
+                    0.1736482,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.90857x3x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.4705882,
+                                    0.7058824,
+                                    0.5490196,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "steep_slope",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.975805,
+                    -4.5,
+                    1.114013
+                ],
+                "rotation": [
+                    0.8870108,
+                    0.0,
+                    0.4617486,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.4x2x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.7843137,
+                                    0.4313725,
+                                    0.3921569,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "turntable",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    14.0,
+                    -4.0,
+                    0.125
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3x3x0.25:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.3529412,
+                                    0.5490196,
+                                    0.8235294,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "kinematic",
+                        "mass": 1.0
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/third_person/mover.lua",
+                        "spin": 0.6
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "shuttle",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    7.0,
+                    -9.0,
+                    0.15
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:2.5x2.5x0.3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.3529412,
+                                    0.5490196,
+                                    0.8235294,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "kinematic",
+                        "mass": 1.0
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/third_person/mover.lua",
+                        "axis": [
+                            1.0,
+                            0.0,
+                            0.0
+                        ],
+                        "distance": 4.0,
+                        "period": 12.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "crate",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    -1.6,
+                    0.25
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.9019608,
+                                    0.4941176,
+                                    0.1333333,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "dynamic",
+                        "mass": 5.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "crate",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.6,
+                    -1.7,
+                    0.25
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.9019608,
+                                    0.4941176,
+                                    0.1333333,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "dynamic",
+                        "mass": 5.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "crate",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.6,
+                    -1.7,
+                    0.25
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.9019608,
+                                    0.4941176,
+                                    0.1333333,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "dynamic",
+                        "mass": 5.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "player",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "character_controller",
+                    "fields": {
+                        "radius": 0.3,
+                        "height": 1.8,
+                        "max_slope_angle": 45.0,
+                        "step_height": 0.35,
+                        "stick_to_floor": 0.5,
+                        "mass": 70.0,
+                        "push_strength": 200.0,
+                        "gravity_scale": 1.0,
+                        "layer": 1
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/third_person/player.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "body",
+            "parent": 18,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    0.7071068,
+                    0.7071068,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "capsule:0.3:1.2:8x16:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.9411765,
+                                    0.9411765,
+                                    0.9607843,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "visor",
+            "parent": 18,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.24,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.14x0.36x0.12:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.1568627,
+                                    0.1568627,
+                                    0.1960784,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "camera",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -6.0,
+                    0.0,
+                    3.0
+                ],
+                "rotation": [
+                    0.9915228,
+                    -0.0,
+                    0.1299328,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "priority": 0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/third_person/follow_camera.lua"
+                    }
+                }
+            ]
+        }
+    ]
+}

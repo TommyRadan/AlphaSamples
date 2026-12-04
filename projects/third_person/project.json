@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Third person",
+    "content_root": "../../content",
+    "startup_scene": "scenes/third_person.scene.json"
+}
