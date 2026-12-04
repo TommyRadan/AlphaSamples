@@ -10,6 +10,8 @@
 #include <alpha/scene.hpp>
 
 #include <cmath>
+#include <cstddef>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -74,19 +76,34 @@ namespace
         return descriptor;
     }
 
-    // Keeps the objects' materials alive as long as the demo, and pulses
-    // the rim colour of one of them by writing its parameter every frame.
+    // The ball whose rim the owner pulses.
+    constexpr const char* pulsing_ball_name = "rim_scroll_pulse";
+
+    // Pulses the rim colour of one of the demo's balls, its node's child of
+    // that name, by writing the ball's material parameter every frame. The
+    // balls' mesh components own their materials, which the engine shares,
+    // so a reload of the module library takes this behaviour out and puts it
+    // back with its time, and it finds the ball again as it is enabled.
     struct rim_scroll_owner final : alpha::behavior
     {
-        alpha::material* add(std::unique_ptr<alpha::material> material)
+        static void reflect(alpha::type_builder<rim_scroll_owner>& type)
         {
-            m_materials.push_back(std::move(material));
-            return m_materials.back().get();
+            type.field("time", &rim_scroll_owner::m_time);
         }
 
-        void pulse(alpha::material* material)
+        void on_enable() override
         {
-            m_pulsing = material;
+            m_pulsing = nullptr;
+            for (alpha::node* child : owner().children())
+            {
+                if (child != nullptr && child->name() == alpha::string_id{pulsing_ball_name})
+                {
+                    if (const auto* mesh = child->get_component<alpha::mesh_component>())
+                    {
+                        m_pulsing = mesh->owned_material().get();
+                    }
+                }
+            }
         }
 
         void on_update(double delta_time) override
@@ -100,11 +117,15 @@ namespace
         }
 
     private:
-        std::vector<std::unique_ptr<alpha::material>> m_materials;
         alpha::material* m_pulsing{nullptr};
         float m_time{0.0f};
     };
 } // namespace
+
+REFLECT_TYPES()
+{
+    registry.register_behavior<rim_scroll_owner>("custom_material_demo_rim_scroll");
+}
 
 GAME_MODULE(custom_material_demo)
 {
@@ -116,11 +137,6 @@ GAME_MODULE(custom_material_demo)
     }
 
     alpha::node& demo = scene.create_node("custom_material_demo");
-    auto* owner = alpha::add_behavior<rim_scroll_owner>(demo);
-    if (owner == nullptr)
-    {
-        return;
-    }
     std::shared_ptr<alpha::texture_asset> pattern = services.assets->load_texture("textures/crate.png");
 
     // One object per instance: position, base colour, rim colour and power,
@@ -142,10 +158,10 @@ GAME_MODULE(custom_material_demo)
         {{6.0f, 4.5f, 0.0f}, {90, 90, 110, 255}, {255, 200, 60, 255}, 2.5f, true, true},
     };
     auto sphere = services.assets->get_or_create_mesh(alpha::mesh_generators::sphere{});
-    alpha::material* pulsing = nullptr;
-    for (const object& spec : objects)
+    for (std::size_t i = 0; i < std::size(objects); ++i)
     {
-        alpha::material* material = owner->add(materials.create_material("rim_scroll"));
+        const object& spec = objects[i];
+        std::shared_ptr<alpha::material> material = materials.create_shared_material("rim_scroll");
         (void)material->set_color("base_color", spec.base);
         (void)material->set_color("rim_color", spec.rim);
         (void)material->set_float("rim_power", spec.rim_power);
@@ -154,10 +170,12 @@ GAME_MODULE(custom_material_demo)
             (void)material->set_texture("pattern", pattern);
         }
         (void)material->set_keyword("SCROLL", spec.scroll);
-        alpha::node& ball = scene.create_node({}, &demo);
+        // The last ball's rim pulses.
+        const bool pulses = i + 1 == std::size(objects);
+        alpha::node& ball = scene.create_node(pulses ? alpha::string_id{pulsing_ball_name} : alpha::string_id{}, &demo);
         ball.transform.set_position(spec.position);
-        ball.add_component(alpha::mesh_component{material, sphere});
-        pulsing = material;
+        ball.add_component(alpha::mesh_component{std::move(material), sphere});
     }
-    owner->pulse(pulsing);
+    // Added once the balls are there, so it finds the one it pulses as it is enabled.
+    alpha::add_behavior<rim_scroll_owner>(demo);
 }

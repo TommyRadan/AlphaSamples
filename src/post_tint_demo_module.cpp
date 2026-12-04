@@ -197,12 +197,21 @@ namespace
     }
 } // namespace
 
+// The behaviour by name: a reload of the module library takes it out, which
+// removes the tint pass the old build's code drew with, and puts the new
+// build's back, which adds the new build's pass.
+REFLECT_TYPES()
+{
+    registry.register_behavior<post_tint>("post_tint_demo_tint");
+}
+
 GAME_MODULE(post_tint_demo)
 {
     // The demo's own phong instance, which the two meshes drawing with it
-    // keep alive.
+    // keep alive; the engine makes the shared pointer, so it outlives a
+    // reload of the module library.
     std::shared_ptr<alpha::phong_material> material =
-        services.renderer->materials().create_material_as<alpha::phong_material>("phong");
+        services.renderer->materials().create_shared_material_as<alpha::phong_material>("phong");
     auto& cache = *services.assets;
     material->set_diffuse(alpha::color{120, 170, 230, 255});
     material->set_specular(alpha::color{255, 255, 255, 255});
@@ -220,14 +229,14 @@ GAME_MODULE(post_tint_demo)
     ground.transform.set_position(alpha::math::vec3{0.0f, 0.0f, -1.5f});
     ground.add_component(alpha::mesh_component{material, std::move(plane)});
 
-    auto ambient = std::make_unique<alpha::ambient_light>();
+    auto ambient = alpha::ambient_light::create();
     ambient->color = alpha::math::vec3{1.0f, 1.0f, 1.0f};
     ambient->intensity = 0.15f;
     spawn_light(scene, demo, std::move(ambient));
 
     // The camera looks from -X toward the origin; a sun travelling +X and
     // down lights the camera-facing side and casts onto the ground.
-    auto sun_light = std::make_unique<alpha::directional_light>();
+    auto sun_light = alpha::directional_light::create();
     sun_light->color = alpha::math::vec3{1.0f, 1.0f, 1.0f};
     sun_light->intensity = 1.2f;
     sun_light->cast_shadow = true;
