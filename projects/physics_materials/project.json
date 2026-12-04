@@ -1,0 +1,15 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Physics materials, layers and shape casts",
+    "content_root": "../../content",
+    "startup_scene": "scenes/physics_materials.scene.json",
+    "settings": {
+        "physics": {
+            "layers": ["default", "debris", "triggers"],
+            "collision_matrix": {
+                "triggers": ["default"]
+            }
+        }
+    }
+}
