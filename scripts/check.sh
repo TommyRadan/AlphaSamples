@@ -29,7 +29,8 @@
 #                    hello_world runs for 120
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
-#                    the cooked crate (loose and archived), streaming, lod and soundtrack projects, as in CI
+#                    the cooked crate (loose and archived), streaming, lod, soundtrack and navigation
+#                    projects, and the navigation demo's baked mesh held to its scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, as CI's release smoke job does; Binaries/ then holds the
@@ -264,6 +265,8 @@ hello_binary="./$build_dir/hello_world/HelloWorld"
 # Every smoke run records the shader variants it compiles here, which the check below holds to the manifests a
 # Release build precompiles: the engine's and the runner's projects/showcase/variants.json.
 shader_variants="$log_dir/shader-variants.jsonl"
+# The navigation demo's baked mesh, which --demos holds to what a bake of its scene writes.
+navmesh="$repo_root/content/navmesh/navigation.navmesh"
 # The engine's scripts a game's checks run (record_shader_variants.py), in the directory the build names.
 engine_scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' "$build_dir/CMakeCache.txt" 2>/dev/null || true)
 rm -f "$shader_variants"
@@ -372,6 +375,32 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             fi
         else
             record "cook soundtrack" FAIL "see ${log_dir#"$repo_root"/}/cook-soundtrack.log"
+        fi
+        # The navigation demo's baked mesh: a bake of its scene now writes the same bytes (10 frames, before its
+        # director shuts the door), its smoke runs took every tile from it, and its cooked build loads it from the
+        # cooked file.
+        if env VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json ALPHAENGINE_GRAPHICS_BACKEND=vulkan \
+            SDL_AUDIO_DRIVER=dummy xvfb-run -a "$binary" --project projects/navigation --width 640 --height 360 \
+            --frames 10 --fail-on-error --bake-navmesh "$navmesh" --bake-navmesh-check \
+            > "$log_dir/bake-navmesh-check.log" 2>&1; then
+            record "baked navmesh check" pass "${navmesh#"$repo_root"/} is up to date"
+        else
+            record "baked navmesh check" FAIL "bake it again: see ${log_dir#"$repo_root"/}/bake-navmesh-check.log"
+        fi
+        if grep -q "is out of date" "$log_dir/smoke-navigation.log" "$log_dir/smoke-navigation-sync.log"; then
+            record "smoke navigation" FAIL "the baked mesh did not match the scene"
+        fi
+        navigation_dir="$repo_root/$build_dir/cooked-navigation"
+        if cook navigation navigation "$navigation_dir" --archive \
+            && grep -q '1 navigation meshes' "$log_dir/cook-navigation.log"; then
+            record "cook navigation" pass "the baked mesh, in content.apak"
+            smoke "smoke cooked navigation" "$log_dir/smoke-cooked-navigation.log" "$demo_frames" "$navigation_dir" --
+            if grep -q "is out of date" "$log_dir/smoke-cooked-navigation.log" \
+                || ! grep -q "of them baked" "$log_dir/smoke-cooked-navigation.log"; then
+                record "smoke cooked navigation" FAIL "the cooked build did not load the baked mesh"
+            fi
+        else
+            record "cook navigation" FAIL "see ${log_dir#"$repo_root"/}/cook-navigation.log"
         fi
     fi
     # A variant these runs compiled that neither manifest lists is one a Release build fails on.

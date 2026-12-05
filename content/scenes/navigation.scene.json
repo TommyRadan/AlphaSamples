@@ -386,7 +386,8 @@
                     "type": "navmesh",
                     "fields": {
                         "agent_radius": 0.4,
-                        "agent_height": 1.8
+                        "agent_height": 1.8,
+                        "baked": {"guid": "ad3b574521596e73bc21365ea4d5900e", "path": "navmesh/navigation.navmesh"}
                     }
                 }
             ]
