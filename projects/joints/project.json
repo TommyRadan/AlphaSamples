@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Joints: a door, a chain and a motorised platform",
+    "content_root": "../../content",
+    "startup_scene": "scenes/joints.scene.json"
+}
