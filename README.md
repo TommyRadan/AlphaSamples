@@ -39,7 +39,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `mixer` | mixer buses: music ducking under dialogue, and a low-pass and a reverb on the music bus animated from Lua |
 | `environmental_audio` | reverb zones blended from a hall into a cave, and a radio muffled behind a wall |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
-| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
+| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `decals`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
 
