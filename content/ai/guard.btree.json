@@ -1,0 +1,51 @@
+{
+    "format": "alphaengine.behavior_tree",
+    "version": 1,
+    "root": {
+        "type": "selector",
+        "name": "guard",
+        "children": [
+            {
+                "type": "reactive_sequence",
+                "name": "chase",
+                "children": [
+                    {"type": "condition", "name": "sees", "condition": "is_set", "args": {"key": "target"}},
+                    {"type": "task", "name": "alarm", "task": "set", "args": {"key": "mode", "value": "chase"}},
+                    {"type": "task", "name": "follow", "task": "move_to", "args": {"key": "target"}}
+                ]
+            },
+            {
+                "type": "sequence",
+                "name": "search",
+                "children": [
+                    {"type": "condition", "name": "lost", "condition": "is_set", "args": {"key": "last_seen"}},
+                    {"type": "task", "name": "searching", "task": "set", "args": {"key": "mode", "value": "search"}},
+                    {"type": "task", "name": "go_to_last_seen", "task": "move_to", "args": {"key": "last_seen"}},
+                    {"type": "wait", "name": "look_around", "seconds": 1.0},
+                    {"type": "task", "name": "give_up", "task": "clear", "args": {"key": "last_seen"}}
+                ]
+            },
+            {
+                "type": "sequence",
+                "name": "investigate",
+                "children": [
+                    {"type": "condition", "name": "heard", "condition": "is_set", "args": {"key": "heard"}},
+                    {"type": "task", "name": "investigating", "task": "set", "args": {"key": "mode", "value": "investigate"}},
+                    {"type": "task", "name": "go_to_noise", "task": "move_to", "args": {"key": "heard"}},
+                    {"type": "wait", "name": "listen", "seconds": 1.0},
+                    {"type": "task", "name": "forget_noise", "task": "clear", "args": {"key": "heard"}}
+                ]
+            },
+            {
+                "type": "sequence",
+                "name": "patrol",
+                "children": [
+                    {"type": "task", "name": "patrolling", "task": "set", "args": {"key": "mode", "value": "patrol"}},
+                    {"type": "task", "name": "next_waypoint", "script": "scripts/guard/next_waypoint.lua"},
+                    {"type": "task", "name": "walk", "task": "move_to", "args": {"key": "waypoint"}},
+                    {"type": "wait", "name": "pause", "seconds": 0.5}
+                ]
+            }
+        ]
+    }
+}
