@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Guard",
+    "content_root": "../../content",
+    "startup_scene": "scenes/guard.scene.json"
+}

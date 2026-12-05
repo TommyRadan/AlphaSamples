@@ -1,0 +1,633 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "guard_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/director.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.25
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.9504174,
+                    0.04754295,
+                    0.2468707,
+                    -0.18303366
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -20.0,
+                    0.0,
+                    16.0
+                ],
+                "rotation": [
+                    0.8870108331782217,
+                    0.0,
+                    0.4617486132350339,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    -0.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:30x20x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.55,
+                                    0.56,
+                                    0.6,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    2.5,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x13x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "pillar",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -6.0,
+                    1.0,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.5x1.5x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "crates",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -4.0,
+                    -8.0,
+                    0.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.6,
+                                    0.42,
+                                    0.25,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "navmesh",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "navmesh",
+                    "fields": {
+                        "agent_radius": 0.4,
+                        "agent_height": 1.8
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "guard",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -11.0,
+                    -7.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "perception",
+                    "fields": {
+                        "sight_range": 14.0,
+                        "sight_angle": 110.0,
+                        "eye_height": 1.6,
+                        "hearing_range": 18.0,
+                        "memory_seconds": 10.0,
+                        "update_interval": 0.1
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "guid": "8eb9e92a61a9467c8c5d44fdfbcbd5f2",
+                            "path": "ai/guard.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "guard_body",
+            "parent": 10,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.2,
+                                    0.35,
+                                    0.75,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "guard_eyes",
+            "parent": 10,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.3,
+                    0.0,
+                    1.6
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.1x0.4x0.15:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.9,
+                                    0.3,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "intruder",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    9.0,
+                    3.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "perceivable",
+                    "fields": {
+                        "aim_height": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "intruder_body",
+            "parent": 13,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.85
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x1.7:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8,
+                                    0.2,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
