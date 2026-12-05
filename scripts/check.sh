@@ -313,6 +313,10 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         smoke "smoke $project (sync)" "$log_dir/smoke-$project-sync.log" "$demo_frames" "$project" -- \
             "$sync_validation"
     done
+    # The mixer demo logs once its music has ducked under the dialogue; a run in which it never does fails.
+    if [ -f "$log_dir/smoke-mixer.log" ] && ! grep -q 'mixer demo: the music ducked' "$log_dir/smoke-mixer.log"; then
+        record "smoke mixer" FAIL "the music never ducked under the dialogue"
+    fi
     if [ "$demos" = 1 ]; then
         # The cooked build: the crate project, whose scene draws a glTF model with a PNG texture, cooked into content
         # that holds neither, and run from it.
