@@ -1,0 +1,65 @@
+{
+    "version": 1,
+    "parameters": [
+        { "name": "speed", "type": "float", "default": 0 },
+        { "name": "turn", "type": "float", "default": 0 },
+        { "name": "grounded", "type": "bool", "default": true },
+        { "name": "jump", "type": "trigger" }
+    ],
+    "layers": [
+        {
+            "name": "base",
+            "entry": "move",
+            "states": [
+                {
+                    "name": "move",
+                    "motion": {
+                        "blend_1d": "speed",
+                        "children": [
+                            { "motion": "idle", "position": 0 },
+                            { "motion": "walk", "position": 1.5 },
+                            { "motion": "run", "position": 4.5 }
+                        ]
+                    }
+                },
+                {
+                    "name": "turn",
+                    "motion": {
+                        "blend_1d": "turn",
+                        "children": [
+                            { "motion": "turn_right", "position": -1 },
+                            { "motion": "idle", "position": 0 },
+                            { "motion": "turn_left", "position": 1 }
+                        ]
+                    }
+                },
+                { "name": "jump", "motion": { "clip": "jump", "loop": false } }
+            ],
+            "transitions": [
+                {
+                    "from": "move", "to": "turn", "duration": 0.2,
+                    "conditions": [
+                        { "parameter": "speed", "test": "less", "value": 0.2 },
+                        { "parameter": "turn", "test": "not_equals", "value": 0 }
+                    ]
+                },
+                {
+                    "from": "turn", "to": "move", "duration": 0.2,
+                    "conditions": [ { "parameter": "turn", "test": "equals", "value": 0 } ]
+                },
+                {
+                    "from": "turn", "to": "move", "duration": 0.2,
+                    "conditions": [ { "parameter": "speed", "test": "greater", "value": 0.2 } ]
+                },
+                {
+                    "from": "*", "to": "jump", "duration": 0.1,
+                    "conditions": [ { "parameter": "jump" } ]
+                },
+                {
+                    "from": "jump", "to": "move", "duration": 0.25, "exit_time": 0.6,
+                    "conditions": [ { "parameter": "grounded" } ]
+                }
+            ]
+        }
+    ]
+}
