@@ -31,7 +31,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `joints` | a door on a limited hinge with a closing motor, a chain of distance joints and a motorised platform on a slider |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
 | `lua_sample` | a game written in Lua alone |
-| `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input |
+| `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp and its head following a target |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
 | `streaming` | texture streaming under a 2 MiB budget, once cooked (`alpha_cook`) |

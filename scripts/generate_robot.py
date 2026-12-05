@@ -7,7 +7,7 @@
 A blocky robot of thirteen joints (hips, spine, head, arms and legs with
 feet), each box of its one skinned mesh bound rigidly to its joint, facing
 glTF's +X with +Y up and its feet on the origin, and the clips its animation
-graph blends: idle, walk, run, jump, turn_left and turn_right. The buffer is
+graph blends: idle, stroll, walk, run, jump, turn_left and turn_right. The buffer is
 embedded as a data URI, so the file is text and the same every time it is
 written.
 """
@@ -151,12 +151,22 @@ def frame_has_translation(frames, joint):
     return frames[0][joint][1] is not None
 
 
-def hips_at(height):
-    return (0.0, height, 0.0)
+# The legs' bones and where they hang, for the foot placement the gait solves.
+THIGH = 0.42
+SHIN = 0.42
+LEG_BELOW_HIPS = 0.05  # the upper legs' joints below the hips joint
+ANKLE_HEIGHT = 0.06  # the ankle (the foot's joint) above the sole of a level foot
+
+# How far the jump carries the robot forwards over its clip, in metres.
+JUMP_DISTANCE = 2.0
+
+
+def hips_at(forward, height):
+    return (forward, height, 0.0)
 
 
 def pose(**angles):
-    """Every animated joint's rotation from swing angles in degrees (hips_yaw turns the hips), hips at hips_y."""
+    """Every animated joint's rotation from swing angles in degrees (hips_yaw turns the hips), hips at (hips_x, hips_y)."""
     out = {}
     for name in (
         "spine",
@@ -167,37 +177,82 @@ def pose(**angles):
         "lower_arm_r",
         "upper_leg_l",
         "lower_leg_l",
+        "foot_l",
         "upper_leg_r",
         "lower_leg_r",
+        "foot_r",
     ):
         out[name] = (pitch(angles.get(name, 0.0)), None)
-    out["hips"] = (yaw(angles.get("hips_yaw", 0.0)), hips_at(angles.get("hips_y", 0.95)))
+    out["hips"] = (yaw(angles.get("hips_yaw", 0.0)), hips_at(angles.get("hips_x", 0.0), angles.get("hips_y", 0.95)))
     return out
 
 
-def gait(stride, knee, arm, elbow, bob, lean):
-    """A walking or running cycle: legs and opposite arms swinging, knees bending in the swing, hips bobbing."""
+def leg(side, forward, height, hips_y):
+    """The swing angles (degrees) of one leg that put its ankle forward metres ahead of the hips and its sole
+    height metres above the ground, the knee bending forwards and the foot kept level."""
+    dx = forward
+    dy = ANKLE_HEIGHT + height - (hips_y - LEG_BELOW_HIPS)
+    reach = min(math.hypot(dx, dy), 0.999 * (THIGH + SHIN))
+    toward = math.atan2(dx, -dy)
+    hip_bend = math.acos((THIGH * THIGH + reach * reach - SHIN * SHIN) / (2 * THIGH * reach))
+    knee_bend = math.acos((SHIN * SHIN + reach * reach - THIGH * THIGH) / (2 * SHIN * reach))
+    thigh = math.degrees(toward + hip_bend)
+    knee = -math.degrees(hip_bend + knee_bend)
+    return {"upper_leg_" + side: thigh, "lower_leg_" + side: knee, "foot_" + side: -(thigh + knee)}
+
+
+def gait(speed, duration, duty, lift, arm, elbow, lean, settle):
+    """A walking or running cycle that carries the hips forwards at speed (m/s) over a cycle of duration
+    seconds. Each foot stands still on the ground for duty of the cycle while the hips pass over it, then
+    swings ahead, lifted by lift metres, leaving and meeting the ground at rest, so the root motion moves
+    the character exactly as fast as its planted foot pushes it and the foot does not slide. The hips sit
+    as high as a nearly straight leg allows at the planted foot's contact and settle by settle of the way
+    towards a straight leg over it (below zero: they dip, as a running stride does)."""
+    stance = speed * duration * duty
+    reach = 0.97 * (THIGH + SHIN)
+
+    # The swing leaves and meets the ground as fast as the stance moves the foot back, so the foot is
+    # still on the ground at both ends: a cubic from behind the hips to ahead of them with those slopes.
+    slope = -stance * (1 - duty) / duty
+
+    def foot(phase):
+        if phase < duty:
+            return stance / 2 - stance * phase / duty, 0.0
+        f = (phase - duty) / (1 - duty)
+        h00, h10, h01, h11 = 2 * f**3 - 3 * f**2 + 1, f**3 - 2 * f**2 + f, -2 * f**3 + 3 * f**2, f**3 - f**2
+        forward = h00 * (-stance / 2) + h10 * slope + h01 * (stance / 2) + h11 * slope
+        return forward, lift * math.sin(math.pi * f)
+
+    def height_over(forward):
+        return ANKLE_HEIGHT + LEG_BELOW_HIPS + math.sqrt(reach * reach - forward * forward)
 
     def sample(phase):
+        phases = (phase, (phase + 0.5) % 1.0)
+        feet = [foot(p) for p in phases]
+        contact = height_over(stance / 2)
+        planted = [height_over(dx) for p, (dx, _) in zip(phases, feet) if p < duty]
+        top = min(planted) if planted else contact
+        hips_y = contact + settle * (top - contact)
         p = 2 * math.pi * phase
-        return pose(
-            upper_leg_l=stride * math.sin(p),
-            upper_leg_r=-stride * math.sin(p),
-            lower_leg_l=-knee * max(0.0, math.cos(p)),
-            lower_leg_r=-knee * max(0.0, -math.cos(p)),
-            upper_arm_l=-arm * math.sin(p),
-            upper_arm_r=arm * math.sin(p),
+        angles = dict(
+            upper_arm_l=-arm * math.cos(p),
+            upper_arm_r=arm * math.cos(p),
             lower_arm_l=elbow,
             lower_arm_r=elbow,
             spine=-lean,
-            hips_y=0.95 - bob * abs(math.cos(p)),
+            hips_x=speed * duration * phase,
+            hips_y=hips_y,
         )
+        for side, (dx, dy) in zip("lr", feet):
+            angles.update(leg(side, dx, dy, hips_y))
+        return pose(**angles)
 
     return sample
 
 
 def idle(phase):
     p = 2 * math.pi * phase
+    hips_y = 0.93 - 0.01 * (1 - math.cos(p))
     return pose(
         spine=2.0 * math.sin(p),
         head=-2.0 * math.sin(p),
@@ -205,7 +260,9 @@ def idle(phase):
         upper_arm_r=3.0 * math.sin(p),
         lower_arm_l=8.0,
         lower_arm_r=8.0,
-        hips_y=0.95 - 0.01 * (1 - math.cos(p)),
+        hips_y=hips_y,
+        **leg("l", 0.0, 0.0, hips_y),
+        **leg("r", 0.0, 0.0, hips_y),
     )
 
 
@@ -214,35 +271,36 @@ def turn(direction):
 
     def sample(phase):
         p = 2 * math.pi * phase
+        hips_y = 0.92 - 0.01 * abs(math.sin(p))
         return pose(
-            upper_leg_l=18.0 * max(0.0, math.sin(p)),
-            upper_leg_r=18.0 * max(0.0, -math.sin(p)),
-            lower_leg_l=-36.0 * max(0.0, math.sin(p)),
-            lower_leg_r=-36.0 * max(0.0, -math.sin(p)),
             upper_arm_l=6.0 * math.sin(p),
             upper_arm_r=-6.0 * math.sin(p),
             lower_arm_l=12.0,
             lower_arm_r=12.0,
             hips_yaw=direction * (8.0 + 4.0 * math.sin(2 * p)),
-            hips_y=0.95 - 0.02 * abs(math.sin(p)),
+            hips_y=hips_y,
+            **leg("l", 0.0, 0.08 * max(0.0, math.sin(p)), hips_y),
+            **leg("r", 0.0, 0.08 * max(0.0, -math.sin(p)), hips_y),
         )
 
     return sample
 
 
 def jump(phase):
-    """Crouch, spring up with the arms raised, tuck, and reach down for the landing."""
+    """Crouch, spring up with the arms raised, tuck, and reach down for the landing, carried forwards."""
     keys = [
         (0.0, dict(upper_leg_l=40, upper_leg_r=40, lower_leg_l=-80, lower_leg_r=-80, upper_arm_l=-30, upper_arm_r=-30, hips_y=0.8)),
         (0.25, dict(upper_leg_l=0, upper_leg_r=0, lower_leg_l=0, lower_leg_r=0, upper_arm_l=150, upper_arm_r=150, hips_y=0.97)),
         (0.6, dict(upper_leg_l=35, upper_leg_r=35, lower_leg_l=-65, lower_leg_r=-65, upper_arm_l=110, upper_arm_r=110, hips_y=0.95)),
         (1.0, dict(upper_leg_l=20, upper_leg_r=20, lower_leg_l=-30, lower_leg_r=-30, upper_arm_l=30, upper_arm_r=30, hips_y=0.92)),
     ]
+    angles = keys[-1][1]
     for (t0, a), (t1, b) in zip(keys, keys[1:]):
         if t0 <= phase <= t1:
             f = (phase - t0) / (t1 - t0)
-            return pose(**{k: a.get(k, 0.0) + (b.get(k, 0.0) - a.get(k, 0.0)) * f for k in set(a) | set(b)})
-    return pose(**keys[-1][1])
+            angles = {k: a.get(k, 0.0) + (b.get(k, 0.0) - a.get(k, 0.0)) * f for k in set(a) | set(b)}
+            break
+    return pose(hips_x=JUMP_DISTANCE * phase, **angles)
 
 
 def build():
@@ -281,8 +339,9 @@ def build():
 
     animations = [
         clip(writer, "idle", 2.0, 16, idle),
-        clip(writer, "walk", 1.0, 16, gait(stride=25, knee=35, arm=20, elbow=15, bob=0.03, lean=3)),
-        clip(writer, "run", 0.6, 12, gait(stride=45, knee=75, arm=40, elbow=70, bob=0.06, lean=12)),
+        clip(writer, "stroll", 1.0, 32, gait(speed=0.75, duration=1.0, duty=0.65, lift=0.06, arm=10, elbow=10, lean=1, settle=0.45)),
+        clip(writer, "walk", 0.8, 32, gait(speed=1.5, duration=0.8, duty=0.6, lift=0.08, arm=20, elbow=15, lean=3, settle=0.45)),
+        clip(writer, "run", 0.6, 24, gait(speed=4.5, duration=0.6, duty=0.35, lift=0.15, arm=40, elbow=70, lean=12, settle=-0.3)),
         clip(writer, "jump", 0.8, 16, jump),
         clip(writer, "turn_left", 0.8, 16, turn(1.0)),
         clip(writer, "turn_right", 0.8, 16, turn(-1.0)),
