@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Animation graph",
+    "content_root": "../../content",
+    "startup_scene": "scenes/animation_graph.scene.json"
+}
