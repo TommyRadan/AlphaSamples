@@ -6,6 +6,19 @@
         { "name": "grounded", "type": "bool", "default": true },
         { "name": "jump", "type": "trigger" }
     ],
+    "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "none" },
+    "ik": [
+        {
+            "name": "foot_l", "type": "two_bone", "joint": "foot_l", "bend": [1, 0, 0],
+            "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
+        },
+        {
+            "name": "foot_r", "type": "two_bone", "joint": "foot_r", "bend": [1, 0, 0],
+            "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
+        },
+        { "name": "look", "type": "look_at", "joint": "head", "forward": [1, 0, 0], "max_angle": 70 }
+    ],
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4, "speed": 40 },
     "layers": [
         {
             "name": "base",
@@ -17,6 +30,7 @@
                         "blend_1d": "speed",
                         "children": [
                             { "motion": "idle", "position": 0 },
+                            { "motion": "stroll", "position": 0.75 },
                             { "motion": "walk", "position": 1.5 },
                             { "motion": "run", "position": 4.5 }
                         ]

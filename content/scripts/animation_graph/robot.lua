@@ -2,52 +2,108 @@
 -- node that carries a character controller: it spawns the robot model
 -- (models/robot/robot.gltf) under its node and plays the animation graph
 -- (animation/robot.animgraph.json) on the robot's animator, setting the
--- graph's parameters every step from how the character moves. The graph
--- blends idle, walk and run by speed, turns on the spot by the turn rate,
--- and jumps on a trigger, cross-fading between them.
+-- graph's parameters every step. The graph blends idle, walk and run by
+-- speed, turns on the spot by the turn rate and jumps on a trigger,
+-- cross-fading between them. Its root motion walks the character
+-- controller as fast as the planted foot pushes, its foot placement keeps
+-- the feet on the stairs and the ramp, and its look-at turns the head to
+-- follow the orb that floats ahead of the robot.
 --
--- W walks forward (with shift, runs), S walks back, A and D turn, space
--- jumps. Left alone, the robot follows its own program: it walks, runs,
--- jumps, turns round on the spot and comes back, round and round, so a
--- headless run plays every state. Each state the robot reaches for the
--- first time is logged.
+-- W walks forward (with shift, runs), A and D turn, space jumps. Left
+-- alone, the robot follows its own course: it strolls, walks up the
+-- stairs, across the landing and down the ramp, runs, jumps, turns round
+-- and walks back, round and round, so a headless run plays every state.
+-- Each state the robot reaches for the first time is logged.
+--
+-- The robot checks itself as it goes, logging an error when its planted
+-- foot slides as it walks, its feet leave the stairs or the ramp, or its
+-- head does not follow the orb.
 local robot = {
     properties = {
-        walk_speed = 1.5, -- metres per second
-        run_speed = 4.5, -- metres per second
+        stroll_speed = 0.75, -- metres per second
+        walk_speed = 1.5, -- metres per second: the walk clip's own pace
+        run_speed = 4.5, -- metres per second: the run clip's own pace
+        acceleration = 3.0, -- metres per second per second, speeding up
+        deceleration = 6.0, -- metres per second per second, slowing down
         jump_speed = 4.5, -- metres per second, up
         turn_speed = math.pi / 1.5, -- radians per second: half a turn in a second and a half
-        idle_seconds = 3.0, -- seconds without input before the program takes over again
+        idle_seconds = 3.0, -- seconds without input before the course takes over again
         model = "models/robot/robot.gltf",
         graph = "animation/robot.animgraph.json",
+        look_target = "look_target",
     },
 }
 
--- The program: each step how long it lasts, how fast the robot goes
--- ("walk" or "run"), which way it turns (+1 left, -1 right) and whether it
--- jumps as it starts. It walks and runs out, jumps, turns round and does the
--- same back, so it ends where it began.
-local program = {
-    { seconds = 1.0 },
-    { seconds = 1.5, pace = "walk" },
-    { seconds = 1.5, pace = "run" },
-    { seconds = 1.0, pace = "run", jump = true },
-    { seconds = 1.0 },
-    { seconds = 1.5, turn = 1 },
-    { seconds = 1.5, pace = "walk" },
-    { seconds = 1.5, pace = "run" },
-    { seconds = 1.0, pace = "run", jump = true },
-    { seconds = 1.0 },
-    { seconds = 1.5, turn = -1 },
+-- The course, step by step: wait a while, walk at a pace ("stroll", "walk"
+-- or "run") until the robot has passed a point along the x axis (jumping as
+-- the step starts), or turn on the spot to face a heading. The robot starts
+-- at x = -2 m, the stairs rise from x = 1.4 m to a landing, and a ramp leads
+-- down from it to x = 8.2 m.
+local course = {
+    { wait = 0.5 },
+    { pace = "stroll", to = 1.0 },
+    { pace = "walk", to = 9.5 },
+    { pace = "run", to = 13.0 },
+    { pace = "run", to = 17.0, jump = true },
+    { wait = 1.0 },
+    { face = math.pi },
+    { pace = "walk", to = -1.5 },
+    { wait = 1.0 },
+    { face = 0.0 },
 }
+
+-- The checks' limits.
+local check = {
+    -- How far the robot has walked each time its feet are judged, in metres:
+    -- soon after it sets off, and once it has strolled, walked up the stairs,
+    -- down the ramp and run.
+    slide_distances = { 3.0, 20.0 },
+    -- How far a foot's sole may be from the ground to stand on it, in metres.
+    on_ground = 0.03,
+    -- How far the planted foot may slide, as a share of the distance walked.
+    slide_share = 0.12,
+    -- How many frames on the stairs or the ramp the feet are judged over: at
+    -- least (once the robot is back on the flat ground) and at most.
+    uneven_frames = 20,
+    uneven_most = 240,
+    -- How far the planted foot's sole may be from the ground on average, in metres.
+    ground_gap = 0.03,
+    -- How many frames before the head is judged.
+    look_frames = 60,
+    -- The widest angle the orb may be off the robot's front to be judged, and
+    -- off the head's front, in radians.
+    look_within = math.rad(50),
+    look_error = math.rad(15),
+    -- The share of the judged frames the head may miss the orb in.
+    look_misses = 0.2,
+}
+
+-- The ankle (the foot's joint) above the sole of a level foot, in metres.
+local ankle_height = 0.06
 
 local function bind_controls()
     input.bind_action("robot_forward", { "key:w", "gamepad_axis:left_y-" })
-    input.bind_action("robot_back", { "key:s", "gamepad_axis:left_y+" })
     input.bind_action("robot_left", { "key:a", "gamepad_axis:left_x-" })
     input.bind_action("robot_right", { "key:d", "gamepad_axis:left_x+" })
     input.bind_action("robot_run", { "key:left_shift", "gamepad_button:left_shoulder" })
     input.bind_action("robot_jump", { "key:space", "gamepad_button:south" })
+end
+
+local function horizontal(v)
+    return vec3(v.x, v.y, 0)
+end
+
+local function angle_between(a, b)
+    local la, lb = vec3.length(a), vec3.length(b)
+    if la < 1e-6 or lb < 1e-6 then
+        return 0
+    end
+    return math.acos(math.max(-1, math.min(1, vec3.dot(a, b) / (la * lb))))
+end
+
+-- The shortest signed turn from heading a to heading b, in radians.
+local function heading_change(a, b)
+    return (b - a + math.pi) % (2 * math.pi) - math.pi
 end
 
 function robot:on_start()
@@ -56,13 +112,20 @@ function robot:on_start()
     if self.node.character_controller ~= nil then
         self.character = self.node:character_controller()
     else
-        log.info("animation graph: the engine has no physics; the robot animates on the spot")
+        log.info("animation graph: the engine has no physics; the robot walks without its feet on the ground")
     end
+    self.orb = self.node:scene():find(self.look_target)
     self.yaw = self.node.euler.z
+    self.speed = 0
+    self.turn = 0
+    self.clock = 0
     self.idle = self.idle_seconds
     self.step = 1
     self.step_time = 0
     self.reached = {}
+    self.slide = { slid = 0, walked = 0, judgements = 0 }
+    self.uneven = { frames = 0, gap = 0, worst = 0 }
+    self.look = { frames = 0, misses = 0 }
     self.node:add_model(assets.model(self.model), function(min)
         if min then
             self:attach()
@@ -70,7 +133,8 @@ function robot:on_start()
     end)
 end
 
--- Once the model has spawned: its animator plays the graph.
+-- Once the model has spawned: its animator plays the graph, hands its root
+-- motion to the character and turns the head to the orb.
 function robot:attach()
     local hips = self.node:find("hips")
     local animator = hips ~= nil and hips:get_component("animator") or nil
@@ -79,41 +143,68 @@ function robot:attach()
         return
     end
     animator:set_graph(self.graph)
+    animator:set_root_motion(self.node, self.character ~= nil and "character_controller" or "transform")
+    if self.orb ~= nil then
+        animator:set_ik_target("look", self.orb)
+    else
+        log.error("animation graph: the scene has no '" .. self.look_target .. "' for the robot to look at")
+    end
+    self.feet = { self.node:find("foot_l"), self.node:find("foot_r") }
+    self.head = self.node:find("head")
+    if self.feet[1] == nil or self.feet[2] == nil or self.head == nil then
+        log.error("animation graph: the robot model has no feet or no head")
+        return
+    end
     self.animator = animator
 end
 
 -- What the controls ask for this step: speed (m/s along where the robot
 -- faces), turn (-1..1) and jump; nil when nothing is held.
 function robot:controlled()
-    local forward = (input.is_action_down("robot_forward") and 1 or 0) - (input.is_action_down("robot_back") and 1 or 0)
+    local forward = input.is_action_down("robot_forward")
     local turn = (input.is_action_down("robot_left") and 1 or 0) - (input.is_action_down("robot_right") and 1 or 0)
     local jump = input.was_action_pressed("robot_jump")
-    if forward == 0 and turn == 0 and not jump then
+    if not forward and turn == 0 and not jump then
         return nil
     end
-    local pace = input.is_action_down("robot_run") and self.run_speed or self.walk_speed
-    return { speed = forward * pace, turn = turn, jump = jump }
+    local speed = 0
+    if forward then
+        speed = input.is_action_down("robot_run") and self.run_speed or self.walk_speed
+    end
+    return { speed = speed, turn = turn, jump = jump }
 end
 
--- What the program asks for this step.
+-- What the course asks for this step.
 function robot:programmed(dt)
-    local step = program[self.step]
+    local step = course[self.step]
     local starting = self.step_time == 0
     self.step_time = self.step_time + dt
-    if self.step_time >= step.seconds then
-        self.step = self.step % #program + 1
+    local wanted = { speed = 0, turn = 0, jump = starting and step.jump == true }
+    local done = false
+    if step.wait ~= nil then
+        done = self.step_time >= step.wait
+    elseif step.face ~= nil then
+        local change = heading_change(self.yaw, step.face)
+        if math.abs(change) <= self.turn_speed * dt then
+            self.yaw = step.face
+            done = true
+        else
+            wanted.turn = change > 0 and 1 or -1
+        end
+    else
+        wanted.speed = self[step.pace .. "_speed"]
+        local facing = math.cos(self.yaw)
+        done = (self.node.world_position.x - step.to) * facing >= 0
+    end
+    if done then
+        self.step = self.step % #course + 1
         self.step_time = 0
     end
-    local speed = 0
-    if step.pace == "walk" then
-        speed = self.walk_speed
-    elseif step.pace == "run" then
-        speed = self.run_speed
-    end
-    return { speed = speed, turn = step.turn or 0, jump = starting and step.jump == true }
+    return wanted
 end
 
 function robot:on_fixed_update(dt)
+    self.clock = self.clock + dt
     local wanted = self:controlled()
     if wanted ~= nil then
         self.idle = 0
@@ -122,34 +213,169 @@ function robot:on_fixed_update(dt)
         wanted = self.idle >= self.idle_seconds and self:programmed(dt) or { speed = 0, turn = 0, jump = false }
     end
 
-    -- Turn the robot, and walk it the way it faces.
+    -- Ease the pace the graph plays towards the one wanted, and turn the
+    -- robot; the graph's root motion walks it.
+    local rate = wanted.speed > self.speed and self.acceleration or self.deceleration
+    self.speed = self.speed + math.max(-rate * dt, math.min(rate * dt, wanted.speed - self.speed))
+    self.turn = wanted.turn
     self.yaw = self.yaw + wanted.turn * self.turn_speed * dt
     self.node.rotation = quat.from_euler(vec3(0, 0, self.yaw))
-    local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
 
     local grounded = true
-    local speed = math.abs(wanted.speed)
     if self.character ~= nil then
-        local character = self.character
-        character:move(facing * wanted.speed)
-        grounded = character.grounded
+        grounded = self.character.grounded
         if wanted.jump and grounded then
-            character:jump(self.jump_speed)
+            self.character:jump(self.jump_speed)
         end
-        -- The graph follows how fast the robot moves, so a crate or a wall that holds it up slows its legs.
-        local moved = character.velocity
-        speed = vec3.length(vec3(moved.x, moved.y, 0))
+    end
+    self.grounded = grounded
+
+    -- The orb floats ahead of the robot, swaying from side to side and up and down.
+    if self.orb ~= nil then
+        local swing = self.yaw + 0.9 * math.sin(0.6 * self.clock)
+        local at = self.node.world_position
+        self.orb.world_position = vec3(at.x + 2.5 * math.cos(swing), at.y + 2.5 * math.sin(swing),
+            at.z + 1.6 + 0.35 * math.sin(0.9 * self.clock))
     end
 
     local animator = self.animator
     if animator == nil then
         return
     end
-    animator:set_float("speed", speed)
+    animator:set_float("speed", self.speed)
     animator:set_float("turn", wanted.turn)
     animator:set_bool("grounded", grounded)
     if wanted.jump and grounded then
         animator:set_trigger("jump")
+    end
+end
+
+-- Where the ground is under a point, by a ray down through the physics
+-- world's layer 0 (the robot's controller is on layer 1); nil off it.
+local function ground_under(point)
+    if physics == nil then
+        return nil
+    end
+    return physics.raycast(point + vec3(0, 0, 0.5), vec3(0, 0, -1), 1.5, 1)
+end
+
+-- How far a foot's sole is above (or, below zero, in) the ground under it:
+-- the nearest of the ground under the ankle and just ahead of and behind it
+-- along facing, so a foot landed on a step's edge stands on either tread.
+local function sole_gap(foot, facing)
+    local gap = nil
+    for _, along in ipairs({ -0.04, 0.0, 0.04 }) do
+        local hit = ground_under(foot + facing * along)
+        if hit ~= nil then
+            local above = foot.z - ankle_height - hit.point.z
+            if gap == nil or math.abs(above) < math.abs(gap) then
+                gap = above
+            end
+        end
+    end
+    return gap
+end
+
+-- The planted foot (of the feet on the ground, the one that moved least
+-- since the last frame) slides no more than a share of how far the robot
+-- walked over the frames it had a foot on the ground, at every pace.
+function robot:check_slide(at, feet)
+    local slide = self.slide
+    if slide.at ~= nil and not slide.judged and self.grounded and self.speed > 0.5 and
+        self.animator:state() == "move" then
+        local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
+        local slid = nil
+        for i, foot in ipairs(feet) do
+            local gap = sole_gap(foot, facing)
+            if gap ~= nil and math.abs(gap) <= check.on_ground then
+                local moved = vec3.length(horizontal(foot - slide.feet[i]))
+                slid = slid == nil and moved or math.min(slid, moved)
+            end
+        end
+        if slid ~= nil then
+            slide.slid = slide.slid + slid
+            slide.walked = slide.walked + vec3.length(horizontal(at - slide.at))
+        end
+        local next_distance = check.slide_distances[slide.judgements + 1]
+        if slide.walked >= next_distance then
+            slide.judgements = slide.judgements + 1
+            slide.judged = slide.judgements == #check.slide_distances
+            local share = slide.slid / slide.walked
+            local text = string.format("the planted foot slid %.0f%% of the %.1f m the robot walked", share * 100,
+                slide.walked)
+            if share > check.slide_share then
+                log.error("animation graph: " .. text)
+            else
+                log.info("animation graph: " .. text)
+            end
+        end
+    end
+    slide.at, slide.feet = at, feet
+end
+
+-- On the stairs and the ramp, the planted foot (the one that moved least
+-- since the last frame) stands on them; judged once the robot is back on
+-- the flat ground, or after enough frames on them.
+function robot:check_ground(at, feet, before)
+    local uneven = self.uneven
+    if uneven.judged or before == nil then
+        return
+    end
+    local under = ground_under(at)
+    local on_uneven = under ~= nil and (under.node.name == "step" or under.node.name == "ramp")
+    if on_uneven and self.grounded and self.animator:state() == "move" then
+        local left = vec3.length(horizontal(feet[1] - before[1]))
+        local right = vec3.length(horizontal(feet[2] - before[2]))
+        local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
+        local gap = sole_gap(left < right and feet[1] or feet[2], facing)
+        if gap ~= nil then
+            uneven.frames = uneven.frames + 1
+            uneven.gap = uneven.gap + math.abs(gap)
+            uneven.worst = math.max(uneven.worst, math.abs(gap))
+        end
+    end
+    local off = under ~= nil and under.node.name == "ground"
+    if (off and uneven.frames >= check.uneven_frames) or uneven.frames >= check.uneven_most then
+        uneven.judged = true
+        local mean = uneven.gap / uneven.frames
+        local text = string.format("on the stairs and the ramp the planted foot was %.3f m from the ground " ..
+            "(at worst %.3f m) over %d frames", mean, uneven.worst, uneven.frames)
+        if mean > check.ground_gap then
+            log.error("animation graph: " .. text)
+        else
+            log.info("animation graph: " .. text)
+        end
+    end
+end
+
+-- The head faces the orb whenever the orb is ahead of the robot.
+function robot:check_look()
+    local look = self.look
+    if look.judged or self.orb == nil or self.turn ~= 0 then
+        return
+    end
+    local head = self.head
+    local to = self.orb.world_position - head.world_position
+    local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
+    if angle_between(facing, to) > check.look_within then
+        return
+    end
+    -- The model faces its +X axis, so the head's front is its world matrix's first column.
+    local m = head.world_matrix
+    local front = vec3(mat4.get(m, 1, 1), mat4.get(m, 1, 2), mat4.get(m, 1, 3))
+    look.frames = look.frames + 1
+    if angle_between(front, to) > check.look_error then
+        look.misses = look.misses + 1
+    end
+    if look.frames >= check.look_frames then
+        look.judged = true
+        local share = look.misses / look.frames
+        local text = string.format("the head missed the orb in %d of %d frames", look.misses, look.frames)
+        if share > check.look_misses then
+            log.error("animation graph: " .. text)
+        else
+            log.info("animation graph: " .. text)
+        end
     end
 end
 
@@ -163,6 +389,14 @@ function robot:on_update()
         self.reached[state] = true
         log.info("animation graph: the robot reached its '" .. state .. "' state")
     end
+    local at = self.node.world_position
+    local feet = { self.feet[1].world_position, self.feet[2].world_position }
+    if self.character ~= nil then
+        local before = self.slide.feet
+        self:check_slide(at, feet)
+        self:check_ground(at, feet, before)
+    end
+    self:check_look()
 end
 
 return robot
