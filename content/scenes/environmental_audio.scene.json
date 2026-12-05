@@ -1,0 +1,345 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "environmental_audio_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/environmental_audio.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [1.0, 1.0, 1.0],
+                        "intensity": 0.25
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [0.9504174, 0.04754295, 0.2468707, -0.18303366],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [1.0, 0.97, 0.9],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-26.0, 0.0, 14.0],
+                "rotation": [0.9455186, 0.0, 0.32556815, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, -0.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:32x16x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.55, 0.56, 0.6, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "hall_floor",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-8.0, 0.0, 0.01],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:14x12x0.02:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.75, 0.68, 0.5, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "cave_floor",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [8.0, 0.0, 0.01],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:14x12x0.02:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.3, 0.32, 0.36, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "hall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-8.0, 0.0, 3.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "audio_reverb_zone",
+                    "fields": {
+                        "shape": "box",
+                        "half_extents": [7.0, 6.0, 3.0],
+                        "blend_distance": 2.0,
+                        "preset": "hall",
+                        "bus": "effects"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "cave",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [8.0, 0.0, 3.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "audio_reverb_zone",
+                    "fields": {
+                        "shape": "box",
+                        "half_extents": [7.0, 6.0, 3.0],
+                        "blend_distance": 2.0,
+                        "preset": "cave",
+                        "bus": "effects"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-8.0, 3.0, 1.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:6x0.5x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.45, 0.42, 0.4, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "radio",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-8.0, 6.0, 0.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.3x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.8, 0.2, 0.15, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "audio_source",
+                    "fields": {
+                        "clip": {
+                            "guid": "7bc329796e02cac7dc814ab825b8df4e",
+                            "path": "audio/dialogue.ogg"
+                        },
+                        "gain": 1.0,
+                        "loop": true,
+                        "play_on_attach": true,
+                        "bus": "effects",
+                        "spatial": true,
+                        "min_distance": 2.0,
+                        "max_distance": 40.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "walker",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-10.0, 0.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [0.8, 0.8, 0.8]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.2, 0.5, 0.9, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "audio_listener",
+                    "fields": {}
+                }
+            ]
+        }
+    ]
+}
