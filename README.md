@@ -33,6 +33,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `streaming` | texture streaming under a 2 MiB budget, once cooked (`alpha_cook`) |
 | `lod` | levels of detail the cook builds, once cooked |
 | `soundtrack` | music streamed while levels load, cooked to Opus in an archive |
+| `mixer` | mixer buses: music ducking under dialogue, and a low-pass and a reverb on the music bus animated from Lua |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 

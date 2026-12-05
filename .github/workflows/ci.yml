@@ -471,6 +471,8 @@ jobs:
               2>&1 | tee "smoke-project-${name}-sync.log"
             echo "::endgroup::"
           done
+          # The mixer demo logs once its music has ducked under the dialogue.
+          grep -q 'mixer demo: the music ducked' smoke-project-mixer.log
 
       # The cooked build: alpha_cook cooks the crate project, whose scene
       # draws a glTF model with a PNG texture, into a directory that must

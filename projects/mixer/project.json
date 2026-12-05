@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Mixer buses and effects",
+    "content_root": "../../content",
+    "startup_scene": "scenes/mixer.scene.json"
+}
