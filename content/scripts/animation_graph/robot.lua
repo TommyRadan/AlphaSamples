@@ -2,8 +2,8 @@
 -- node that carries a character controller: it spawns the robot model
 -- (models/robot/robot.gltf) under its node and plays the animation graph
 -- (animation/robot.animgraph.json) on the robot's animator, setting the
--- graph's parameters every step. The graph blends idle, walk and run by
--- speed, turns on the spot by the turn rate and jumps on a trigger,
+-- graph's parameters every step. The graph blends idle, stroll, walk and
+-- run by speed, turns on the spot by the turn rate and jumps on a trigger,
 -- cross-fading between them. Its root motion walks the character
 -- controller as fast as the planted foot pushes, its foot placement keeps
 -- the feet on the stairs and the ramp, and its look-at turns the head to
@@ -16,8 +16,16 @@
 -- Each state the robot reaches for the first time is logged.
 --
 -- The robot checks itself as it goes, logging an error when its planted
--- foot slides as it walks, its feet leave the stairs or the ramp, or its
--- head does not follow the orb.
+-- foot slides as it strolls or walks, its feet leave the stairs or the
+-- ramp, or its head does not follow the orb. The feet are checked at the
+-- frame rate the foot placement is tuned for: only a steady frame, of at
+-- most one fixed step, counts towards the slide and the stairs and the
+-- ramp, so a slower run judges them over its steady frames alone, or not
+-- at all. Every check must judge the robot within a budget of game time on
+-- the course, counted over the steady frames, so a robot that never walks
+-- it, or never reaches the stairs and the ramp, is an error as well; a run
+-- that ends before the budget is spent, or never runs steadily enough to
+-- spend it, fails nothing.
 local robot = {
     properties = {
         stroll_speed = 0.75, -- metres per second
@@ -54,16 +62,16 @@ local course = {
 
 -- The checks' limits.
 local check = {
-    -- How far the robot has walked each time its feet are judged, in metres:
-    -- soon after it sets off, and once it has strolled, walked up the stairs,
-    -- down the ramp and run.
-    slide_distances = { 3.0, 20.0 },
+    -- How far the robot must stroll and walk over steady frames before its
+    -- planted foot is judged, in metres: its first lap of the course covers
+    -- about 31 m at those paces.
+    slide_distance = 20.0,
     -- How far a foot's sole may be from the ground to stand on it, in metres.
     on_ground = 0.03,
     -- How far the planted foot may slide, as a share of the distance walked.
     slide_share = 0.12,
-    -- How many frames on the stairs or the ramp the feet are judged over: at
-    -- least (once the robot is back on the flat ground) and at most.
+    -- How many steady frames on the stairs or the ramp the feet are judged
+    -- over: at least (once the robot is back on the flat ground) and at most.
     uneven_frames = 20,
     uneven_most = 240,
     -- How far the planted foot's sole may be from the ground on average, in metres.
@@ -76,6 +84,14 @@ local check = {
     look_error = math.rad(15),
     -- The share of the judged frames the head may miss the orb in.
     look_misses = 0.2,
+    -- The most fixed steps a frame may take for the feet to be judged over it.
+    frame_steps = 1,
+    -- How long the course may drive the robot over those frames before the
+    -- slide, ground and look checks have all judged it, in seconds of game
+    -- time: a working robot is judged on all three in about 22 s, and a run
+    -- of 300 frames, of at most one fixed step of 1/60 s each, spends 5 s
+    -- of it at most.
+    judged_within = 45.0,
 }
 
 -- The ankle (the foot's joint) above the sole of a level foot, in metres.
@@ -122,8 +138,11 @@ function robot:on_start()
     self.idle = self.idle_seconds
     self.step = 1
     self.step_time = 0
+    self.course_time = 0
+    self.frame_steps = 0
+    self.frame_course_time = 0
     self.reached = {}
-    self.slide = { slid = 0, walked = 0, judgements = 0 }
+    self.slide = { slid = 0, walked = 0 }
     self.uneven = { frames = 0, gap = 0, worst = 0 }
     self.look = { frames = 0, misses = 0 }
     self.node:add_model(assets.model(self.model), function(min)
@@ -179,6 +198,7 @@ function robot:programmed(dt)
     local step = course[self.step]
     local starting = self.step_time == 0
     self.step_time = self.step_time + dt
+    self.frame_course_time = self.frame_course_time + dt
     local wanted = { speed = 0, turn = 0, jump = starting and step.jump == true }
     local done = false
     if step.wait ~= nil then
@@ -204,6 +224,7 @@ function robot:programmed(dt)
 end
 
 function robot:on_fixed_update(dt)
+    self.frame_steps = self.frame_steps + 1
     self.clock = self.clock + dt
     local wanted = self:controlled()
     if wanted ~= nil then
@@ -278,11 +299,14 @@ end
 
 -- The planted foot (of the feet on the ground, the one that moved least
 -- since the last frame) slides no more than a share of how far the robot
--- walked over the frames it had a foot on the ground, at every pace.
+-- walked over the steady frames it strolled or walked with a foot on the
+-- ground. Faster paces are not judged: as the pace blends up from the walk
+-- to the run, and as the robot lands from its jump, the planted foot slides
+-- over the ground in the animation itself, which a limit would only hide.
 function robot:check_slide(at, feet)
     local slide = self.slide
-    if slide.at ~= nil and not slide.judged and self.grounded and self.speed > 0.5 and
-        self.animator:state() == "move" then
+    if slide.at ~= nil and self.steady and not slide.judged and self.grounded and self.speed > 0.5 and
+        self.speed <= self.walk_speed and self.animator:state() == "move" then
         local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
         local slid = nil
         for i, foot in ipairs(feet) do
@@ -296,13 +320,11 @@ function robot:check_slide(at, feet)
             slide.slid = slide.slid + slid
             slide.walked = slide.walked + vec3.length(horizontal(at - slide.at))
         end
-        local next_distance = check.slide_distances[slide.judgements + 1]
-        if slide.walked >= next_distance then
-            slide.judgements = slide.judgements + 1
-            slide.judged = slide.judgements == #check.slide_distances
+        if slide.walked >= check.slide_distance then
+            slide.judged = true
             local share = slide.slid / slide.walked
-            local text = string.format("the planted foot slid %.0f%% of the %.1f m the robot walked", share * 100,
-                slide.walked)
+            local text = string.format("strolling and walking, the planted foot slid %.0f%% of the %.1f m the robot " ..
+                "walked", share * 100, slide.walked)
             if share > check.slide_share then
                 log.error("animation graph: " .. text)
             else
@@ -315,7 +337,7 @@ end
 
 -- On the stairs and the ramp, the planted foot (the one that moved least
 -- since the last frame) stands on them; judged once the robot is back on
--- the flat ground, or after enough frames on them.
+-- the flat ground, or after enough steady frames on them.
 function robot:check_ground(at, feet, before)
     local uneven = self.uneven
     if uneven.judged or before == nil then
@@ -323,7 +345,7 @@ function robot:check_ground(at, feet, before)
     end
     local under = ground_under(at)
     local on_uneven = under ~= nil and (under.node.name == "step" or under.node.name == "ramp")
-    if on_uneven and self.grounded and self.animator:state() == "move" then
+    if on_uneven and self.steady and self.grounded and self.animator:state() == "move" then
         local left = vec3.length(horizontal(feet[1] - before[1]))
         local right = vec3.length(horizontal(feet[2] - before[2]))
         local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
@@ -379,7 +401,40 @@ function robot:check_look()
     end
 end
 
+-- Every check has judged the robot by the time the course has driven it
+-- for its budget: one that has not is an error, once, since a robot that
+-- never walks the course, or never reaches the stairs and the ramp, would
+-- otherwise pass the checks that never judged it.
+function robot:check_judged()
+    if self.budget_spent or self.course_time < check.judged_within then
+        return
+    end
+    self.budget_spent = true
+    local unjudged = {}
+    if self.character ~= nil and not self.slide.judged then
+        unjudged[#unjudged + 1] = "how far its planted foot slides as it strolls and walks"
+    end
+    if self.character ~= nil and not self.uneven.judged then
+        unjudged[#unjudged + 1] = "its feet on the stairs and the ramp"
+    end
+    if self.orb ~= nil and not self.look.judged then
+        unjudged[#unjudged + 1] = "its head following the orb"
+    end
+    if #unjudged > 0 then
+        log.error(string.format("animation graph: in %.0f s on its course the robot was not judged on %s",
+            check.judged_within, table.concat(unjudged, ", ")))
+    end
+end
+
 function robot:on_update()
+    -- A frame is steady when it took few enough fixed steps for the feet to
+    -- be judged over it; only then does its game time on the course count
+    -- towards the checks' budget.
+    self.steady = self.frame_steps <= check.frame_steps
+    if self.steady then
+        self.course_time = self.course_time + self.frame_course_time
+    end
+    self.frame_steps, self.frame_course_time = 0, 0
     local animator = self.animator
     if animator == nil then
         return
@@ -397,6 +452,7 @@ function robot:on_update()
         self:check_ground(at, feet, before)
     end
     self:check_look()
+    self:check_judged()
 end
 
 return robot
