@@ -1,0 +1,51 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "tower",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    96.0,
+                    96.0,
+                    20.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    4.0,
+                    4.0,
+                    40.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8,
+                                    0.78,
+                                    0.72,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

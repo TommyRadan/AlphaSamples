@@ -1,0 +1,591 @@
+{
+    "format": "alphaengine.world",
+    "version": 1,
+    "persistent_level": "scenes/streamed_world/level.scene.json",
+    "cell_size": 32.0,
+    "streaming": {
+        "unload_margin": 8.0,
+        "max_loaded_cells": 16,
+        "budget_ms": 2.0,
+        "hlod_distance": 160.0,
+        "max_loaded_hlods": 36
+    },
+    "cells": [
+        {
+            "name": "0_0",
+            "scene": "scenes/streamed_world/cell_0_0.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_0",
+            "scene": "scenes/streamed_world/cell_1_0.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_0",
+            "scene": "scenes/streamed_world/cell_2_0.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_0",
+            "scene": "scenes/streamed_world/cell_3_0.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_0",
+            "scene": "scenes/streamed_world/cell_4_0.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_0",
+            "scene": "scenes/streamed_world/cell_5_0.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    0.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    32.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "0_1",
+            "scene": "scenes/streamed_world/cell_0_1.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_1",
+            "scene": "scenes/streamed_world/cell_1_1.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_1",
+            "scene": "scenes/streamed_world/cell_2_1.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_1",
+            "scene": "scenes/streamed_world/cell_3_1.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_1",
+            "scene": "scenes/streamed_world/cell_4_1.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_1",
+            "scene": "scenes/streamed_world/cell_5_1.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    32.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    64.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "0_2",
+            "scene": "scenes/streamed_world/cell_0_2.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_2",
+            "scene": "scenes/streamed_world/cell_1_2.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_2",
+            "scene": "scenes/streamed_world/cell_2_2.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_2",
+            "scene": "scenes/streamed_world/cell_3_2.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_2",
+            "scene": "scenes/streamed_world/cell_4_2.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_2",
+            "scene": "scenes/streamed_world/cell_5_2.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    64.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    96.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "0_3",
+            "scene": "scenes/streamed_world/cell_0_3.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_3",
+            "scene": "scenes/streamed_world/cell_1_3.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_3",
+            "scene": "scenes/streamed_world/cell_2_3.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_3",
+            "scene": "scenes/streamed_world/cell_3_3.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_3",
+            "scene": "scenes/streamed_world/cell_4_3.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_3",
+            "scene": "scenes/streamed_world/cell_5_3.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    96.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    128.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "0_4",
+            "scene": "scenes/streamed_world/cell_0_4.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_4",
+            "scene": "scenes/streamed_world/cell_1_4.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_4",
+            "scene": "scenes/streamed_world/cell_2_4.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_4",
+            "scene": "scenes/streamed_world/cell_3_4.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_4",
+            "scene": "scenes/streamed_world/cell_4_4.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_4",
+            "scene": "scenes/streamed_world/cell_5_4.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    128.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    160.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "0_5",
+            "scene": "scenes/streamed_world/cell_0_5.scene.json",
+            "bounds": {
+                "min": [
+                    0.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    32.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "1_5",
+            "scene": "scenes/streamed_world/cell_1_5.scene.json",
+            "bounds": {
+                "min": [
+                    32.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    64.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "2_5",
+            "scene": "scenes/streamed_world/cell_2_5.scene.json",
+            "bounds": {
+                "min": [
+                    64.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    96.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "3_5",
+            "scene": "scenes/streamed_world/cell_3_5.scene.json",
+            "bounds": {
+                "min": [
+                    96.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    128.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "4_5",
+            "scene": "scenes/streamed_world/cell_4_5.scene.json",
+            "bounds": {
+                "min": [
+                    128.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    160.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        },
+        {
+            "name": "5_5",
+            "scene": "scenes/streamed_world/cell_5_5.scene.json",
+            "bounds": {
+                "min": [
+                    160.0,
+                    160.0,
+                    -0.5
+                ],
+                "max": [
+                    192.0,
+                    192.0,
+                    10.0
+                ]
+            }
+        }
+    ]
+}

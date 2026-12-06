@@ -40,6 +40,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `soundtrack` | music streamed while levels load, cooked to Opus in an archive |
 | `mixer` | mixer buses: music ducking under dialogue, and a low-pass and a reverb on the music bus animated from Lua |
 | `environmental_audio` | reverb zones blended from a hall into a cave, and a radio muffled behind a wall |
+| `streamed_world` | a world of 36 cells streamed around a walker, with simplified meshes (HLODs) in the distance once cooked |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `area_lights`, `decals`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
