@@ -18,7 +18,7 @@
         },
         { "name": "look", "type": "look_at", "joint": "head", "forward": [1, 0, 0], "max_angle": 70 }
     ],
-    "foot_placement": { "pelvis": "hips", "max_drop": 0.4, "speed": 40 },
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4 },
     "layers": [
         {
             "name": "base",
