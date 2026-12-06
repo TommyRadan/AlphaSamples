@@ -1,0 +1,30 @@
+{
+    "format": "alphaengine.material_graph",
+    "version": 1,
+    "name": "lattice",
+    "alpha_test": true,
+    "nodes": [
+        { "id": "tint", "type": "parameter", "name": "tint", "value_type": "float3", "default": [0.32, 0.62, 0.24] },
+        { "id": "density", "type": "parameter", "name": "density", "value_type": "float2", "default": [6, 6] },
+        { "id": "radius", "type": "parameter", "name": "radius", "value_type": "float", "default": 0.3 },
+        { "id": "pulse", "type": "parameter", "name": "pulse", "value_type": "float", "default": 0 },
+        { "id": "uv", "type": "uv" },
+        { "id": "cells", "type": "multiply", "inputs": { "a": "uv", "b": "density" } },
+        { "id": "cell", "type": "frac", "inputs": { "x": "cells" } },
+        { "id": "centred", "type": "subtract", "inputs": { "a": "cell", "b": 0.5 } },
+        { "id": "round", "type": "length", "inputs": { "x": "centred" } },
+        { "id": "slat", "type": "abs", "inputs": { "x": "centred.x" } },
+        { "id": "distance", "type": "keyword_switch", "keyword": "USE_SLATS",
+          "inputs": { "on": "slat", "off": "round" } },
+        { "id": "time", "type": "time" },
+        { "id": "wave", "type": "sin", "inputs": { "x": "time" } },
+        { "id": "breath", "type": "multiply", "inputs": { "a": "wave", "b": "pulse" } },
+        { "id": "cutoff", "type": "add", "inputs": { "a": "radius", "b": "breath" } },
+        { "id": "gap", "type": "subtract", "inputs": { "a": "distance", "b": "cutoff" } },
+        { "id": "steep", "type": "multiply", "inputs": { "a": "gap", "b": 10 } },
+        { "id": "rim", "type": "saturate", "inputs": { "x": "steep" } },
+        { "id": "light", "type": "lerp", "inputs": { "a": 0.45, "b": 1, "t": "rim" } },
+        { "id": "shaded", "type": "multiply", "inputs": { "a": "tint", "b": "light" } }
+    ],
+    "output": { "base_color": "shaded", "opacity": "distance", "alpha_cutoff": "cutoff", "roughness": 0.75 }
+}

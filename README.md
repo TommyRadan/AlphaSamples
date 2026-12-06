@@ -30,6 +30,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `physics_materials` | physics materials (ice and rubber), a collision layer matrix that keeps a trigger from debris, and shape casts from Lua |
 | `joints` | a door on a limited hinge with a closing motor, a chain of distance joints and a motorised platform on a slider |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
+| `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
 | `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp and its head following a target |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
