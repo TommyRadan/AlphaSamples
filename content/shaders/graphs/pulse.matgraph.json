@@ -1,0 +1,25 @@
+{
+    "format": "alphaengine.material_graph",
+    "version": 1,
+    "name": "pulse",
+    "nodes": [
+        { "id": "base", "type": "parameter", "name": "base", "value_type": "float3", "default": [0.55, 0.2, 0.08] },
+        { "id": "glow", "type": "parameter", "name": "glow", "value_type": "float3", "default": [3.0, 1.2, 0.3] },
+        { "id": "speed", "type": "parameter", "name": "speed", "value_type": "float", "default": 2 },
+        { "id": "metal", "type": "parameter", "name": "metal", "value_type": "float", "default": 0 },
+        { "id": "time", "type": "time" },
+        { "id": "phase", "type": "multiply", "inputs": { "a": "time", "b": "speed" } },
+        { "id": "wave", "type": "sin", "inputs": { "x": "phase" } },
+        { "id": "half", "type": "multiply", "inputs": { "a": "wave", "b": 0.5 } },
+        { "id": "beat", "type": "add", "inputs": { "a": "half", "b": 0.5 } },
+        { "id": "view", "type": "view_direction" },
+        { "id": "normal", "type": "world_normal" },
+        { "id": "facing", "type": "dot", "inputs": { "a": "view", "b": "normal" } },
+        { "id": "front", "type": "saturate", "inputs": { "x": "facing" } },
+        { "id": "edge", "type": "one_minus", "inputs": { "x": "front" } },
+        { "id": "rim", "type": "power", "inputs": { "a": "edge", "b": 3 } },
+        { "id": "strength", "type": "multiply", "inputs": { "a": "rim", "b": "beat" } },
+        { "id": "emission", "type": "multiply", "inputs": { "a": "glow", "b": "strength" } }
+    ],
+    "output": { "base_color": "base", "metalness": "metal", "roughness": 0.35, "emissive": "emission" }
+}
