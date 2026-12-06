@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Area lights",
+    "content_root": "../../content",
+    "startup_scene": "scenes/area_lights.scene.json"
+}
