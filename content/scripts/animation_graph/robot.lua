@@ -19,13 +19,13 @@
 -- foot slides as it strolls or walks, its feet leave the stairs or the
 -- ramp, or its head does not follow the orb. The feet are checked at the
 -- frame rate the foot placement is tuned for: only a steady frame, of at
--- most one fixed step, counts towards the slide and the stairs and the
--- ramp, so a slower run judges them over its steady frames alone, or not
--- at all. Every check must judge the robot within a budget of game time on
--- the course, counted over the steady frames, so a robot that never walks
--- it, or never reaches the stairs and the ramp, is an error as well; a run
--- that ends before the budget is spent, or never runs steadily enough to
--- spend it, fails nothing.
+-- most one fixed step after another such frame, counts towards the slide
+-- and the stairs and the ramp, so a slower run judges them over its steady
+-- frames alone, or not at all. Every check must judge the robot within a
+-- budget of game time on the course, counted over the steady frames, so a
+-- robot that never walks it, or never reaches the stairs and the ramp, is
+-- an error as well; a run that ends before the budget is spent, or never
+-- runs steadily enough to spend it, fails nothing.
 local robot = {
     properties = {
         stroll_speed = 0.75, -- metres per second
@@ -141,6 +141,7 @@ function robot:on_start()
     self.course_time = 0
     self.frame_steps = 0
     self.frame_course_time = 0
+    self.last_frame_steps = 0
     self.reached = {}
     self.slide = { slid = 0, walked = 0 }
     self.uneven = { frames = 0, gap = 0, worst = 0 }
@@ -427,10 +428,12 @@ function robot:check_judged()
 end
 
 function robot:on_update()
-    -- A frame is steady when it took few enough fixed steps for the feet to
-    -- be judged over it; only then does its game time on the course count
-    -- towards the checks' budget.
-    self.steady = self.frame_steps <= check.frame_steps
+    -- A frame is steady when it, and the frame before it, took few enough
+    -- fixed steps for the feet to be judged over them (the feet read below
+    -- stand where the frame before left them); only then does its game time
+    -- on the course count towards the checks' budget.
+    self.steady = self.frame_steps <= check.frame_steps and self.last_frame_steps <= check.frame_steps
+    self.last_frame_steps = self.frame_steps
     if self.steady then
         self.course_time = self.course_time + self.frame_course_time
     end
@@ -444,8 +447,14 @@ function robot:on_update()
         self.reached[state] = true
         log.info("animation graph: the robot reached its '" .. state .. "' state")
     end
+    -- The physics has placed the robot for this frame, but the animators
+    -- write this frame's pose only after the update, so the feet still hold
+    -- the last frame's pose on this frame's robot: they stood where they
+    -- are now less how far the robot has moved since.
     local at = self.node.world_position
-    local feet = { self.feet[1].world_position, self.feet[2].world_position }
+    local moved = self.last_at ~= nil and at - self.last_at or vec3(0, 0, 0)
+    self.last_at = at
+    local feet = { self.feet[1].world_position - moved, self.feet[2].world_position - moved }
     if self.character ~= nil then
         local before = self.slide.feet
         self:check_slide(at, feet)
