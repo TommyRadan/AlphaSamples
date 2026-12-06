@@ -1,0 +1,321 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    80.0,
+                    48.0,
+                    -0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    32.0,
+                    32.0,
+                    0.5
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.482,
+                                    0.402,
+                                    0.3,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "block",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    86.17187247910057,
+                    47.17284328676641,
+                    3.6581642496281086
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    3.177203653560823,
+                    3.177203653560823,
+                    7.316328499256217
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.6,
+                                    0.565,
+                                    0.307,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "tree",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    73.1718475124675,
+                    54.44052127513059,
+                    2.1417363830036527
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    2.1417363830036527,
+                    2.1417363830036527,
+                    2.1417363830036527
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.185,
+                                    0.607,
+                                    0.221,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "block",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    80.0074435644872,
+                    41.6250841601144,
+                    1.2131054604289053
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    3.959748800120441,
+                    3.959748800120441,
+                    2.4262109208578106
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.494,
+                                    0.497,
+                                    0.443,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "tree",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    73.57962556569815,
+                    44.07753703553426,
+                    2.1903181534128606
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    2.1903181534128606,
+                    2.1903181534128606,
+                    2.1903181534128606
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.272,
+                                    0.58,
+                                    0.249,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "block",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    71.1781752338597,
+                    47.3217012250868,
+                    2.5439622573707306
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    3.8031806315161023,
+                    3.8031806315161023,
+                    5.087924514741461
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.636,
+                                    0.367,
+                                    0.45,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "block",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    73.71769423965466,
+                    41.20089317016723,
+                    1.2236740103366177
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.5661779133464746,
+                    1.5661779133464746,
+                    2.4473480206732354
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.529,
+                                    0.574,
+                                    0.384,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

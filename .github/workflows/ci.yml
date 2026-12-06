@@ -500,8 +500,9 @@ jobs:
       # content root; then cooks the streaming demo and runs it, with
       # synchronization validation, while its textures stream, the
       # level-of-detail demo, whose meshes draw the levels the cook builds,
-      # the soundtrack demo, whose music streams from the archive, and the
-      # navigation demo, whose baked mesh loads from it.
+      # the soundtrack demo, whose music streams from the archive, the
+      # navigation demo, whose baked mesh loads from it, and the streamed
+      # world demo, whose distant cells draw the HLODs the cook built.
       - name: Smoke run (cooked projects)
         if: matrix.name == 'plain'
         timeout-minutes: 8
@@ -553,6 +554,17 @@ jobs:
             echo "::error::the cooked navigation demo did not load its baked mesh"
             exit 1
           fi
+          # The streamed world demo cooked into an archive: the cook builds an
+          # HLOD for each of its 36 cells, and the walk draws the ones out of
+          # reach while its own checks hold.
+          ./Binaries/alpha_cook --archive projects/streamed_world "${RUNNER_TEMP}/cooked-streamed_world" \
+            2>&1 | tee cook-streamed_world.log
+          grep -q ' 36 world cell HLODs' cook-streamed_world.log
+          xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streamed_world" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-streamed_world.log
+          grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
+            smoke-cooked-streamed_world.log
 
       # The install folder (alpha_package_game()) must run wherever it is
       # moved: install to a temporary prefix, move the folder, and run the

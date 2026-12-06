@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Streamed world",
+    "content_root": "../../content",
+    "startup_scene": "scenes/streamed_world.scene.json"
+}
