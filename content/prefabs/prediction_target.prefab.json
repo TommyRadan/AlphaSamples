@@ -1,0 +1,89 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "target",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "replicated",
+                    "fields": {
+                        "properties": "position",
+                        "authority": "server",
+                        "owner": 0,
+                        "priority": 2.0,
+                        "relevancy": 0.0,
+                        "interpolate": true,
+                        "hit_radius": 0.5
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ball",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x24:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.3,
+                                    0.25,
+                                    1.0
+                                ],
+                                "roughness": 0.4,
+                                "metalness": 0.0
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
