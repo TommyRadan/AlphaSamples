@@ -8,16 +8,20 @@
         "animation": {
             "events": {
                 "stroll": [
-                    { "time": 0.0, "name": "footstep", "data": "left" },
-                    { "time": 0.5, "name": "footstep", "data": "right" }
+                    { "time": 0.425, "name": "footstep", "data": "left" },
+                    { "time": 0.925, "name": "footstep", "data": "right" }
                 ],
                 "walk": [
-                    { "time": 0.0, "name": "footstep", "data": "left" },
-                    { "time": 0.4, "name": "footstep", "data": "right" }
+                    { "time": 0.36, "name": "footstep", "data": "left" },
+                    { "time": 0.76, "name": "footstep", "data": "right" }
+                ],
+                "jog": [
+                    { "time": 0.0088, "name": "footstep", "data": "right" },
+                    { "time": 0.3587, "name": "footstep", "data": "left" }
                 ],
                 "run": [
-                    { "time": 0.0, "name": "footstep", "data": "left" },
-                    { "time": 0.3, "name": "footstep", "data": "right" }
+                    { "time": 0.045, "name": "footstep", "data": "right" },
+                    { "time": 0.345, "name": "footstep", "data": "left" }
                 ]
             },
             "humanoid": {
@@ -29,5 +33,5 @@
             }
         }
     },
-    "source_hash": "ea541349ff5cd148"
+    "source_hash": "d45cf2f2def88707"
 }
