@@ -1,0 +1,2188 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "vehicle_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/vehicle/director.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.25
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.9504174,
+                    0.04754295,
+                    0.2468707,
+                    -0.18303366
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "ground",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    -0.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:180x100x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.42,
+                                    0.52,
+                                    0.36,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.95
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "road_south",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    -30.0,
+                    0.005
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:116x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "road_east",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    70.0,
+                    0.0,
+                    0.005
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x36x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "road_north",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    30.0,
+                    0.005
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:116x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "road_west",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -70.0,
+                    0.0,
+                    0.005
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x36x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    59.5663,
+                    -29.8973,
+                    0.005
+                ],
+                "rotation": [
+                    0.9978589,
+                    0.0,
+                    0.0,
+                    0.0654031
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    62.5922,
+                    -29.0866,
+                    0.005
+                ],
+                "rotation": [
+                    0.9807853,
+                    0.0,
+                    0.0,
+                    0.1950903
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    65.3051,
+                    -27.5202,
+                    0.005
+                ],
+                "rotation": [
+                    0.9469301,
+                    0.0,
+                    0.0,
+                    0.3214395
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    67.5202,
+                    -25.3051,
+                    0.005
+                ],
+                "rotation": [
+                    0.8968727,
+                    0.0,
+                    0.0,
+                    0.4422887
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    69.0866,
+                    -22.5922,
+                    0.005
+                ],
+                "rotation": [
+                    0.8314696,
+                    0.0,
+                    0.0,
+                    0.5555702
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    69.8973,
+                    -19.5663,
+                    0.005
+                ],
+                "rotation": [
+                    0.7518398,
+                    0.0,
+                    0.0,
+                    0.6593458
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    69.8973,
+                    19.5663,
+                    0.005
+                ],
+                "rotation": [
+                    0.6593458,
+                    0.0,
+                    0.0,
+                    0.7518398
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    69.0866,
+                    22.5922,
+                    0.005
+                ],
+                "rotation": [
+                    0.5555702,
+                    0.0,
+                    0.0,
+                    0.8314696
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    67.5202,
+                    25.3051,
+                    0.005
+                ],
+                "rotation": [
+                    0.4422887,
+                    0.0,
+                    0.0,
+                    0.8968727
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    65.3051,
+                    27.5202,
+                    0.005
+                ],
+                "rotation": [
+                    0.3214395,
+                    0.0,
+                    0.0,
+                    0.9469301
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    62.5922,
+                    29.0866,
+                    0.005
+                ],
+                "rotation": [
+                    0.1950903,
+                    0.0,
+                    0.0,
+                    0.9807853
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    59.5663,
+                    29.8973,
+                    0.005
+                ],
+                "rotation": [
+                    0.0654031,
+                    0.0,
+                    0.0,
+                    0.9978589
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -59.5663,
+                    29.8973,
+                    0.005
+                ],
+                "rotation": [
+                    -0.0654031,
+                    0.0,
+                    0.0,
+                    0.9978589
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -62.5922,
+                    29.0866,
+                    0.005
+                ],
+                "rotation": [
+                    -0.1950903,
+                    0.0,
+                    0.0,
+                    0.9807853
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -65.3051,
+                    27.5202,
+                    0.005
+                ],
+                "rotation": [
+                    -0.3214395,
+                    0.0,
+                    0.0,
+                    0.9469301
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -67.5202,
+                    25.3051,
+                    0.005
+                ],
+                "rotation": [
+                    -0.4422887,
+                    0.0,
+                    0.0,
+                    0.8968727
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 25,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -69.0866,
+                    22.5922,
+                    0.005
+                ],
+                "rotation": [
+                    -0.5555702,
+                    0.0,
+                    0.0,
+                    0.8314696
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -69.8973,
+                    19.5663,
+                    0.005
+                ],
+                "rotation": [
+                    -0.6593458,
+                    0.0,
+                    0.0,
+                    0.7518398
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 27,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -69.8973,
+                    -19.5663,
+                    0.005
+                ],
+                "rotation": [
+                    -0.7518398,
+                    0.0,
+                    0.0,
+                    0.6593458
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 28,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -69.0866,
+                    -22.5922,
+                    0.005
+                ],
+                "rotation": [
+                    -0.8314696,
+                    0.0,
+                    0.0,
+                    0.5555702
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 29,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -67.5202,
+                    -25.3051,
+                    0.005
+                ],
+                "rotation": [
+                    -0.8968727,
+                    0.0,
+                    0.0,
+                    0.4422887
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 30,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -65.3051,
+                    -27.5202,
+                    0.005
+                ],
+                "rotation": [
+                    -0.9469301,
+                    0.0,
+                    0.0,
+                    0.3214395
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 31,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -62.5922,
+                    -29.0866,
+                    0.005
+                ],
+                "rotation": [
+                    -0.9807853,
+                    0.0,
+                    0.0,
+                    0.1950903
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 32,
+            "name": "road_turn",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -59.5663,
+                    -29.8973,
+                    0.005
+                ],
+                "rotation": [
+                    -0.9978589,
+                    0.0,
+                    0.0,
+                    0.0654031
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:3.733x8x0.01:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.22,
+                                    0.22,
+                                    0.24,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 33,
+            "name": "bump",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    70.0,
+                    -3.0,
+                    0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.7x0.1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.78,
+                                    0.15,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 34,
+            "name": "bump",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    70.0,
+                    2.0,
+                    0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.7x0.1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.78,
+                                    0.15,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 35,
+            "name": "bump",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    70.0,
+                    7.0,
+                    0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.7x0.1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.78,
+                                    0.15,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 36,
+            "name": "car",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -35.0,
+                    -30.0,
+                    0.75
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:4x1.8x0.6:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8,
+                                    0.12,
+                                    0.1,
+                                    1.0
+                                ],
+                                "metalness": 0.2,
+                                "roughness": 0.35
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": false,
+                        "half_extents": [
+                            2.0,
+                            0.9,
+                            0.3
+                        ],
+                        "center": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "dynamic",
+                        "mass": 1500.0
+                    }
+                },
+                {
+                    "type": "vehicle",
+                    "fields": {
+                        "axle_count": 2,
+                        "max_engine_torque": 500.0,
+                        "min_rpm": 1000.0,
+                        "max_rpm": 6000.0,
+                        "transmission": "automatic",
+                        "gear_count": 5,
+                        "reverse_gear_ratio": 2.9,
+                        "shift_up_rpm": 4000.0,
+                        "shift_down_rpm": 2000.0,
+                        "differential_ratio": 3.42,
+                        "limited_slip_ratio": 1.4,
+                        "wheel_cast": "cylinder",
+                        "gear_1": 2.66,
+                        "gear_2": 1.78,
+                        "gear_3": 1.3,
+                        "gear_4": 1.0,
+                        "gear_5": 0.74,
+                        "axle_1": {
+                            "type": "vehicle_axle",
+                            "fields": {
+                                "position": [
+                                    1.3,
+                                    0.8,
+                                    0.0
+                                ],
+                                "wheel_radius": 0.35,
+                                "wheel_width": 0.25,
+                                "suspension_min_length": 0.1,
+                                "suspension_max_length": 0.35,
+                                "suspension_frequency": 1.5,
+                                "suspension_damping": 0.5,
+                                "max_steer_angle": 30.0,
+                                "driven": false,
+                                "max_brake_torque": 1500.0,
+                                "max_handbrake_torque": 0.0,
+                                "anti_roll_bar": 1000.0,
+                                "left_wheel": "front_left",
+                                "right_wheel": "front_right"
+                            }
+                        },
+                        "axle_2": {
+                            "type": "vehicle_axle",
+                            "fields": {
+                                "position": [
+                                    -1.3,
+                                    0.8,
+                                    0.0
+                                ],
+                                "wheel_radius": 0.35,
+                                "wheel_width": 0.25,
+                                "suspension_min_length": 0.1,
+                                "suspension_max_length": 0.35,
+                                "suspension_frequency": 1.5,
+                                "suspension_damping": 0.5,
+                                "max_steer_angle": 0.0,
+                                "driven": true,
+                                "max_brake_torque": 1500.0,
+                                "max_handbrake_torque": 4000.0,
+                                "anti_roll_bar": 1000.0,
+                                "left_wheel": "rear_left",
+                                "right_wheel": "rear_right"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 37,
+            "name": "cabin",
+            "parent": 36,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.3,
+                    0.0,
+                    0.57
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:2.2x1.6x0.55:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.12,
+                                    0.14,
+                                    0.18,
+                                    1.0
+                                ],
+                                "metalness": 0.1,
+                                "roughness": 0.15
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 38,
+            "name": "front_left",
+            "parent": 36,
+            "active": true,
+            "transform": {
+                "position": [
+                    1.3,
+                    0.8,
+                    -0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "cylinder:0.35:0.35:0.25:24:1:0:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.08,
+                                    0.08,
+                                    0.08,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 39,
+            "name": "hub",
+            "parent": 38,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.27x0.12:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.75,
+                                    0.75,
+                                    0.78,
+                                    1.0
+                                ],
+                                "metalness": 0.8,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 40,
+            "name": "front_right",
+            "parent": 36,
+            "active": true,
+            "transform": {
+                "position": [
+                    1.3,
+                    -0.8,
+                    -0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "cylinder:0.35:0.35:0.25:24:1:0:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.08,
+                                    0.08,
+                                    0.08,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 41,
+            "name": "hub",
+            "parent": 40,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.27x0.12:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.75,
+                                    0.75,
+                                    0.78,
+                                    1.0
+                                ],
+                                "metalness": 0.8,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 42,
+            "name": "rear_left",
+            "parent": 36,
+            "active": true,
+            "transform": {
+                "position": [
+                    -1.3,
+                    0.8,
+                    -0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "cylinder:0.35:0.35:0.25:24:1:0:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.08,
+                                    0.08,
+                                    0.08,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 43,
+            "name": "hub",
+            "parent": 42,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.27x0.12:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.75,
+                                    0.75,
+                                    0.78,
+                                    1.0
+                                ],
+                                "metalness": 0.8,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 44,
+            "name": "rear_right",
+            "parent": 36,
+            "active": true,
+            "transform": {
+                "position": [
+                    -1.3,
+                    -0.8,
+                    -0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "cylinder:0.35:0.35:0.25:24:1:0:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.08,
+                                    0.08,
+                                    0.08,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 45,
+            "name": "hub",
+            "parent": 44,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.27x0.12:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.75,
+                                    0.75,
+                                    0.78,
+                                    1.0
+                                ],
+                                "metalness": 0.8,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 46,
+            "name": "camera",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    -44.0,
+                    -30.0,
+                    3.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "priority": 0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/third_person/follow_camera.lua",
+                        "target": "car",
+                        "distance": 9.0,
+                        "head": 1.0,
+                        "pitch": 0.3
+                    }
+                }
+            ]
+        }
+    ]
+}
