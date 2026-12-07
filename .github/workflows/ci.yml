@@ -473,6 +473,8 @@ jobs:
           done
           # The mixer demo logs once its music has ducked under the dialogue.
           grep -q 'mixer demo: the music ducked' smoke-project-mixer.log
+          # The HRTF demo logs once the mixer's head model has placed its speaker.
+          grep -q 'hrtf demo: the head model placed the speaker' smoke-project-hrtf.log
 
       # The navigation demo ships a baked navigation mesh: a bake of its
       # scene must write the same bytes (10 frames, before its director

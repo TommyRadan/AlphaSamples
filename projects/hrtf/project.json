@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "HRTF spatialization",
+    "content_root": "../../content",
+    "startup_scene": "scenes/hrtf.scene.json",
+    "settings": {
+        "audio": { "spatialization": "hrtf" }
+    }
+}

@@ -321,6 +321,11 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     if [ -f "$log_dir/smoke-mixer.log" ] && ! grep -q 'mixer demo: the music ducked' "$log_dir/smoke-mixer.log"; then
         record "smoke mixer" FAIL "the music never ducked under the dialogue"
     fi
+    # The HRTF demo logs once the mixer's head model has placed its speaker; a run in which it never does fails.
+    if [ -f "$log_dir/smoke-hrtf.log" ] &&
+        ! grep -q 'hrtf demo: the head model placed the speaker' "$log_dir/smoke-hrtf.log"; then
+        record "smoke hrtf" FAIL "the head model never placed the speaker"
+    fi
     if [ "$demos" = 1 ]; then
         # The cooked build: the crate project, whose scene draws a glTF model with a PNG texture, cooked into content
         # that holds neither, and run from it. A terrain's heightmap and splat map are PNG files the cook ships as
