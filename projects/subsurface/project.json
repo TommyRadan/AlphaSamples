@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Subsurface scattering",
+    "content_root": "../../content",
+    "startup_scene": "scenes/subsurface.scene.json"
+}
