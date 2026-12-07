@@ -75,6 +75,10 @@ dominates its score (27.3 dB, 0.957), no better than the engine's own temporal A
 rasterises to one, which FSR 2 resolves into a different spot than native draws, so it scores 30.1 dB and 0.969 \
 with the points' own motion vectors and 31.85 dB at most with the sphere held still, a sampling limit no \
 reactive mask lifts (a black frame scores 22.3 dB and 0.949)"
+    [forest]="its fields of grass blades a pixel or two across, cut out by alpha test and swaying every frame \
+while the camera walks the path, resolve differently through FSR 2 at the quality preset than native draws them \
+(26.8 dB, 0.896), with the sky and the bare ground alike; its smoke runs hold its plant count and frame \
+budget"
     [stress]="65,536 instances at over half a second a frame on lavapipe: its two runs alone would add more than a \
 minute, for a lit scene the many_lights and showcase projects already cover"
 )
