@@ -473,6 +473,8 @@ jobs:
           done
           # The mixer demo logs once its music has ducked under the dialogue.
           grep -q 'mixer demo: the music ducked' smoke-project-mixer.log
+          # The crowd demo logs once it has counted its animators' updates with and without the update LOD.
+          grep -q "crowd: the .* animators advanced" smoke-project-crowd.log
 
       # The navigation demo ships a baked navigation mesh: a bake of its
       # scene must write the same bytes (10 frames, before its director
