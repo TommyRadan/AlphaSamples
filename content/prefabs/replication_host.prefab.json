@@ -1,0 +1,82 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "host",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.8x0.8x1.6:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.95,
+                                    0.5,
+                                    0.15,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.4
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "rigidbody",
+                    "fields": {
+                        "type": "kinematic",
+                        "mass": 80.0,
+                        "friction": 0.6,
+                        "restitution": 0.0,
+                        "linear_damping": 0.1,
+                        "angular_damping": 0.1
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true,
+                        "trigger": false,
+                        "layer": 0
+                    }
+                },
+                {
+                    "type": "replicated",
+                    "fields": {
+                        "properties": "position, rotation",
+                        "authority": "server",
+                        "owner": 0,
+                        "priority": 3.0,
+                        "relevancy": 0.0,
+                        "interpolate": true
+                    }
+                }
+            ]
+        }
+    ]
+}
