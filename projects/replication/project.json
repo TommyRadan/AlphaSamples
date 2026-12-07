@@ -1,0 +1,17 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Replication",
+    "content_root": "../../content",
+    "startup_scene": "scenes/replication.scene.json",
+    "settings": {
+        "networking": {
+            "key": "5265706c69636174696f6e2073616d706c65206b65792c206e6f742073656372",
+            "simulate_latency_ms": 40.0,
+            "simulate_jitter_ms": 5.0,
+            "simulate_loss_percent": 5.0,
+            "replication_rate_hz": 20.0,
+            "replication_bytes_per_second": 6000
+        }
+    }
+}
