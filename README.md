@@ -34,6 +34,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `vehicle` | a car on wheels, suspension, an engine and a gearbox, driven round a course by Lua: accelerating, turning, crossing bumps and braking to a stop |
 | `soft_bodies` | soft bodies: a flag flying in a gusting wind, a curtain on a rail that balls are thrown into, a squashy ball held round by its pressure, and the walking robot in a cape skinned to its spine |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
+| `transparency` | glass blended order-independently: crossed panes and bubbles through each other, with no surface popping in front of another as they turn, casting coloured shadows, and a frosted pane casting a dithered one |
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |

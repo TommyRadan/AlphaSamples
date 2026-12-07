@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Transparency",
+    "content_root": "../../content",
+    "startup_scene": "scenes/transparency.scene.json"
+}
