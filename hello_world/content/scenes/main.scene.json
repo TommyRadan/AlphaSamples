@@ -187,6 +187,79 @@
                     }
                 }
             ]
+        },
+        {
+            "id": 5,
+            "name": "game",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "game_mode",
+                    "fields": {
+                        "pawn_prefab": "prefabs/character.prefab.json",
+                        "players": 1
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/rules.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "spawn",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    -2.5,
+                    0.0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "spawn_point",
+                    "fields": {
+                        "player": -1,
+                        "tag": "",
+                        "enabled": true
+                    }
+                }
+            ]
         }
     ]
 }
