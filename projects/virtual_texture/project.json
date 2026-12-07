@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Virtual texturing: a terrain's layers composited into a 32768 x 32768 virtual texture",
+    "content_root": "../../content",
+    "startup_scene": "scenes/virtual_texture.scene.json",
+    "settings": {
+        "virtual_texturing": {
+            "atlas_pages": 16
+        }
+    }
+}
