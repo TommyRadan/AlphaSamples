@@ -49,7 +49,7 @@ local walker = {
 local paces = { stroll = 0.75, walk = 1.5, run = 4.5 }
 
 -- The clips the graph plays, which a walker must have.
-local graph_clips = { "idle", "stroll", "walk", "run", "jump", "turn_left", "turn_right" }
+local graph_clips = { "idle", "stroll", "walk", "jog", "run", "jump", "land", "turn_left", "turn_right" }
 
 -- The course, step by step: wait a while, go at a pace for a while
 -- (jumping once a jump's seconds into it), or turn on the spot to face a
@@ -82,9 +82,9 @@ local check = {
     -- The most the body may lean from upright, hips to head, in radians.
     lean = math.rad(40),
     -- How far a foot's sole may be in the ground, in metres: the robot's
-    -- own clips put a foot up to about 3.5 cm into it as the walk blends
-    -- into the run, and the strider follows the robot's feet.
-    sunk = 0.05,
+    -- clips keep a foot within about a centimetre of it, and the strider
+    -- follows the robot's feet.
+    sunk = 0.03,
     -- How far the walker must stroll and walk over steady frames before
     -- its planted foot is judged, in metres: a lap of the course strolls
     -- and walks about 15 m at the robot's paces, there and back.
@@ -147,6 +147,8 @@ function walker:on_start()
     self.frame_course_time = 0
     self.last_frame_steps = 0
     self.reached = {}
+    self.feet_placed = true
+    self.step_seconds = 0
     self.broken = {}
     self.slide = { slid = 0, walked = 0 }
     if self.clips_from ~= "" then
@@ -254,6 +256,7 @@ end
 
 function walker:on_fixed_update(dt)
     self.frame_steps = self.frame_steps + 1
+    self.step_seconds = dt
     if self.pending ~= nil then
         self:play()
     end
@@ -281,7 +284,6 @@ function walker:on_fixed_update(dt)
 
     animator:set_float("speed", self.speed)
     animator:set_float("turn", wanted.turn)
-    animator:set_bool("grounded", grounded)
     if wanted.jump and grounded then
         animator:set_trigger("jump")
     end
@@ -294,6 +296,36 @@ local function ground_under(point)
         return nil
     end
     return physics.raycast(point + vec3(0, 0, 0.5), vec3(0, 0, -1), 1.5, 1)
+end
+
+-- How many fixed steps before a walker touches down its graph starts the
+-- landing, as the animation graph sample's robot does: the pose and the
+-- root motion reach the walker that many steps after the graph starts it.
+local landing_lead = 2
+-- How close to the ground the controller's foot counts as touching it.
+local touching = 0.02
+-- The physics world's gravity, in metres per second per second.
+local gravity = 9.81
+
+-- Whether the walker, in the air, touches down within steps fixed steps of
+-- step_seconds each: falling on from its velocity over the latest step
+-- under gravity, onto the ground under it.
+function walker:touches_down_within(steps, step_seconds)
+    local at = self.node.world_position
+    local hit = ground_under(at)
+    if hit == nil or self.character == nil then
+        return false
+    end
+    local height = at.z - hit.point.z
+    local fall = self.character.velocity.z
+    for _ = 1, steps do
+        fall = fall - gravity * step_seconds
+        height = height + fall * step_seconds
+        if height <= touching then
+            return true
+        end
+    end
+    return false
 end
 
 -- How far a foot's sole is above (or, below zero, in) the ground under its ankle.
@@ -428,6 +460,25 @@ function walker:on_update()
     local animator = self.animator
     if animator == nil then
         return
+    end
+    -- Whether the walker stands on the ground as the physics has just left
+    -- it; the graph lands from its jump the landing lead before it does,
+    -- for its feet to meet the ground on the frame it touches down.
+    if self.character ~= nil then
+        self.grounded = self.character.grounded
+    end
+    animator:set_bool("landing", self.grounded or self:touches_down_within(landing_lead, self.step_seconds))
+    -- In the air the feet hang as the jump poses them: their foot placement,
+    -- which stands each on the ground under it, waits for the landing.
+    if self.grounded ~= self.feet_placed then
+        self.feet_placed = self.grounded
+        for _, ik in ipairs({ "foot_l", "foot_r" }) do
+            if self.grounded then
+                animator:set_ik_target(ik, nil)
+            else
+                animator:set_ik_target(ik, vec3(0, 0, 0), 0)
+            end
+        end
     end
     local state = animator:state()
     if not self.reached[state] then
