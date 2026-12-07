@@ -5,14 +5,19 @@
 -- - a curtain hung from a rail, a plane pinned along its top edge, that a
 --   ball is thrown into every few seconds;
 -- - a ball of a soft body, a closed sphere held round by the pressure of
---   the gas inside it, dropped onto the ground every few seconds.
+--   the gas inside it, dropped onto the ground every few seconds;
+-- - the robot (models/robot/robot.gltf, walking on the animation graph of
+--   the animation graph sample) walking round a circle in a cape: a plane
+--   skinned to its spine, its top edge held on the robot's shoulders and its
+--   hem free to swing half a metre, kept off the robot's back.
 --
 -- What the soft bodies promise is checked every quarter of a second, and a
 -- broken promise is an error, so a smoke run fails: no particle further
 -- from the pole than the flag is wide, the curtain's top edge on its rail
 -- and nothing of it further below the rail than it is tall, the ball on the
--- ground and round. Every few seconds the script logs how far the flag
--- reaches from the pole and how tall the ball stands.
+-- ground and round, the cape behind the robot and within reach of its
+-- spine. Every few seconds the script logs how far the flag reaches from
+-- the pole, how tall the ball stands and how far the cape streams out.
 --
 -- On an engine built without physics, which binds no physics table, the
 -- scene is built all the same and nothing moves.
@@ -32,6 +37,11 @@ local curtain_width = 2.0
 local curtain_height = 2.5
 local ball_drop = vec3(-2.0, 3.0, 4.0)
 local ball_radius = 0.5
+local walk_centre = vec3(-4.0, -1.5, 0.0)
+local walk_radius = 1.5
+local walk_speed = 1.5 -- metres per second: the robot graph's walk
+local cape_width = 0.6
+local cape_height = 1.0
 
 -- How far past what it promises, in metres, a soft body may stretch before it counts as broken.
 local slack = 0.1
@@ -123,6 +133,17 @@ function director:on_start()
         friction = 0.6,
     })
 
+    -- The robot: its model spawned under its node, which this script walks round a circle while the animation
+    -- graph walks in place; the cape goes on once the model is there.
+    self.robot = scene:create_node("robot", self.node)
+    self.walk_angle = 0
+    self:place_robot()
+    self.robot:add_model(assets.model("models/robot/robot.gltf"), function(min)
+        if min then
+            self:dress_robot()
+        end
+    end)
+
     self.throw_material = painted(vec3(0.15, 0.15, 0.15), 0.3)
     self.thrown = nil
     self.elapsed = 0
@@ -132,6 +153,44 @@ function director:on_start()
     self.flag_reach = 0
     self.ball_lowest = math.huge
     self.failed = {}
+end
+
+-- Puts the robot on its circle at the current angle, facing the way it walks.
+function director:place_robot()
+    local a = self.walk_angle
+    self.robot.position = walk_centre + vec3(math.cos(a), math.sin(a), 0.0) * walk_radius
+    self.robot.rotation = quat.from_euler(vec3(0.0, 0.0, a + math.pi * 0.5))
+end
+
+-- Once the robot has spawned: it walks on its animation graph, and a cape hangs from its shoulders behind it,
+-- skinned to its spine.
+function director:dress_robot()
+    local hips = self.robot:find("hips")
+    local animator = hips ~= nil and hips:get_component("animator") or nil
+    if animator == nil then
+        log.error("soft_bodies: the robot model has no animator on its hips")
+        return
+    end
+    animator:set_graph("animation/robot.animgraph.json")
+    animator:set_float("speed", walk_speed)
+    local head = self.robot:find("head")
+    local shoulders = head.world_position.z - self.robot.world_position.z - 0.15
+    self.cape = self.node:scene():create_node("cape", self.robot)
+    -- The plane stood up across the robot's back (its -X side), its front facing away from the robot.
+    self.cape.position = vec3(-0.22, 0.0, shoulders - cape_height * 0.5)
+    self.cape.rotation = quat.from_basis(vec3(0.0, -1.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(-1.0, 0.0, 0.0))
+    self.cape:add_component("mesh", { mesh = plane_mesh(cape_width, cape_height, 12, 20),
+                                      material = painted(vec3(0.45, 0.1, 0.5), 0.85) })
+    self.cape:add_component("soft_body", {
+        pin = "max_y",
+        mass = 0.5,
+        stretch_compliance = 1.0e-5,
+        shear_compliance = 1.0e-5,
+        skin_joint = "spine",
+        skin_max_distance = 0.5,
+        back_stop_distance = 0.03,
+        back_stop_radius = 1.0,
+    })
 end
 
 -- Logs @p message as an error, once per kind of failure, so a broken soft body fails a smoke run without
@@ -197,6 +256,30 @@ function director:check()
         end
     end
 
+    -- The cape: behind the robot's back, and no further from its shoulders than it is long.
+    local cape = self.cape ~= nil and particles(self.cape) or nil
+    if cape ~= nil and self.cape:soft_body().skinned then
+        local a = self.walk_angle
+        local forward = vec3(-math.sin(a), math.cos(a), 0.0)
+        local base = self.robot.world_position
+        local out = 0
+        for _, p in ipairs(cape) do
+            if not finite(p) then
+                self:fail("cape_finite", "a particle of the cape is not finite")
+                break
+            end
+            local ahead = vec3.dot(p - base, forward)
+            out = math.max(out, -ahead)
+            if ahead > 0.1 then
+                self:fail("cape_front", string.format("a particle of the cape is %.2f m in front of the robot", ahead))
+            end
+            if math.abs(vec3.dot(p - base, vec3(math.cos(a), math.sin(a), 0.0))) > cape_width + 0.3 then
+                self:fail("cape_side", "a particle of the cape is further to the robot's side than the cape is wide")
+            end
+        end
+        self.cape_out = out
+    end
+
     -- The ball: never through the ground, and round when it rests on it.
     local ball = particles(self.ball)
     if ball ~= nil then
@@ -225,8 +308,8 @@ end
 function director:next_round()
     self.round = self.round + 1
     self.since_round = 0
-    log.info(string.format("soft_bodies: round %d: the flag reaches %.2f m from its pole on average, the ball stood %.2f m tall",
-                           self.round, self.flag_reach, self.ball_height or 0))
+    log.info(string.format("soft_bodies: round %d: the flag reaches %.2f m from its pole on average, the ball stood %.2f m tall, the cape streams %.2f m behind the robot",
+                           self.round, self.flag_reach, self.ball_height or 0, self.cape_out or 0))
     local scene = self.node:scene()
     if self.thrown ~= nil then
         scene:destroy_node(self.thrown)
@@ -250,6 +333,8 @@ function director:on_fixed_update(dt)
         return
     end
     self.elapsed = self.elapsed + dt
+    self.walk_angle = self.walk_angle + walk_speed / walk_radius * dt
+    self:place_robot()
     self.since_check = self.since_check + dt
     self.since_round = self.since_round + dt
     if self.since_check >= 0.25 then
