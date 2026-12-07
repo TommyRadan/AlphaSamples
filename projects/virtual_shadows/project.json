@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Virtual shadow maps",
+    "content_root": "../../content",
+    "startup_scene": "scenes/virtual_shadows.scene.json",
+    "settings": {
+        "shadows": { "virtual_shadow_maps": true }
+    }
+}
