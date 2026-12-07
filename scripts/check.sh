@@ -323,10 +323,12 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     fi
     if [ "$demos" = 1 ]; then
         # The cooked build: the crate project, whose scene draws a glTF model with a PNG texture, cooked into content
-        # that holds neither, and run from it.
+        # that holds neither, and run from it. A terrain's heightmap and splat map are PNG files the cook ships as
+        # they are, so they are not source images.
         cooked_dir="$repo_root/$build_dir/cooked-crate"
         if cook crate crate "$cooked_dir"; then
-            sources=$(find "$cooked_dir" -type f \( -name '*.gltf' -o -name '*.glb' -o -name '*.bin' -o -name '*.png' \))
+            sources=$(find "$cooked_dir" -type f \( -name '*.gltf' -o -name '*.glb' -o -name '*.bin' -o -name '*.png' \) \
+                -not -name '*.heightmap.png' -not -name '*.splatmap.png')
             if [ -z "$sources" ]; then
                 record "cook crate" pass "no source model or image in the output"
                 smoke "smoke cooked crate" "$log_dir/smoke-cooked-crate.log" "$demo_frames" "$cooked_dir" --

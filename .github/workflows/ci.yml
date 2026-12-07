@@ -509,8 +509,9 @@ jobs:
         run: |
           set -euo pipefail
           ./Binaries/alpha_cook projects/crate "${RUNNER_TEMP}/cooked-crate" 2>&1 | tee cook-crate.log
+          # A terrain's heightmap and splat map are PNG files the cook ships as they are.
           if find "${RUNNER_TEMP}/cooked-crate" -type f \( -name '*.gltf' -o -name '*.glb' -o -name '*.bin' -o -name '*.png' \) \
-              | grep .; then
+              -not -name '*.heightmap.png' -not -name '*.splatmap.png' | grep .; then
             echo "::error::the cooked content holds source files"
             exit 1
           fi
