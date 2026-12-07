@@ -1,0 +1,250 @@
+{
+    "format": "alphaengine.visual_script",
+    "version": 1,
+    "variables": [
+        {
+            "name": "open",
+            "type": "bool",
+            "default": false
+        },
+        {
+            "name": "lift",
+            "type": "vec3",
+            "default": [
+                0,
+                0,
+                2.4
+            ]
+        },
+        {
+            "name": "seconds",
+            "type": "number",
+            "default": 1.2
+        },
+        {
+            "name": "closed",
+            "type": "vec3",
+            "default": [
+                0,
+                0,
+                0
+            ]
+        }
+    ],
+    "nodes": [
+        {
+            "id": "start",
+            "type": "on_start",
+            "next": {
+                "out": "remember"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "here",
+            "type": "node_position",
+            "editor": {
+                "position": [
+                    0,
+                    140
+                ]
+            }
+        },
+        {
+            "id": "remember",
+            "type": "set_variable",
+            "variable": "closed",
+            "inputs": {
+                "value": "here"
+            },
+            "editor": {
+                "position": [
+                    220,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "down",
+            "type": "on_event",
+            "event": "plate_down",
+            "next": {
+                "out": "raise"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    280
+                ]
+            }
+        },
+        {
+            "id": "closed",
+            "type": "get_variable",
+            "variable": "closed",
+            "editor": {
+                "position": [
+                    0,
+                    420
+                ]
+            }
+        },
+        {
+            "id": "lift",
+            "type": "get_variable",
+            "variable": "lift",
+            "editor": {
+                "position": [
+                    0,
+                    520
+                ]
+            }
+        },
+        {
+            "id": "seconds",
+            "type": "get_variable",
+            "variable": "seconds",
+            "editor": {
+                "position": [
+                    0,
+                    620
+                ]
+            }
+        },
+        {
+            "id": "raised",
+            "type": "add",
+            "inputs": {
+                "a": "closed",
+                "b": "lift"
+            },
+            "editor": {
+                "position": [
+                    220,
+                    460
+                ]
+            }
+        },
+        {
+            "id": "raise",
+            "type": "move_to",
+            "inputs": {
+                "position": "raised",
+                "seconds": "seconds"
+            },
+            "next": {
+                "completed": "now_open"
+            },
+            "editor": {
+                "position": [
+                    440,
+                    280
+                ]
+            }
+        },
+        {
+            "id": "now_open",
+            "type": "set_variable",
+            "variable": "open",
+            "inputs": {
+                "value": true
+            },
+            "next": {
+                "out": "say_open"
+            },
+            "editor": {
+                "position": [
+                    660,
+                    280
+                ]
+            }
+        },
+        {
+            "id": "open_text",
+            "type": "constant",
+            "value": "the door is open",
+            "editor": {
+                "position": [
+                    660,
+                    420
+                ]
+            }
+        },
+        {
+            "id": "say_open",
+            "type": "log",
+            "inputs": {
+                "message": "open_text"
+            },
+            "editor": {
+                "position": [
+                    880,
+                    280
+                ]
+            }
+        },
+        {
+            "id": "up",
+            "type": "on_event",
+            "event": "plate_up",
+            "next": {
+                "out": "shut"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    760
+                ]
+            }
+        },
+        {
+            "id": "now_shut",
+            "type": "set_variable",
+            "variable": "open",
+            "inputs": {
+                "value": false
+            },
+            "next": {
+                "out": "lower"
+            },
+            "editor": {
+                "position": [
+                    220,
+                    760
+                ]
+            }
+        },
+        {
+            "id": "shut",
+            "type": "sequence",
+            "next": {
+                "first": "now_shut"
+            },
+            "editor": {
+                "position": [
+                    110,
+                    860
+                ]
+            }
+        },
+        {
+            "id": "lower",
+            "type": "move_to",
+            "inputs": {
+                "position": "closed",
+                "seconds": "seconds"
+            },
+            "editor": {
+                "position": [
+                    440,
+                    760
+                ]
+            }
+        }
+    ]
+}

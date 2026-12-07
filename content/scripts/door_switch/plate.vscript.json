@@ -1,0 +1,221 @@
+{
+    "format": "alphaengine.visual_script",
+    "version": 1,
+    "variables": [
+        {
+            "name": "weight",
+            "type": "number",
+            "default": 0
+        }
+    ],
+    "nodes": [
+        {
+            "id": "enter",
+            "type": "on_trigger_enter",
+            "next": {
+                "out": "heavier"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "weight",
+            "type": "get_variable",
+            "variable": "weight",
+            "editor": {
+                "position": [
+                    0,
+                    160
+                ]
+            }
+        },
+        {
+            "id": "plus_one",
+            "type": "add",
+            "inputs": {
+                "a": "weight",
+                "b": 1
+            },
+            "editor": {
+                "position": [
+                    200,
+                    160
+                ]
+            }
+        },
+        {
+            "id": "heavier",
+            "type": "set_variable",
+            "variable": "weight",
+            "inputs": {
+                "value": "plus_one"
+            },
+            "next": {
+                "out": "first_on"
+            },
+            "editor": {
+                "position": [
+                    220,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "is_one",
+            "type": "equal",
+            "inputs": {
+                "a": "weight",
+                "b": 1
+            },
+            "editor": {
+                "position": [
+                    420,
+                    160
+                ]
+            }
+        },
+        {
+            "id": "first_on",
+            "type": "branch",
+            "inputs": {
+                "condition": "is_one"
+            },
+            "next": {
+                "true": "pressed"
+            },
+            "editor": {
+                "position": [
+                    440,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "pressed",
+            "type": "emit_event",
+            "event": "plate_down",
+            "next": {
+                "out": "say_down"
+            },
+            "editor": {
+                "position": [
+                    660,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "down_text",
+            "type": "constant",
+            "value": "the plate is down",
+            "editor": {
+                "position": [
+                    660,
+                    160
+                ]
+            }
+        },
+        {
+            "id": "say_down",
+            "type": "log",
+            "inputs": {
+                "message": "down_text"
+            },
+            "editor": {
+                "position": [
+                    880,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "leave",
+            "type": "on_trigger_exit",
+            "next": {
+                "out": "lighter"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    320
+                ]
+            }
+        },
+        {
+            "id": "minus_one",
+            "type": "subtract",
+            "inputs": {
+                "a": "weight",
+                "b": 1
+            },
+            "editor": {
+                "position": [
+                    200,
+                    480
+                ]
+            }
+        },
+        {
+            "id": "lighter",
+            "type": "set_variable",
+            "variable": "weight",
+            "inputs": {
+                "value": "minus_one"
+            },
+            "next": {
+                "out": "last_off"
+            },
+            "editor": {
+                "position": [
+                    220,
+                    320
+                ]
+            }
+        },
+        {
+            "id": "is_zero",
+            "type": "equal",
+            "inputs": {
+                "a": "weight",
+                "b": 0
+            },
+            "editor": {
+                "position": [
+                    420,
+                    480
+                ]
+            }
+        },
+        {
+            "id": "last_off",
+            "type": "branch",
+            "inputs": {
+                "condition": "is_zero"
+            },
+            "next": {
+                "true": "released"
+            },
+            "editor": {
+                "position": [
+                    440,
+                    320
+                ]
+            }
+        },
+        {
+            "id": "released",
+            "type": "emit_event",
+            "event": "plate_up",
+            "editor": {
+                "position": [
+                    660,
+                    320
+                ]
+            }
+        }
+    ]
+}
