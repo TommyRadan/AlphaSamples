@@ -9,7 +9,9 @@ feet), each box of its one skinned mesh bound rigidly to its joint, facing
 glTF's +X with +Y up and its feet on the origin, and the clips its animation
 graph blends: idle, stroll, walk, run, jump, turn_left and turn_right. The buffer is
 embedded as a data URI, so the file is text and the same every time it is
-written.
+written. In the stroll, walk and run the left foot lands as the cycle starts
+and the right halfway through it, where the footstep events of the model's
+meta (robot.gltf.meta, which this script leaves alone) stand.
 """
 
 import argparse
