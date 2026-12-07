@@ -8,6 +8,7 @@
 local gltf_viewer = {
     properties = {
         model = "", -- a .gltf / .glb under the content root, or a native path
+        distance = 2.2, -- the camera's distance from the model's centre, in the radii of its box
     },
 }
 
@@ -78,9 +79,15 @@ function gltf_viewer:stage(min, max)
     -- In front of the model (-Y once converted) and a little up, far enough that the whole box fits the view.
     local rig = scene:find("camera")
     if rig then
-        local distance = radius * 2.2
+        local distance = radius * self.distance
         rig.world_position = center + vec3(0, -distance, distance * 0.35)
         rig:look_at(center)
+        -- A small model brings the camera closer than its near plane would
+        -- let the ground in front of it show.
+        local camera = rig:camera()
+        if camera then
+            camera.near_clip = math.min(camera.near_clip, distance * 0.05)
+        end
     end
 end
 
