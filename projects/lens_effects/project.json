@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Lens and film effects",
+    "content_root": "../../content",
+    "startup_scene": "scenes/lens_effects.scene.json"
+}
