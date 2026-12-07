@@ -1,0 +1,11 @@
+{
+    "format": "alphaengine.meta",
+    "version": 1,
+    "guid": "d3bd78bf4d645ad9319e4229a9421e92",
+    "importer": "model",
+    "settings": {
+        "lightmap": false,
+        "scale": 1.0
+    },
+    "source_hash": "f52e054c163441eb"
+}
