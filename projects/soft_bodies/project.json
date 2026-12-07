@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Soft bodies: a flag in the wind, a curtain and a squashy ball",
+    "content_root": "../../content",
+    "startup_scene": "scenes/soft_bodies.scene.json"
+}
