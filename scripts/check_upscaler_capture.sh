@@ -64,6 +64,9 @@ more than the 60 frames of a capture; its smoke runs hold it at 120"
     [replication]="its script fails a run that ends before both sides have seen the players, the crates and the \
 shoves, which takes more than the 60 frames of a capture, and holds its byte budget to game time, which a fixed \
 frame time on lavapipe leaves far behind the real time the snapshots are sent on; its smoke runs hold it at 120"
+    [materials]="its labels' small text and the specular highlights on its rows of small spheres, a pixel or two \
+across at 640x360, resolve differently through FSR 2 at the quality preset than native draws them (29.3 dB, 0.970); \
+scripts/check_materials_capture.sh holds every one of its views to a stored capture instead"
     [plugin]="draws the phong project's scene, which the check holds, under a UI banner the screenshot leaves out"
     [soundtrack]="draws the crate, scene_graph and lod projects' scenes in turn, which the check holds on their own"
     [instanced]="its 4,096 cubes bob and spin every frame, and the two upscalers trailing that motion differently \

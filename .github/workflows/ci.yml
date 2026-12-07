@@ -638,7 +638,9 @@ jobs:
   # holds at native resolution with temporal AA and with FSR 2 at its
   # quality preset, fails when an FSR 2 screenshot falls below the luma
   # PSNR and SSIM thresholds the script states, and prints each pair's GPU
-  # frame time side by side.
+  # frame time side by side; and captures each view of the materials
+  # project, failing when one moves from the capture stored in
+  # captures/materials/ (scripts/check_materials_capture.sh).
   # ---------------------------------------------------------------------------
   smoke-release:
     name: smoke (linux vulkan release)
@@ -729,6 +731,13 @@ jobs:
         timeout-minutes: 20
         run: scripts/check_upscaler_capture.sh --runner Binaries/AlphaSamples --out upscaler-capture
 
+      # The materials project's views against their stored captures: the
+      # captures, the difference images and the logs go to
+      # materials-capture/, which a failure uploads.
+      - name: Capture check of the materials views
+        timeout-minutes: 15
+        run: scripts/check_materials_capture.sh --runner Binaries/AlphaSamples --out materials-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
@@ -737,6 +746,7 @@ jobs:
           path: |
             smoke-*.log
             upscaler-capture/
+            materials-capture/
           if-no-files-found: ignore
           retention-days: 14
 
