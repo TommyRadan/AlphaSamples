@@ -84,7 +84,9 @@ endif()
 # The plugins under plugins/ (the engine's plugin format,
 # alpha/cmake/plugins.cmake), where alpha_add_game(... PLUGINS) finds the
 # ones a game names, after the plugins/ beside the game's own
-# CMakeLists.txt: banner/, the reference plugin, which the runner names.
+# CMakeLists.txt: banner/, the reference plugin, and fmod/ and wwise/, the
+# audio middleware plugins, built only where their SDKs are found
+# (FMOD_SDK_DIR, WWISESDK), which the runner names.
 list(APPEND ALPHAENGINE_PLUGIN_PATH "${PROJECT_SOURCE_DIR}/plugins")
 add_subdirectory(src)
 
