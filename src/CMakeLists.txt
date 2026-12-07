@@ -46,13 +46,18 @@ alpha_add_game_module(AlphaSamplesGameplay
     FEATURES ${alpha_samples_gameplay_features})
 # The runner also names the reference plugin, banner (../plugins/banner/,
 # found through the plugin path the root CMakeLists.txt sets), whose game
-# module the plugin project (projects/plugin/) installs.
+# module the plugin project (projects/plugin/) installs, and the audio
+# middleware plugins, fmod and wwise (../plugins/fmod/, ../plugins/wwise/),
+# each built when its SDK is found and empty otherwise, which a project
+# chooses in its settings (projects/audio_middleware/ chooses fmod).
 alpha_add_game(AlphaSamples
     PROJECT ${PROJECT_SOURCE_DIR}/projects/showcase/project.json
     CONTENT ${PROJECT_SOURCE_DIR}/content
     MODULE_LIBRARIES AlphaSamplesGameplay
-    PLUGINS banner
+    PLUGINS banner fmod wwise
     MIN_VERSION 0.1)
+# FMOD's shared libraries beside the runner on Windows, where it loads them.
+alpha_fmod_copy_runtime_files(AlphaSamples)
 
 # With the shared engine, the library goes beside the runner, and a second
 # build of it is written to next/, where the runner does not look: its
