@@ -1,0 +1,16 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Ragdolls: knocked down, getting up, and powered",
+    "content_root": "../../content",
+    "startup_scene": "scenes/ragdoll.scene.json",
+    "settings": {
+        "physics": {
+            "layers": ["default", "character", "ragdoll", "ball"],
+            "collision_matrix": {
+                "ragdoll": ["default", "ragdoll", "ball"],
+                "ball": ["default", "ragdoll", "ball"]
+            }
+        }
+    }
+}

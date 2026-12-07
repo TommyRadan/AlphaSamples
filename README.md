@@ -29,6 +29,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `plugin` | a plugin (`plugins/banner/`) that a game adds with one line, `PLUGINS banner` in its `alpha_add_game()`: its game module, its settings section and its content |
 | `physics_materials` | physics materials (ice and rubber), a collision layer matrix that keeps a trigger from debris, and shape casts from Lua |
 | `joints` | a door on a limited hinge with a closing motor, a chain of distance joints and a motorised platform on a slider |
+| `ragdoll` | ragdolls on the skinned robot: one knocked down by a ball goes limp, falls and gets up again, blending back to its animation, beside a powered one that staggers and steadies |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
