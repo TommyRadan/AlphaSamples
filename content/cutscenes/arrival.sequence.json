@@ -1,0 +1,191 @@
+{
+    "format": "alphaengine.sequence",
+    "version": 1,
+    "length": 8.0,
+    "tracks": [
+        {
+            "type": "camera",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "camera": "shot_track"
+                },
+                {
+                    "time": 4.0,
+                    "camera": "shot_close"
+                }
+            ]
+        },
+        {
+            "type": "transform",
+            "target": "shot_track",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "position": [
+                        -4.0,
+                        -4.0,
+                        1.6
+                    ]
+                },
+                {
+                    "time": 4.0,
+                    "position": [
+                        2.0,
+                        -4.0,
+                        1.6
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "transform",
+            "target": "robot",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "position": [
+                        -4.0,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "time": 0.5,
+                    "position": [
+                        -4.0,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "time": 4.5,
+                    "position": [
+                        2.0,
+                        0.0,
+                        0.0
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "animation",
+            "target": "hips",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "clip": "idle",
+                    "fade": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "clip": "walk",
+                    "fade": 0.3
+                },
+                {
+                    "time": 4.5,
+                    "clip": "idle",
+                    "fade": 0.4
+                }
+            ]
+        },
+        {
+            "type": "active",
+            "target": "spotlight",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "active": false
+                },
+                {
+                    "time": 4.6,
+                    "active": true
+                }
+            ]
+        },
+        {
+            "type": "transform",
+            "target": "trophy",
+            "interpolation": "smooth",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "position": [
+                        4.0,
+                        0.0,
+                        -0.6
+                    ],
+                    "rotation": [
+                        1.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "time": 5.0,
+                    "position": [
+                        4.0,
+                        0.0,
+                        -0.6
+                    ],
+                    "rotation": [
+                        1.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ]
+                },
+                {
+                    "time": 6.5,
+                    "position": [
+                        4.0,
+                        0.0,
+                        0.9
+                    ],
+                    "rotation": [
+                        0.087156,
+                        0.0,
+                        0.0,
+                        0.996195
+                    ]
+                },
+                {
+                    "time": 8.0,
+                    "rotation": [
+                        -0.984808,
+                        0.0,
+                        0.0,
+                        0.173648
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "audio",
+            "target": "speaker",
+            "keys": [
+                {
+                    "time": 5.0
+                }
+            ]
+        },
+        {
+            "type": "event",
+            "keys": [
+                {
+                    "time": 4.5,
+                    "event": "robot_arrived"
+                },
+                {
+                    "time": 6.5,
+                    "event": "trophy_shown"
+                },
+                {
+                    "time": 8.0,
+                    "event": "cutscene_done"
+                }
+            ]
+        }
+    ]
+}
