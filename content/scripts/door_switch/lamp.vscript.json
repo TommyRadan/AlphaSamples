@@ -1,0 +1,93 @@
+{
+    "format": "alphaengine.visual_script",
+    "version": 1,
+    "variables": [
+        {
+            "name": "light_name",
+            "type": "string",
+            "default": "lamp_light"
+        }
+    ],
+    "nodes": [
+        {
+            "id": "down",
+            "type": "on_event",
+            "event": "plate_down",
+            "next": {
+                "out": "light_up"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "up",
+            "type": "on_event",
+            "event": "plate_up",
+            "next": {
+                "out": "darken"
+            },
+            "editor": {
+                "position": [
+                    0,
+                    200
+                ]
+            }
+        },
+        {
+            "id": "light_name",
+            "type": "get_variable",
+            "variable": "light_name",
+            "editor": {
+                "position": [
+                    0,
+                    100
+                ]
+            }
+        },
+        {
+            "id": "light",
+            "type": "find_node",
+            "inputs": {
+                "name": "light_name"
+            },
+            "editor": {
+                "position": [
+                    200,
+                    100
+                ]
+            }
+        },
+        {
+            "id": "light_up",
+            "type": "set_active",
+            "inputs": {
+                "target": "light",
+                "active": true
+            },
+            "editor": {
+                "position": [
+                    420,
+                    0
+                ]
+            }
+        },
+        {
+            "id": "darken",
+            "type": "set_active",
+            "inputs": {
+                "target": "light",
+                "active": false
+            },
+            "editor": {
+                "position": [
+                    420,
+                    200
+                ]
+            }
+        }
+    ]
+}

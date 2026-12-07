@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Door and switch",
+    "content_root": "../../content",
+    "startup_scene": "scenes/door_switch.scene.json"
+}
