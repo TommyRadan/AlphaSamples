@@ -1,0 +1,16 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Network",
+    "content_root": "../../content",
+    "startup_scene": "scenes/network.scene.json",
+    "settings": {
+        "networking": {
+            "key": "4e6574776f726b2073616d706c65206b65792c206e6f74206120736563726574",
+            "simulate_latency_ms": 50.0,
+            "simulate_jitter_ms": 10.0,
+            "simulate_loss_percent": 10.0,
+            "simulate_duplicate_percent": 2.0
+        }
+    }
+}
