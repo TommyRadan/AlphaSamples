@@ -33,6 +33,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `destruction` | pre-fractured walls broken by balls: each breaks into the pieces the cook cut it into, which fly on, settle and are taken back by the debris pool once their time is up, the wall made whole for the next round |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
+| `water` | an ocean of Gerstner waves and a lake on an island, seen through with refraction and foaming at their shores, with crates floating on both at the depth their weight calls for, checked from Lua |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
 | `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp and its head following a target |
