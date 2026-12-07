@@ -19,6 +19,13 @@
                     { "time": 0.0, "name": "footstep", "data": "left" },
                     { "time": 0.3, "name": "footstep", "data": "right" }
                 ]
+            },
+            "humanoid": {
+                "hips": "hips", "spine": "spine", "head": "head",
+                "left_upper_arm": "upper_arm_l", "left_lower_arm": "lower_arm_l",
+                "right_upper_arm": "upper_arm_r", "right_lower_arm": "lower_arm_r",
+                "left_upper_leg": "upper_leg_l", "left_lower_leg": "lower_leg_l", "left_foot": "foot_l",
+                "right_upper_leg": "upper_leg_r", "right_lower_leg": "lower_leg_r", "right_foot": "foot_r"
             }
         }
     },

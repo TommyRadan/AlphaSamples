@@ -9,11 +9,11 @@
     "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "none" },
     "ik": [
         {
-            "name": "foot_l", "type": "two_bone", "joint": "foot_l", "bend": [1, 0, 0],
+            "name": "foot_l", "type": "two_bone", "joint": "left_foot", "bend": [1, 0, 0],
             "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
         },
         {
-            "name": "foot_r", "type": "two_bone", "joint": "foot_r", "bend": [1, 0, 0],
+            "name": "foot_r", "type": "two_bone", "joint": "right_foot", "bend": [1, 0, 0],
             "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
         },
         { "name": "look", "type": "look_at", "joint": "head", "forward": [1, 0, 0], "max_angle": 70 }
