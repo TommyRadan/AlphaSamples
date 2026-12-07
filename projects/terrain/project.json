@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Terrain: a 4 km heightmap with splat-mapped layers, a hole and a heightfield collider",
+    "content_root": "../../content",
+    "startup_scene": "scenes/terrain.scene.json"
+}
