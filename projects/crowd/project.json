@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Crowd",
+    "content_root": "../../content",
+    "startup_scene": "scenes/crowd.scene.json",
+    "settings": {
+        "animation": { "update_lod": true }
+    }
+}
