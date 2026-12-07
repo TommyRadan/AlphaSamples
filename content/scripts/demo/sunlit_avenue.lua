@@ -7,7 +7,9 @@
 -- size on screen, so the railing's shadow stays sharp at the camera's feet
 -- and the far pillars still cast, with no cascade seam between them; the
 -- turning crate renders only the pages under it again, the rest keep their
--- depth from frame to frame.
+-- depth from frame to frame. Two spot lamps and a point light over the
+-- avenue cast through the same pool, each face at the mip its receivers'
+-- distance from the camera reads.
 local sunlit_avenue = {
     properties = {
         pillars = 48, -- pillar pairs along the avenue
@@ -76,6 +78,27 @@ function sunlit_avenue:on_start()
     sun:add_component("light", { kind = "directional", color = vec3(1, 0.96, 0.88), intensity = 3, cast_shadow = true })
     sun:look_at(sun.position + vec3(-0.45, 0.55, -0.55))
     scene:create_node("ambient", root):add_component("light", { kind = "ambient", intensity = 0.12 })
+
+    -- Street lamps over the first pillars: spot lights shining down and a
+    -- point light in the middle of the avenue, each a local light whose
+    -- shadow takes faces of the same pool as the sun's.
+    for i, x in ipairs({ 6, 22 }) do
+        local lamp = scene:create_node("", root)
+        lamp.position = vec3(x, -2.5, ground_height + 5)
+        lamp:add_component("light", {
+            kind = "spot",
+            color = i == 1 and vec3(1.0, 0.75, 0.45) or vec3(0.55, 0.75, 1.0),
+            intensity = 120.0,
+            range = 18.0,
+            outer_angle = 0.7,
+            inner_angle = 0.5,
+            cast_shadow = true,
+        })
+        lamp:look_at(lamp.position + vec3(0.2, 0.3, -1.0))
+    end
+    local bulb = scene:create_node("bulb", root)
+    bulb.position = vec3(14, 0, ground_height + 1.5)
+    bulb:add_component("light", { kind = "point", color = vec3(1.0, 0.5, 0.3), intensity = 20.0, range = 10.0, cast_shadow = true })
 
     self.time = 0
 end
