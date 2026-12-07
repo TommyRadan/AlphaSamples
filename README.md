@@ -36,6 +36,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
 | `transparency` | glass blended order-independently: crossed panes and bubbles through each other, with no surface popping in front of another as they turn, casting coloured shadows, and a frosted pane casting a dithered one |
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
+| `water` | an ocean of Gerstner waves and a lake on an island, seen through with refraction and foaming at their shores, with crates floating on both at the depth their weight calls for, checked from Lua |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
 | `animation_graph` | a skinned robot walking, jogging, running, jumping, landing into a run and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp, its head following a target and its footsteps, events of its clips, sounding as each foot lands |
