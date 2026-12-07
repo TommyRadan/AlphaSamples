@@ -266,6 +266,125 @@
                     }
                 }
             ]
+        },
+        {
+            "id": 6,
+            "name": "trees",
+            "parent": 4,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "scatter",
+                    "fields": {
+                        "spacing": 14.0,
+                        "jitter": 1.0,
+                        "density": 0.8,
+                        "layer_weights": [
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "max_slope": 25.0,
+                        "min_scale": 0.7,
+                        "max_scale": 1.5,
+                        "random_yaw": true,
+                        "sink": 0.2,
+                        "seed": 1,
+                        "mesh": "gltf:models/terrain/pine.gltf#mesh0/prim0",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.16,
+                                    0.34,
+                                    0.14,
+                                    1.0
+                                ],
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "rocks",
+            "parent": 4,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "scatter",
+                    "fields": {
+                        "spacing": 20.0,
+                        "jitter": 1.0,
+                        "density": 0.6,
+                        "layer_weights": [
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.3
+                        ],
+                        "min_slope": 10.0,
+                        "min_scale": 0.5,
+                        "max_scale": 2.5,
+                        "random_yaw": true,
+                        "align_to_normal": 0.7,
+                        "sink": 0.3,
+                        "seed": 2,
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.43,
+                                    0.4,
+                                    1.0
+                                ],
+                                "roughness": 0.85
+                            }
+                        }
+                    }
+                }
+            ]
         }
     ]
 }
