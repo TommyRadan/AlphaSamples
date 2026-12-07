@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Materials",
+    "content_root": "../../content",
+    "startup_scene": "scenes/materials.scene.json",
+    "settings": {
+        "post": {
+            "taa_feedback": 0
+        }
+    }
+}
