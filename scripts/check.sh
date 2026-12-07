@@ -326,6 +326,11 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     if [ -f "$log_dir/smoke-crowd.log" ] && ! grep -q "crowd: the .* animators advanced" "$log_dir/smoke-crowd.log"; then
         record "smoke crowd" FAIL "the crowd's animators were never counted"
     fi
+    # The HRTF demo logs once the mixer's head model has placed its speaker; a run in which it never does fails.
+    if [ -f "$log_dir/smoke-hrtf.log" ] &&
+        ! grep -q 'hrtf demo: the head model placed the speaker' "$log_dir/smoke-hrtf.log"; then
+        record "smoke hrtf" FAIL "the head model never placed the speaker"
+    fi
     if [ "$demos" = 1 ]; then
         # The cooked build: the crate project, whose scene draws a glTF model with a PNG texture, cooked into content
         # that holds neither, and run from it. A terrain's heightmap and splat map are PNG files the cook ships as
