@@ -2,37 +2,42 @@
 -- node that carries a character controller: it spawns the robot model
 -- (models/robot/robot.gltf) under its node and plays the animation graph
 -- (animation/robot.animgraph.json) on the robot's animator, setting the
--- graph's parameters every step. The graph blends idle, stroll, walk and
--- run by speed, turns on the spot by the turn rate and jumps on a trigger,
--- cross-fading between them. Its root motion walks the character
--- controller as fast as the planted foot pushes, its foot placement keeps
--- the feet on the stairs and the ramp, and its look-at turns the head to
--- follow the orb that floats ahead of the robot. Its footsteps, events of
--- the stroll, walk and run clips, play a sound from the foot that lands
--- (footsteps.lua, which the robot adds to the node its animator sits on).
+-- graph's parameters every step. The graph blends idle, stroll, walk, jog
+-- and run by speed, turns on the spot by the turn rate and jumps on a
+-- trigger, landing into the run, cross-fading between them where the poses
+-- differ. Its root motion walks the character controller as fast as the
+-- planted foot pushes, its foot placement keeps the feet on the stairs and
+-- the ramp, and its look-at turns the head to follow the orb that floats
+-- ahead of the robot. Its footsteps, events of the stroll, walk, jog and
+-- run clips, play a sound from the foot that lands (footsteps.lua, which
+-- the robot adds to the node its animator sits on).
 --
 -- W walks forward (with shift, runs), A and D turn, space jumps. Left
--- alone, the robot follows its own course: it strolls, walks up the
--- stairs, across the landing and down the ramp, runs, jumps, turns round
--- and walks back, round and round, so a headless run plays every state.
+-- alone, the robot follows its own course: it strolls, walks up the stairs,
+-- across the landing and down the ramp, jogs, runs, jumps and lands, turns
+-- round and walks back, round and round, so a headless run plays every
+-- state.
 -- Each state the robot reaches for the first time is logged.
 --
 -- The robot checks itself as it goes, logging an error when its planted
--- foot slides as it strolls or walks, its feet leave the stairs or the
--- ramp, its head does not follow the orb, or its footsteps do not name the
--- foot that lands (footsteps.lua). The feet are checked at the
--- frame rate the foot placement is tuned for: only a steady frame, of at
--- most one fixed step after another such frame, counts towards the slide
--- and the stairs and the ramp, so a slower run judges them over its steady
--- frames alone, or not at all. Every check must judge the robot within a
--- budget of game time on the course, counted over the steady frames, so a
--- robot that never walks it, or never reaches the stairs and the ramp, is
--- an error as well; a run that ends before the budget is spent, or never
--- runs steadily enough to spend it, fails nothing.
+-- foot slides at any pace (strolling and walking, jogging, or running and
+-- landing from its jump), a foot sinks into the ground as it lands, its
+-- feet leave the stairs or the ramp, its head does not follow the orb, or
+-- its footsteps do not name the foot that lands (footsteps.lua). The feet
+-- are checked at the frame rate the foot placement is tuned for: only a
+-- steady frame, of at most one fixed step after another such frame, counts
+-- towards the slide, the landing and the stairs and the ramp, so a slower
+-- run judges them over its steady frames alone, or not at all. Every check
+-- must judge the robot within a budget of game time on the course, counted
+-- over the steady frames, so a robot that never walks it, or never reaches
+-- the stairs and the ramp, is an error as well; a run that ends before the
+-- budget is spent, or never runs steadily enough to spend it, fails
+-- nothing.
 local robot = {
     properties = {
         stroll_speed = 0.75, -- metres per second
         walk_speed = 1.5, -- metres per second: the walk clip's own pace
+        jog_speed = 3.0, -- metres per second: the jog clip's own pace
         run_speed = 4.5, -- metres per second: the run clip's own pace
         acceleration = 3.0, -- metres per second per second, speeding up
         deceleration = 6.0, -- metres per second per second, slowing down
@@ -45,17 +50,18 @@ local robot = {
     },
 }
 
--- The course, step by step: wait a while, walk at a pace ("stroll", "walk"
--- or "run") until the robot has passed a point along the x axis (jumping as
--- the step starts), or turn on the spot to face a heading. The robot starts
--- at x = -2 m, the stairs rise from x = 1.4 m to a landing, and a ramp leads
--- down from it to x = 8.2 m.
+-- The course, step by step: wait a while, walk at a pace ("stroll", "walk",
+-- "jog" or "run") until the robot has passed a point along the x axis
+-- (jumping as the step starts), or turn on the spot to face a heading. The
+-- robot starts at x = -2 m, the stairs rise from x = 1.4 m to a landing,
+-- and a ramp leads down from it to x = 8.2 m.
 local course = {
     { wait = 0.5 },
     { pace = "stroll", to = 1.0 },
     { pace = "walk", to = 9.5 },
-    { pace = "run", to = 13.0 },
-    { pace = "run", to = 17.0, jump = true },
+    { pace = "jog", to = 13.0 },
+    { pace = "run", to = 17.0 },
+    { pace = "run", to = 21.0, jump = true },
     { wait = 1.0 },
     { face = math.pi },
     { pace = "walk", to = -1.5 },
@@ -65,14 +71,19 @@ local course = {
 
 -- The checks' limits.
 local check = {
-    -- How far the robot must stroll and walk over steady frames before its
-    -- planted foot is judged, in metres: its first lap of the course covers
-    -- about 31 m at those paces.
-    slide_distance = 20.0,
+    -- How far the robot must cover at each pace over steady frames before
+    -- its planted foot is judged there, in metres: its first lap of the
+    -- course covers about 34 m strolling and walking, 4 m jogging and 7 m
+    -- running and landing.
+    slide_distance = { walking = 20.0, jogging = 3.0, running = 5.0 },
     -- How far a foot's sole may be from the ground to stand on it, in metres.
     on_ground = 0.03,
-    -- How far the planted foot may slide, as a share of the distance walked.
+    -- How far the planted foot may slide, as a share of the distance covered.
     slide_share = 0.12,
+    -- How deep a foot's sole may sink into the ground as the robot lands, in
+    -- metres, judged over the landing and the moment after it.
+    landing_sink = 0.01,
+    landing_seconds = 0.5,
     -- How many steady frames on the stairs or the ramp the feet are judged
     -- over: at least (once the robot is back on the flat ground) and at most.
     uneven_frames = 20,
@@ -90,10 +101,10 @@ local check = {
     -- The most fixed steps a frame may take for the feet to be judged over it.
     frame_steps = 1,
     -- How long the course may drive the robot over those frames before the
-    -- slide, ground and look checks have all judged it, in seconds of game
-    -- time: a working robot is judged on all three in about 22 s, and a run
-    -- of 300 frames, of at most one fixed step of 1/60 s each, spends 5 s
-    -- of it at most.
+    -- slide, landing, ground and look checks have all judged it, in seconds
+    -- of game time: a working robot is judged on all of them in about 23 s,
+    -- and a run of 300 frames, of at most one fixed step of 1/60 s each,
+    -- spends 5 s of it at most.
     judged_within = 45.0,
 }
 
@@ -144,9 +155,17 @@ function robot:on_start()
     self.course_time = 0
     self.frame_steps = 0
     self.frame_course_time = 0
+    self.frame_time = 0
+    self.step_seconds = 0
     self.last_frame_steps = 0
     self.reached = {}
-    self.slide = { slid = 0, walked = 0 }
+    self.feet_placed = true
+    self.slide = {
+        walking = { slid = 0, walked = 0 },
+        jogging = { slid = 0, walked = 0 },
+        running = { slid = 0, walked = 0 },
+    }
+    self.landing = { sink = 0, frames = 0 }
     self.uneven = { frames = 0, gap = 0, worst = 0 }
     self.look = { frames = 0, misses = 0 }
     self.node:add_model(assets.model(self.model), function(min)
@@ -230,6 +249,8 @@ end
 
 function robot:on_fixed_update(dt)
     self.frame_steps = self.frame_steps + 1
+    self.frame_time = self.frame_time + dt
+    self.step_seconds = dt
     self.clock = self.clock + dt
     local wanted = self:controlled()
     if wanted ~= nil then
@@ -270,7 +291,6 @@ function robot:on_fixed_update(dt)
     end
     animator:set_float("speed", self.speed)
     animator:set_float("turn", wanted.turn)
-    animator:set_bool("grounded", grounded)
     if wanted.jump and grounded then
         animator:set_trigger("jump")
     end
@@ -283,6 +303,38 @@ local function ground_under(point)
         return nil
     end
     return physics.raycast(point + vec3(0, 0, 0.5), vec3(0, 0, -1), 1.5, 1)
+end
+
+-- How many fixed steps before the robot touches down its graph starts the
+-- landing: a pose the graph plays reaches the robot's feet, and its root
+-- motion the controller, that many steps after the graph starts it, so a
+-- landing started on touching down would carry the robot on over the
+-- ground with its feet still in the jump's pose.
+local landing_lead = 2
+-- How close to the ground the controller's foot counts as touching it.
+local touching = 0.02
+-- The physics world's gravity, in metres per second per second.
+local gravity = 9.81
+
+-- Whether the robot, in the air, touches down within steps fixed steps of
+-- step_seconds each: falling on from its velocity over the latest step
+-- under gravity, onto the ground under it.
+function robot:touches_down_within(steps, step_seconds)
+    local at = self.node.world_position
+    local hit = ground_under(at)
+    if hit == nil or self.character == nil then
+        return false
+    end
+    local height = at.z - hit.point.z
+    local fall = self.character.velocity.z
+    for _ = 1, steps do
+        fall = fall - gravity * step_seconds
+        height = height + fall * step_seconds
+        if height <= touching then
+            return true
+        end
+    end
+    return false
 end
 
 -- How far a foot's sole is above (or, below zero, in) the ground under it:
@@ -302,16 +354,33 @@ local function sole_gap(foot, facing)
     return gap
 end
 
+-- The pace the robot is at, by the speed the graph plays: "walking" (a
+-- stroll or a walk), "jogging" (up to the jog's pace) or "running".
+function robot:pace()
+    if self.speed <= self.walk_speed then
+        return "walking"
+    end
+    return self.speed <= self.jog_speed and "jogging" or "running"
+end
+
+local pace_text = {
+    walking = "strolling and walking",
+    jogging = "jogging",
+    running = "running and landing",
+}
+
 -- The planted foot (of the feet on the ground, the one that moved least
 -- since the last frame) slides no more than a share of how far the robot
--- walked over the steady frames it strolled or walked with a foot on the
--- ground. Faster paces are not judged: as the pace blends up from the walk
--- to the run, and as the robot lands from its jump, the planted foot slides
--- over the ground in the animation itself, which a limit would only hide.
+-- covered over the steady frames it moved with a foot on the ground, at
+-- each pace on its own: strolling and walking, jogging (where the walk
+-- blends into the jog), and running (where the jog blends into the run,
+-- and the landing from the jump).
 function robot:check_slide(at, feet)
     local slide = self.slide
-    if slide.at ~= nil and self.steady and not slide.judged and self.grounded and self.speed > 0.5 and
-        self.speed <= self.walk_speed and self.animator:state() == "move" then
+    local state = self.animator:state()
+    local pace = slide[self:pace()]
+    if slide.at ~= nil and self.steady and not pace.judged and self.grounded and self.speed > 0.5 and
+        (state == "move" or state == "land") then
         local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
         local slid = nil
         for i, foot in ipairs(feet) do
@@ -322,14 +391,15 @@ function robot:check_slide(at, feet)
             end
         end
         if slid ~= nil then
-            slide.slid = slide.slid + slid
-            slide.walked = slide.walked + vec3.length(horizontal(at - slide.at))
+            pace.slid = pace.slid + slid
+            pace.walked = pace.walked + vec3.length(horizontal(at - slide.at))
         end
-        if slide.walked >= check.slide_distance then
-            slide.judged = true
-            local share = slide.slid / slide.walked
-            local text = string.format("strolling and walking, the planted foot slid %.0f%% of the %.1f m the robot " ..
-                "walked", share * 100, slide.walked)
+        local name = self:pace()
+        if pace.walked >= check.slide_distance[name] then
+            pace.judged = true
+            local share = pace.slid / pace.walked
+            local text = string.format("%s, the planted foot slid %.0f%% of the %.1f m the robot covered",
+                pace_text[name], share * 100, pace.walked)
             if share > check.slide_share then
                 log.error("animation graph: " .. text)
             else
@@ -338,6 +408,45 @@ function robot:check_slide(at, feet)
         end
     end
     slide.at, slide.feet = at, feet
+end
+
+-- As the robot lands from its jump, and for a moment after, no foot on the
+-- ground sinks into it; judged once the first landing is over.
+function robot:check_landing(feet)
+    local landing = self.landing
+    if landing.judged then
+        return
+    end
+    local state = self.animator:state()
+    if state == "land" then
+        landing.after = check.landing_seconds
+    end
+    if landing.after == nil then
+        return
+    end
+    if self.steady and self.grounded then
+        local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
+        for _, foot in ipairs(feet) do
+            local gap = sole_gap(foot, facing)
+            if gap ~= nil and gap < 0 then
+                landing.sink = math.max(landing.sink, -gap)
+            end
+        end
+        landing.frames = landing.frames + 1
+    end
+    if state ~= "land" then
+        landing.after = landing.after - self.frame_seconds
+        if landing.after <= 0 then
+            landing.judged = true
+            local text = string.format("landing, the feet sank %.3f m into the ground at most over %d frames",
+                landing.sink, landing.frames)
+            if landing.sink > check.landing_sink then
+                log.error("animation graph: " .. text)
+            else
+                log.info("animation graph: " .. text)
+            end
+        end
+    end
 end
 
 -- On the stairs and the ramp, the planted foot (the one that moved least
@@ -416,8 +525,15 @@ function robot:check_judged()
     end
     self.budget_spent = true
     local unjudged = {}
-    if self.character ~= nil and not self.slide.judged then
-        unjudged[#unjudged + 1] = "how far its planted foot slides as it strolls and walks"
+    if self.character ~= nil then
+        for _, name in ipairs({ "walking", "jogging", "running" }) do
+            if not self.slide[name].judged then
+                unjudged[#unjudged + 1] = "how far its planted foot slides " .. pace_text[name]
+            end
+        end
+        if not self.landing.judged then
+            unjudged[#unjudged + 1] = "its feet as it lands"
+        end
     end
     if self.character ~= nil and not self.uneven.judged then
         unjudged[#unjudged + 1] = "its feet on the stairs and the ramp"
@@ -444,10 +560,30 @@ function robot:on_update()
     if self.steady then
         self.course_time = self.course_time + self.frame_course_time
     end
-    self.frame_steps, self.frame_course_time = 0, 0
+    self.frame_seconds = self.frame_time
+    self.frame_steps, self.frame_course_time, self.frame_time = 0, 0, 0
     local animator = self.animator
     if animator == nil then
         return
+    end
+    -- Whether the robot stands on the ground as the physics has just left
+    -- it; the graph lands from its jump the landing lead before it does,
+    -- for its feet to meet the ground on the frame it touches down.
+    if self.character ~= nil then
+        self.grounded = self.character.grounded
+    end
+    animator:set_bool("landing", self.grounded or self:touches_down_within(landing_lead, self.step_seconds))
+    -- In the air the feet hang as the jump poses them: their foot placement,
+    -- which stands each on the ground under it, waits for the landing.
+    if self.grounded ~= self.feet_placed then
+        self.feet_placed = self.grounded
+        for _, ik in ipairs({ "foot_l", "foot_r" }) do
+            if self.grounded then
+                animator:set_ik_target(ik, nil)
+            else
+                animator:set_ik_target(ik, vec3(0, 0, 0), 0)
+            end
+        end
     end
     local state = animator:state()
     if not self.reached[state] then
@@ -465,6 +601,7 @@ function robot:on_update()
     if self.character ~= nil then
         local before = self.slide.feet
         self:check_slide(at, feet)
+        self:check_landing(feet)
         self:check_ground(at, feet, before)
     end
     self:check_look()

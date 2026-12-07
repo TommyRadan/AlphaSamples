@@ -35,7 +35,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
-| `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp, its head following a target and its footsteps, events of its clips, sounding as each foot lands |
+| `animation_graph` | a skinned robot walking, jogging, running, jumping, landing into a run and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp, its head following a target and its footsteps, events of its clips, sounding as each foot lands |
 | `crowd` | a crowd of those robots strolling near and far from the camera and behind it, the animation update level of detail advancing the far and unseen ones less often, with the saving measured |
 | `retargeting` | the robot's clips played on a taller character of other proportions and other joints through the humanoid rig both map, the two walking side by side, its feet planted however long its legs |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
