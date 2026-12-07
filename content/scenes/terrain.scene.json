@@ -1,0 +1,271 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "terrain_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/sky.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/terrain/director.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.1
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    0.1634881,
+                    -0.215597,
+                    0.0366398,
+                    0.9620016
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "terrain",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "terrain",
+                    "fields": {
+                        "heightmap": "terrain/terrain.heightmap.png",
+                        "splat_map": "terrain/terrain.splatmap.png",
+                        "size": 4096.0,
+                        "height_scale": 400.0,
+                        "layer0_albedo": "textures/terrain/grass.png",
+                        "layer0_color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "layer1_albedo": "textures/terrain/rock.png",
+                        "layer1_color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "layer2_albedo": "textures/terrain/sand.png",
+                        "layer2_color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "layer3_albedo": "textures/terrain/snow.png",
+                        "layer3_color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "layer_scale": [
+                            6.0,
+                            12.0,
+                            4.0,
+                            16.0
+                        ],
+                        "layer_roughness": [
+                            0.92,
+                            0.8,
+                            0.95,
+                            0.55
+                        ],
+                        "lod_distance": 1.0,
+                        "casts_shadow": true
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "heightfield"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -150.0,
+                    -170.0,
+                    105.0
+                ],
+                "rotation": [
+                    0.9071175,
+                    -0.0402332,
+                    0.0891556,
+                    0.4093537
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.0471976,
+                        "near_clip": 0.25,
+                        "far_clip": 8000.0,
+                        "priority": 0,
+                        "main": false,
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            1,
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            1,
+                            1,
+                            1
+                        ]
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua",
+                        "speed": 20.0,
+                        "sprint_speed": 250.0
+                    }
+                }
+            ]
+        }
+    ]
+}
