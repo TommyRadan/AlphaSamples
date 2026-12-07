@@ -7,7 +7,9 @@
 -- cross-fading between them. Its root motion walks the character
 -- controller as fast as the planted foot pushes, its foot placement keeps
 -- the feet on the stairs and the ramp, and its look-at turns the head to
--- follow the orb that floats ahead of the robot.
+-- follow the orb that floats ahead of the robot. Its footsteps, events of
+-- the stroll, walk and run clips, play a sound from the foot that lands
+-- (footsteps.lua, which the robot adds to the node its animator sits on).
 --
 -- W walks forward (with shift, runs), A and D turn, space jumps. Left
 -- alone, the robot follows its own course: it strolls, walks up the
@@ -17,7 +19,8 @@
 --
 -- The robot checks itself as it goes, logging an error when its planted
 -- foot slides as it strolls or walks, its feet leave the stairs or the
--- ramp, or its head does not follow the orb. The feet are checked at the
+-- ramp, its head does not follow the orb, or its footsteps do not name the
+-- foot that lands (footsteps.lua). The feet are checked at the
 -- frame rate the foot placement is tuned for: only a steady frame, of at
 -- most one fixed step after another such frame, counts towards the slide
 -- and the stairs and the ramp, so a slower run judges them over its steady
@@ -175,6 +178,7 @@ function robot:attach()
         log.error("animation graph: the robot model has no feet or no head")
         return
     end
+    self.footsteps = hips:add_script("scripts/animation_graph/footsteps.lua")
     self.animator = animator
 end
 
@@ -420,6 +424,9 @@ function robot:check_judged()
     end
     if self.orb ~= nil and not self.look.judged then
         unjudged[#unjudged + 1] = "its head following the orb"
+    end
+    if self.footsteps ~= nil and not self.footsteps.judged then
+        unjudged[#unjudged + 1] = "its footsteps"
     end
     if #unjudged > 0 then
         log.error(string.format("animation graph: in %.0f s on its course the robot was not judged on %s",
