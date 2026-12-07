@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Water: an ocean, a lake and what floats on them",
+    "content_root": "../../content",
+    "startup_scene": "scenes/water.scene.json"
+}
