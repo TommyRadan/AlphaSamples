@@ -42,6 +42,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `environmental_audio` | reverb zones blended from a hall into a cave, and a radio muffled behind a wall |
 | `streamed_world` | a world of 36 cells streamed around a walker, with simplified meshes (HLODs) in the distance once cooked |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
+| `gameplay_framework` | a game mode, a player controller switching between two characters and the camera manager blending between two cameras, driven and checked from Lua |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `area_lights`, `decals`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
