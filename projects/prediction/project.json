@@ -1,0 +1,15 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Prediction",
+    "content_root": "../../content",
+    "startup_scene": "scenes/prediction.scene.json",
+    "settings": {
+        "networking": {
+            "key": "50726564696374696f6e2073616d706c65206b65792c206e6f74207365637265",
+            "simulate_latency_ms": 150.0,
+            "simulate_jitter_ms": 10.0,
+            "simulate_loss_percent": 2.0
+        }
+    }
+}
