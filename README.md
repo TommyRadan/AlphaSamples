@@ -30,7 +30,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `physics_materials` | physics materials (ice and rubber), a collision layer matrix that keeps a trigger from debris, and shape casts from Lua |
 | `joints` | a door on a limited hinge with a closing motor, a chain of distance joints and a motorised platform on a slider |
 | `ragdoll` | ragdolls on the skinned robot: one knocked down by a ball goes limp, falls and gets up again, blending back to its animation, beside a powered one that staggers and steadies |
-| `soft_bodies` | soft bodies: a flag flying in a gusting wind, a curtain on a rail that balls are thrown into, and a squashy ball held round by its pressure |
+| `soft_bodies` | soft bodies: a flag flying in a gusting wind, a curtain on a rail that balls are thrown into, a squashy ball held round by its pressure, and the walking robot in a cape skinned to its spine |
 | `reflections` | a local reflection probe: a closed room whose mirror floor and metal spheres reflect its own walls instead of the sky |
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
