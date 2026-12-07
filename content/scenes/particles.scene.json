@@ -1,0 +1,64 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "particles_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/particles.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-3.2, -3.2, 1.5],
+                "rotation": [0.921874, -0.025202, 0.060844, 0.381852],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.0471976,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "priority": 0,
+                        "main": false,
+                        "position": [0.0, 0.0, 0.0],
+                        "rotation": [1.0, 0.0, 0.0, 0.0],
+                        "scale": [1.0, 1.0, 1.0]
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        }
+    ]
+}

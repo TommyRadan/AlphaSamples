@@ -1,0 +1,25 @@
+{
+    "emitters": [
+        {
+            "name": "burst",
+            "max_particles": 2048,
+            "duration": 0.2,
+            "looping": false,
+            "rate": 0,
+            "bursts": [ { "time": 0.0, "count": 2000 } ],
+            "shape": { "type": "sphere", "radius": 0.1, "spread": 180 },
+            "lifetime": [0.8, 1.6],
+            "speed": [3.0, 8.0],
+            "size": [0.02, 0.04],
+            "color": [[3.0, 4.0, 8.0, 1.0], [5.0, 6.0, 9.0, 1.0]],
+            "color_over_life": [
+                { "time": 0.0, "value": [1.0, 1.0, 1.0, 1.0] },
+                { "time": 1.0, "value": [0.2, 0.3, 1.0, 0.0] }
+            ],
+            "forces": { "gravity": [0.0, 0.0, -9.81], "drag": 0.5 },
+            "collision": { "enabled": true, "bounce": 0.5, "friction": 0.2 },
+            "render": { "mode": "stretched", "stretch": 0.03, "blend": "additive", "softness": 0.05 },
+            "seed": 4
+        }
+    ]
+}
