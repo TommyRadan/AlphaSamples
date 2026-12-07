@@ -4,7 +4,9 @@
 # Hello world, the smallest complete game built on AlphaEngine, and the one
 # to copy to start a new game: a project (project.json) whose startup
 # scene (content/scenes/main.scene.json) runs a Lua script
-# (content/scripts/hello.lua), and a game module in C++ (src/). The game
+# (content/scripts/hello.lua) and a game mode (content/scripts/rules.lua)
+# that spawns the player's character (content/prefabs/) at its spawn
+# point, and a game module in C++ (src/). The game
 # is defined with the engine's alpha_add_game() and packaged with its
 # alpha_package_game(), as any game is.
 #

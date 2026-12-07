@@ -48,7 +48,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 
 ## Starting a new game
 
-`hello_world/` is the smallest complete game: a project (`project.json`) whose startup scene (`content/scenes/main.scene.json`) runs a Lua script (`content/scripts/hello.lua`), and a game module in C++ (`src/hello_world.cpp`), built with its own `CMakeLists.txt`. Start a game from a copy of it, with the engine as its git submodule `alpha/`:
+`hello_world/` is the smallest complete game: a project (`project.json`) whose startup scene (`content/scenes/main.scene.json`) runs a Lua script (`content/scripts/hello.lua`) and a game mode (`content/scripts/rules.lua`) that spawns the player's character (`content/prefabs/character.prefab.json`) at the scene's spawn point, and a game module in C++ (`src/hello_world.cpp`), built with its own `CMakeLists.txt`. Start a game from a copy of it, with the engine as its git submodule `alpha/`:
 
 ```
 mkdir my_game && cd my_game
@@ -60,7 +60,7 @@ cmake --build build
 ./build/HelloWorld
 ```
 
-`HelloWorld` (`build\HelloWorld.exe` on Windows) runs the project's startup scene: a turning cube under a "Hello, world" label, and a sphere the C++ module adds. The engine's build dependencies apply (the Vulkan SDK, and on Linux the X11 development libraries). `git -C alpha checkout <commit>` pins the engine to a commit of its `master`; `-DALPHAENGINE_DIR=<dir>` builds against an engine checkout elsewhere instead of `alpha/`.
+`HelloWorld` (`build\HelloWorld.exe` on Windows) runs the project's startup scene: a turning cube under a "Hello, world" label, a sphere the C++ module adds, and the player's character, which WASD or the left stick walks, the view blending from the scene's camera to the character's own as the game starts. The engine's build dependencies apply (the Vulkan SDK, and on Linux the X11 development libraries). `git -C alpha checkout <commit>` pins the engine to a commit of its `master`; `-DALPHAENGINE_DIR=<dir>` builds against an engine checkout elsewhere instead of `alpha/`.
 
 To package it, configure a Release build and build its `package` target:
 
@@ -71,6 +71,6 @@ cmake --build build-release --target package
 
 `build-release/packages/HelloWorld-0.1.0-<system>.zip` holds the executable and its cooked content, which run wherever the archive is unpacked, with no shader compiler and no engine checkout.
 
-Then make it your game: rename the game in `CMakeLists.txt` (`project()`, `alpha_add_game()`, `alpha_package_game()`) and `project.json`, add scenes and scripts under `content/`, and game modules under `src/` (each listed among the `SOURCES` and registered in `app::register_modules`, and named in the project's `modules`). A game written in Lua alone drops `src/`, the `SOURCES` and the `modules`.
+Then make it your game: rename the game in `CMakeLists.txt` (`project()`, `alpha_add_game()`, `alpha_package_game()`) and `project.json`, add scenes and scripts under `content/` (the game mode's rules in `content/scripts/rules.lua`, the player's character in `content/prefabs/`), and game modules under `src/` (each listed among the `SOURCES` and registered in `app::register_modules`, and named in the project's `modules`). A game written in Lua alone drops `src/`, the `SOURCES` and the `modules`.
 
 See `CLAUDE.md` for the layout, the checks (`scripts/check.sh`) and the conventions.
