@@ -1,0 +1,15 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Audio middleware",
+    "content_root": "../../content",
+    "startup_scene": "scenes/audio_middleware.scene.json",
+    "settings": {
+        "audio_middleware": {
+            "name": "fmod"
+        },
+        "fmod": {
+            "banks": "Master.bank, Master.strings.bank, SFX.bank, Vehicles.bank"
+        }
+    }
+}
