@@ -47,7 +47,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
 | `gameplay_framework` | a game mode, a player controller switching between two characters and the camera manager blending between two cameras, driven and checked from Lua |
 | `particles` | GPU particles: a campfire of flames, smoke and sparks, about a hundred thousand particles, with bursts played from Lua |
-| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `area_lights`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
+| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `area_lights`, `subsurface`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
 
