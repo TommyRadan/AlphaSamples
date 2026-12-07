@@ -37,7 +37,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `depth_of_field` | a camera's depth of field: a long lens at a wide aperture whose focus pulls between a near and a far subject, blurring the other and showing its hexagonal aperture in the blur of distant lamps |
 | `material_graphs` | material graphs named by a scene file and made from Lua, with no native code: an alpha-tested one cut out by its opacity, in the image and in its shadows |
 | `lua_sample` | a game written in Lua alone |
-| `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp and its head following a target |
+| `animation_graph` | a skinned robot walking, running, jumping and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp, its head following a target and its footsteps, events of its clips, sounding as each foot lands |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
 | `streaming` | texture streaming under a 2 MiB budget, once cooked (`alpha_cook`) |

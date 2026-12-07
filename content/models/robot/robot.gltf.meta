@@ -4,7 +4,23 @@
     "guid": "8a774d9b4a950060393aa79d1fc930fd",
     "importer": "model",
     "settings": {
-        "scale": 1.0
+        "scale": 1.0,
+        "animation": {
+            "events": {
+                "stroll": [
+                    { "time": 0.0, "name": "footstep", "data": "left" },
+                    { "time": 0.5, "name": "footstep", "data": "right" }
+                ],
+                "walk": [
+                    { "time": 0.0, "name": "footstep", "data": "left" },
+                    { "time": 0.4, "name": "footstep", "data": "right" }
+                ],
+                "run": [
+                    { "time": 0.0, "name": "footstep", "data": "left" },
+                    { "time": 0.3, "name": "footstep", "data": "right" }
+                ]
+            }
+        }
     },
     "source_hash": "ea541349ff5cd148"
 }
