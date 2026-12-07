@@ -44,8 +44,9 @@ cd "$repo_root"
 # The thresholds every project's FSR 2 screenshot must reach against its native one: at least 32 dB luma PSNR
 # and 0.96 SSIM. Measured on lavapipe at 60 frames, the projects this check holds score 35.2 dB (morph_targets)
 # to 52.8 dB (crate) and 0.975 (streaming) to 0.999 SSIM, so the floor sits about 3 dB and 0.015 below the
-# lowest; a black frame scores at most 22.4 dB and 0.951 against the native one in any of them, so an FSR 2
-# run that presents nothing, or garbage, fails. PSNR and SSIM over these mostly dark scenes are lenient past
+# lowest; a black frame scores at most 22.4 dB and 0.951 against the native one in any of them but line, whose
+# one-pixel lines on black leave a black frame 27.5 dB and 0.968 (FSR 2 scores 37.1 dB and 0.996 there), so an
+# FSR 2 run that presents nothing, or garbage, fails. PSNR and SSIM over these mostly dark scenes are lenient past
 # that: the native picture moved by one pixel scores 27.5 to 43.8 dB, and the scene stretched bilinearly from
 # 0.67 with no temporal upscaler 31.9 to 47.5 dB, so the floor holds FSR 2 close to native without ranking it
 # against those.
@@ -62,10 +63,10 @@ declare -A excluded=(
     [soundtrack]="draws the crate, scene_graph and lod projects' scenes in turn, which the check holds on their own"
     [instanced]="its 4,096 cubes bob and spin every frame, and the two upscalers trailing that motion differently \
 dominates its score (27.3 dB, 0.957), no better than the engine's own temporal AA at the same scale scores"
-    [line]="one-pixel lines on black: the frame is nearly all background, so a black frame scores 27.5 dB and \
-0.968 against native, and FSR 2, which resolves the lines dimmer than native does, 30.7 dB and 0.980"
-    [points]="one-pixel points on black: a black frame scores 22.3 dB and 0.949 against native, and FSR 2, which \
-resolves fewer of the points than native does, 29.9 dB and 0.957"
+    [points]="points of about 1.2 pixels on black: at the quality preset each is about 0.8 of a render pixel and \
+rasterises to one, which FSR 2 resolves into a different spot than native draws, so it scores 30.1 dB and 0.969 \
+with the points' own motion vectors and 31.85 dB at most with the sphere held still, a sampling limit no \
+reactive mask lifts (a black frame scores 22.3 dB and 0.949)"
     [stress]="65,536 instances at over half a second a frame on lavapipe: its two runs alone would add more than a \
 minute, for a lit scene the many_lights and showcase projects already cover"
 )
