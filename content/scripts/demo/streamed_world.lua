@@ -11,6 +11,16 @@
 -- itself or by its HLOD, stays drawn while it is within the HLOD distance;
 -- a check that fails is an error, so a smoke run with --fail-on-error
 -- fails on it.
+--
+-- The time check is skipped on Direct3D 12's software adapter, WARP, where
+-- the streamer's time measures the adapter rather than the streamer: WARP
+-- draws each frame on the CPU, most of a second of it at 640x360, on
+-- threads beside the main thread, and the buffers a cell's materials make
+-- as it loads take it from a few to tens of milliseconds while it draws,
+-- with or without the debug layer. A cell that loads in under 5 ms on
+-- lavapipe or Metal takes 6 to 20 ms there, and now and then a frame takes
+-- more than the threshold. The cell count and hole checks hold there as
+-- everywhere.
 local streamed_world = {
     properties = {
         world = "worlds/streamed_world.world.json",
@@ -39,6 +49,12 @@ function streamed_world:on_start()
     self.drawn = {} -- whether each cell was drawn, by itself or by its HLOD, the frame before, by name
     self.hlods = false -- whether the world has drawn an HLOD: a cooked world
     self.done = false
+    local device = render.device()
+    self.timed = not (device ~= nil and device.backend == "d3d12" and device.software)
+    if not self.timed then
+        log.info("streamed world: the time check is skipped on Direct3D 12's software adapter (WARP), whose "
+                 .. "rasterizer and resource creation on the CPU the streamer's time would measure")
+    end
 end
 
 function streamed_world:on_update(dt)
@@ -46,7 +62,7 @@ function streamed_world:on_update(dt)
         return
     end
     local stats = world.stats()
-    if stats.ms > self.threshold_ms then
+    if self.timed and stats.ms > self.threshold_ms then
         log.error(string.format("streamed world: a frame of streaming took %.2f ms, above %.1f ms", stats.ms,
                                 self.threshold_ms))
     end
