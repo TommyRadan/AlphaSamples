@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Depth of field",
+    "content_root": "../../content",
+    "startup_scene": "scenes/depth_of_field.scene.json"
+}
