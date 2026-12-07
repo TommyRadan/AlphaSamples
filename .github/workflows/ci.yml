@@ -619,7 +619,11 @@ jobs:
   # off, as in a shipped build; a non-zero exit or any [ERR] / [FTL] line
   # fails the step, as does a run that loads the shader compiler: a Release
   # build runs on the shader variants it compiled, and one it lacks fails
-  # the run.
+  # the run. Then it captures the projects scripts/check_upscaler_capture.sh
+  # holds at native resolution with temporal AA and with FSR 2 at its
+  # quality preset, fails when an FSR 2 screenshot falls below the luma
+  # PSNR and SSIM thresholds the script states, and prints each pair's GPU
+  # frame time side by side.
   # ---------------------------------------------------------------------------
   smoke-release:
     name: smoke (linux vulkan release)
@@ -703,12 +707,21 @@ jobs:
             exit 1
           fi
 
+      # FSR 2 at 0.67 of the output against native: the captures, the
+      # difference images and the logs go to upscaler-capture/, which a
+      # failure uploads.
+      - name: Capture check of FSR 2 against native
+        timeout-minutes: 20
+        run: scripts/check_upscaler_capture.sh --runner Binaries/AlphaSamples --out upscaler-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-release
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            upscaler-capture/
           if-no-files-found: ignore
           retention-days: 14
 

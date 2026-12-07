@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2015-2026 Tomislav Radanovic
+
+# Checks that FSR 2 at its quality preset stays close to native: captures
+# each project it holds twice on lavapipe, at the output resolution with
+# the engine's temporal AA (graphics.upscaler taa, upscaler_quality
+# native) and with FSR 2 upscaling the scene from 0.67 of the output's
+# width and height (upscaler fsr2, upscaler_quality quality), and holds
+# each FSR 2 screenshot to the native one with the engine's
+# compare_capture.py metric mode: the luma PSNR and SSIM must reach the
+# thresholds below. The mean GPU frame time of each pair (--stats-out) is
+# printed side by side. A run that fails, or whose log does not show the
+# upscaler it was asked for running at its scale, fails the check.
+#
+# The screenshot (--screenshot) is the tonemapped picture at the output
+# resolution after the temporal upscaler, so both runs give a 640x360
+# image of what they present, short of the UI. The clock takes a fixed
+# step per frame (--frame-time), so on lavapipe a project renders the
+# same frames run to run and its scores repeat; save_game's move by a
+# few hundredths of a dB, as its saves load back on whichever frame
+# the reads finish.
+#
+# Usage: scripts/check_upscaler_capture.sh [options] [project...]
+#   --runner <file>   the showcases' runner (default: Binaries/AlphaSamples); a Release build is what
+#                     CI runs, which draws no editor grid and compiles no shader at run time
+#   --scripts <dir>   the engine's scripts directory, which holds compare_capture.py: the build's
+#                     ALPHAENGINE_SCRIPTS_DIR (default: alpha/scripts)
+#   --out <dir>       where the captures, the difference images and the logs go (default:
+#                     build-logs/upscaler-capture)
+#   --frames <n>      frames each run renders; the screenshot is the last (default: 60, over three
+#                     of FSR 2's 18-frame jitter cycles at the quality preset)
+#   project...        the projects to check (default: every project under projects/ but those
+#                     excluded below)
+#   -h, --help        print this help
+#
+# Needs: python3, xvfb-run, the Vulkan loader and Mesa's lavapipe.
+
+set -uo pipefail
+
+repo_root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo_root"
+
+# The thresholds every project's FSR 2 screenshot must reach against its native one: at least 32 dB luma PSNR
+# and 0.96 SSIM. Measured on lavapipe at 60 frames, the projects this check holds score 35.2 dB (morph_targets)
+# to 52.8 dB (crate) and 0.975 (streaming) to 0.999 SSIM, so the floor sits about 3 dB and 0.015 below the
+# lowest; a black frame scores at most 22.4 dB and 0.951 against the native one in any of them, so an FSR 2
+# run that presents nothing, or garbage, fails. PSNR and SSIM over these mostly dark scenes are lenient past
+# that: the native picture moved by one pixel scores 27.5 to 43.8 dB, and the scene stretched bilinearly from
+# 0.67 with no temporal upscaler 31.9 to 47.5 dB, so the floor holds FSR 2 close to native without ranking it
+# against those.
+min_psnr=32
+min_ssim=0.96
+
+# Projects an image comparison does not fit, each with the reason.
+declare -A excluded=(
+    [gltf]="draws nothing unless ALPHAENGINE_GLTF names a model: both captures are the same black frame"
+    [localization]="draws its labels in the UI, which the screenshot leaves out: both captures are the same frame"
+    [mixer]="draws its label in the UI, which the screenshot leaves out: both captures are the same frame"
+    [ui_clip]="draws only UI, which the screenshot leaves out: both captures are the same frame"
+    [plugin]="draws the phong project's scene, which the check holds, under a UI banner the screenshot leaves out"
+    [soundtrack]="draws the crate, scene_graph and lod projects' scenes in turn, which the check holds on their own"
+    [instanced]="its 4,096 cubes bob and spin every frame, and the two upscalers trailing that motion differently \
+dominates its score (27.3 dB, 0.957), no better than the engine's own temporal AA at the same scale scores"
+    [line]="one-pixel lines on black: the frame is nearly all background, so a black frame scores 27.5 dB and \
+0.968 against native, and FSR 2, which resolves the lines dimmer than native does, 30.7 dB and 0.980"
+    [points]="one-pixel points on black: a black frame scores 22.3 dB and 0.949 against native, and FSR 2, which \
+resolves fewer of the points than native does, 29.9 dB and 0.957"
+    [stress]="65,536 instances at over half a second a frame on lavapipe: its two runs alone would add more than a \
+minute, for a lit scene the many_lights and showcase projects already cover"
+)
+
+runner=Binaries/AlphaSamples
+scripts=alpha/scripts
+out=build-logs/upscaler-capture
+frames=60
+projects=()
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --runner) runner=$2; shift ;;
+        --scripts) scripts=$2; shift ;;
+        --out) out=$2; shift ;;
+        --frames) frames=$2; shift ;;
+        -h | --help) awk 'NR > 4 && /^#/ { sub(/^# ?/, ""); print; next } NR > 4 { exit }' "$0"; exit 0 ;;
+        -*) echo "check_upscaler_capture.sh: unknown option '$1' (see --help)" >&2; exit 2 ;;
+        *) projects+=("$1") ;;
+    esac
+    shift
+done
+if [ ! -x "$runner" ]; then
+    echo "check_upscaler_capture.sh: no runner at $runner" >&2
+    exit 2
+fi
+if [ ! -f "$scripts/compare_capture.py" ]; then
+    echo "check_upscaler_capture.sh: no compare_capture.py in $scripts" >&2
+    exit 2
+fi
+if [ ${#projects[@]} -eq 0 ]; then
+    for dir in projects/*/; do
+        name=$(basename "$dir")
+        if [ -n "${excluded[$name]:-}" ]; then
+            echo "skipping $name: ${excluded[$name]}"
+        elif [ -f "$dir/project.json" ]; then
+            projects+=("$name")
+        fi
+    done
+fi
+
+rm -rf "$out"
+mkdir -p "$out/native" "$out/fsr2"
+failed=0
+# capture <mode> <project> <expected log line> [runner arguments...]
+capture() {
+    local mode=$1 project=$2 expected=$3
+    shift 3
+    local log="$out/$mode/$project.log"
+    if ! env VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json VK_INSTANCE_LAYERS= \
+        ALPHAENGINE_GRAPHICS_BACKEND=vulkan SDL_AUDIO_DRIVER=dummy \
+        xvfb-run -a "$runner" --project "projects/$project" --width 640 --height 360 --frames "$frames" \
+        --frame-time 0.0166667 --fail-on-error "$@" \
+        --screenshot "$out/$mode/$project.png" --stats-out "$out/$mode/$project.jsonl" > "$log" 2>&1; then
+        grep -E '\[ERR\]|\[FTL\]' "$log" | head -10
+        echo "FAIL $project ($mode): the run failed, see $log"
+        failed=1
+        return 1
+    fi
+    if ! grep -q "Rendering Engine: $expected" "$log"; then
+        echo "FAIL $project ($mode): the log does not show '$expected', see $log"
+        failed=1
+        return 1
+    fi
+}
+
+start=$SECONDS
+for project in "${projects[@]}"; do
+    echo "capturing $project"
+    capture native "$project" "taa upscaler at render scale 1.000 (native)" \
+        --upscaler taa --upscaler-quality native --render-scale 0 || continue
+    capture fsr2 "$project" "fsr2 upscaler at render scale 0.670 (quality)" \
+        --upscaler fsr2 --upscaler-quality quality --render-scale 0 || rm -f "$out/native/$project.png"
+done
+echo "ran ${#projects[@]} projects twice in $((SECONDS - start)) s"
+
+echo "native (A) against FSR 2 at the quality preset (B), at least $min_psnr dB luma PSNR and $min_ssim SSIM:"
+if ! python3 "$scripts/compare_capture.py" metric "$out/native" "$out/fsr2" \
+    --min-psnr "$min_psnr" --min-ssim "$min_ssim" --diff "$out/diff"; then
+    failed=1
+fi
+if [ "$failed" = 1 ]; then
+    echo "check_upscaler_capture.sh: FAILED (captures in $out)"
+    exit 1
+fi
+echo "check_upscaler_capture.sh: every project meets the thresholds"

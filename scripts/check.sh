@@ -33,8 +33,9 @@
 #                    projects, and the navigation demo's baked mesh held to its scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
-#                    shader compiler, as CI's release smoke job does; Binaries/ then holds the
-#                    Release AlphaSamples
+#                    shader compiler, and run the capture check of FSR 2 against native
+#                    (scripts/check_upscaler_capture.sh), as CI's release smoke job does; Binaries/
+#                    then holds the Release AlphaSamples
 #   --capture <dir>  also write a reproducible capture into <dir>: a screenshot and the
 #                    per-frame statistics of each project run (AlphaSamples.* for the default,
 #                    <project>.* for the rest), at a fixed 1/60 s frame time; compare two with
@@ -467,6 +468,16 @@ if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
                 release_smoke "smoke $project (release)" "$log_dir/smoke-$project-release.log" "$demo_frames" \
                     "$project" --
             done
+            # FSR 2 at its quality preset held to native by the thresholds the script states.
+            section "upscaler capture check"
+            release_scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build-release/CMakeCache.txt 2>/dev/null)
+            if scripts/check_upscaler_capture.sh --runner "$binary" --scripts "$release_scripts" \
+                --out "$log_dir/upscaler-capture" > "$log_dir/upscaler-capture.log" 2>&1; then
+                record "upscaler capture check" pass "FSR 2 at 0.67 within the thresholds of native"
+            else
+                grep -E '^FAIL|BELOW' "$log_dir/upscaler-capture.log" | head -20
+                record "upscaler capture check" FAIL "see build-logs/upscaler-capture.log"
+            fi
         fi
     else
         grep -E 'error|FAILED' "$log_dir/build-release.log" "$log_dir/configure-release.log" | head -20
