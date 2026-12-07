@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Destruction: walls broken by balls, their debris pooled",
+    "content_root": "../../content",
+    "startup_scene": "scenes/destruction.scene.json"
+}
