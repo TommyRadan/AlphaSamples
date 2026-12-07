@@ -1,0 +1,93 @@
+{
+    "parameters": { "intensity": 1.0 },
+    "emitters": [
+        {
+            "name": "flames",
+            "max_particles": 48000,
+            "rate": 30000,
+            "shape": { "type": "disc", "radius": 0.45, "spread": 15 },
+            "lifetime": [0.8, 1.4],
+            "speed": [0.6, 1.4],
+            "size": [0.25, 0.5],
+            "rotation": [-15, 15],
+            "color": [[1.4, 0.5, 0.12, 1.0], [1.8, 0.8, 0.2, 1.0]],
+            "color_over_life": [
+                { "time": 0.0, "value": [1.0, 1.0, 1.0, 0.0] },
+                { "time": 0.1, "value": [1.0, 1.0, 1.0, 0.25] },
+                { "time": 0.6, "value": [0.8, 0.45, 0.2, 0.15] },
+                { "time": 1.0, "value": [0.4, 0.1, 0.05, 0.0] }
+            ],
+            "size_over_life": [ { "time": 0.0, "value": 1.0 }, { "time": 1.0, "value": 0.35 } ],
+            "forces": {
+                "gravity": [0.0, 0.0, 2.0],
+                "drag": 0.6,
+                "noise": { "strength": 1.2, "frequency": 1.1, "scroll": 0.8 }
+            },
+            "render": {
+                "mode": "billboard",
+                "texture": "textures/particles/flame.png",
+                "flipbook": { "columns": 4, "rows": 4, "over_life": true },
+                "blend": "additive",
+                "softness": 0.3
+            },
+            "bindings": { "rate": "intensity", "speed": "intensity" },
+            "seed": 1
+        },
+        {
+            "name": "smoke",
+            "max_particles": 3000,
+            "rate": 600,
+            "shape": { "type": "disc", "radius": 0.35, "spread": 20 },
+            "lifetime": [3.5, 5.0],
+            "speed": [0.8, 1.4],
+            "size": [0.6, 1.0],
+            "rotation": [0, 360],
+            "angular_velocity": [-20, 20],
+            "color": [[0.3, 0.29, 0.28, 1.0], [0.42, 0.4, 0.38, 1.0]],
+            "color_over_life": [
+                { "time": 0.0, "value": [1.0, 1.0, 1.0, 0.0] },
+                { "time": 0.25, "value": [1.0, 1.0, 1.0, 0.35] },
+                { "time": 1.0, "value": [1.4, 1.4, 1.4, 0.0] }
+            ],
+            "size_over_life": [ { "time": 0.0, "value": 0.6 }, { "time": 1.0, "value": 3.0 } ],
+            "forces": {
+                "gravity": [0.0, 0.0, 0.6],
+                "drag": 0.4,
+                "noise": { "strength": 0.8, "frequency": 0.35, "scroll": 0.3 }
+            },
+            "render": {
+                "mode": "billboard",
+                "texture": "textures/particles/smoke.png",
+                "blend": "alpha",
+                "lit": true,
+                "softness": 0.6,
+                "sort": true
+            },
+            "seed": 2
+        },
+        {
+            "name": "sparks",
+            "max_particles": 84000,
+            "rate": 35000,
+            "shape": { "type": "sphere", "radius": 0.25, "spread": 35 },
+            "lifetime": [1.2, 2.4],
+            "speed": [2.0, 5.0],
+            "size": [0.025, 0.045],
+            "color": [[3.0, 1.2, 0.3, 1.0], [4.0, 2.0, 0.5, 1.0]],
+            "color_over_life": [
+                { "time": 0.0, "value": [1.0, 1.0, 1.0, 1.0] },
+                { "time": 0.7, "value": [0.6, 0.3, 0.1, 0.8] },
+                { "time": 1.0, "value": [0.3, 0.08, 0.02, 0.0] }
+            ],
+            "forces": {
+                "gravity": [0.0, 0.0, -9.81],
+                "drag": 0.3,
+                "noise": { "strength": 3.0, "frequency": 0.8, "scroll": 1.0 }
+            },
+            "collision": { "enabled": true, "bounce": 0.35, "friction": 0.3 },
+            "render": { "mode": "stretched", "stretch": 0.04, "blend": "additive", "softness": 0.05 },
+            "bindings": { "rate": "intensity" },
+            "seed": 3
+        }
+    ]
+}
