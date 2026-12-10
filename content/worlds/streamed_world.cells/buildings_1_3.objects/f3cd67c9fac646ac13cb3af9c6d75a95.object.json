@@ -1,0 +1,59 @@
+{
+    "format": "alphaengine.scene.object",
+    "version": 4,
+    "guid": "f3cd67c9fac646ac13cb3af9c6d75a95",
+    "order": 139.0,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "block",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    53.581470691837424,
+                    106.36718112676203,
+                    2.3515816339923763
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    2.814481139346862,
+                    2.814481139346862,
+                    4.703163267984753
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x1x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.636,
+                                    0.395,
+                                    0.393,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "world_object",
+                    "fields": {
+                        "grid": "buildings"
+                    }
+                }
+            ]
+        }
+    ]
+}

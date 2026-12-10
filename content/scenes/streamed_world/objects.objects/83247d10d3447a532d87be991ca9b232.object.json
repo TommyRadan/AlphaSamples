@@ -1,0 +1,59 @@
+{
+    "format": "alphaengine.scene.object",
+    "version": 4,
+    "guid": "83247d10d3447a532d87be991ca9b232",
+    "order": 47.0,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "tree",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    14.015332250699412,
+                    56.142750643621596,
+                    1.9508595796630925
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.9508595796630925,
+                    1.9508595796630925,
+                    1.9508595796630925
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.245,
+                                    0.681,
+                                    0.284,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.8
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "world_object",
+                    "fields": {
+                        "grid": "props"
+                    }
+                }
+            ]
+        }
+    ]
+}

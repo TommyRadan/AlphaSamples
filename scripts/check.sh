@@ -425,8 +425,8 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         fi
         streamed_dir="$repo_root/$build_dir/cooked-streamed_world"
         if cook streamed_world streamed_world "$streamed_dir" --archive \
-            && grep -q ' 36 world cell HLODs' "$log_dir/cook-streamed_world.log"; then
-            record "cook streamed_world" pass "36 cell HLODs, in content.apak"
+            && grep -q ' 121 world cell HLODs' "$log_dir/cook-streamed_world.log"; then
+            record "cook streamed_world" pass "121 cell HLODs, in content.apak"
             smoke "smoke cooked streamed_world" "$log_dir/smoke-cooked-streamed_world.log" "$demo_frames" \
                 "$streamed_dir" --
             if ! grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
