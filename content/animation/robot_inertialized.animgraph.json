@@ -1,0 +1,82 @@
+{
+    "version": 1,
+    "parameters": [
+        { "name": "speed", "type": "float", "default": 0 },
+        { "name": "turn", "type": "float", "default": 0 },
+        { "name": "landing", "type": "bool", "default": true },
+        { "name": "jump", "type": "trigger" }
+    ],
+    "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "none" },
+    "ik": [
+        {
+            "name": "foot_l", "type": "two_bone", "joint": "left_foot", "bend": [1, 0, 0],
+            "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
+        },
+        {
+            "name": "foot_r", "type": "two_bone", "joint": "right_foot", "bend": [1, 0, 0],
+            "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 }
+        },
+        { "name": "look", "type": "look_at", "joint": "head", "forward": [1, 0, 0], "max_angle": 70 }
+    ],
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4 },
+    "layers": [
+        {
+            "name": "base",
+            "entry": "move",
+            "states": [
+                {
+                    "name": "move",
+                    "motion": {
+                        "blend_1d": "speed",
+                        "children": [
+                            { "motion": "idle", "position": 0 },
+                            { "motion": "stroll", "position": 0.75 },
+                            { "motion": "walk", "position": 1.5 },
+                            { "motion": "jog", "position": 3.0 },
+                            { "motion": "run", "position": 4.5 }
+                        ]
+                    }
+                },
+                {
+                    "name": "turn",
+                    "motion": {
+                        "blend_1d": "turn",
+                        "children": [
+                            { "motion": "turn_right", "position": -1 },
+                            { "motion": "idle", "position": 0 },
+                            { "motion": "turn_left", "position": 1 }
+                        ]
+                    }
+                },
+                { "name": "jump", "motion": { "clip": "jump", "loop": false } },
+                { "name": "land", "motion": { "clip": "land", "loop": false } }
+            ],
+            "transitions": [
+                {
+                    "from": "move", "to": "turn", "duration": 0.2, "blend": "inertialize",
+                    "conditions": [
+                        { "parameter": "speed", "test": "less", "value": 0.2 },
+                        { "parameter": "turn", "test": "not_equals", "value": 0 }
+                    ]
+                },
+                {
+                    "from": "turn", "to": "move", "duration": 0.2, "blend": "inertialize",
+                    "conditions": [ { "parameter": "turn", "test": "equals", "value": 0 } ]
+                },
+                {
+                    "from": "turn", "to": "move", "duration": 0.2, "blend": "inertialize",
+                    "conditions": [ { "parameter": "speed", "test": "greater", "value": 0.2 } ]
+                },
+                {
+                    "from": "*", "to": "jump", "duration": 0.1, "blend": "inertialize",
+                    "conditions": [ { "parameter": "jump" } ]
+                },
+                {
+                    "from": "jump", "to": "land", "duration": 0, "exit_time": 0.5,
+                    "conditions": [ { "parameter": "landing" } ]
+                },
+                { "from": "land", "to": "move", "duration": 0, "exit_time": 0.79 }
+            ]
+        }
+    ]
+}
