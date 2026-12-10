@@ -711,7 +711,9 @@ jobs:
   # PSNR and SSIM thresholds the script states, and prints each pair's GPU
   # frame time side by side; and captures each view of the materials
   # project, failing when one moves from the capture stored in
-  # captures/materials/ (scripts/check_materials_capture.sh).
+  # captures/materials/ (scripts/check_materials_capture.sh), the light
+  # function and the eye sample (scripts/check_light_function_capture.sh,
+  # scripts/check_eye_capture.sh) the same way.
   # ---------------------------------------------------------------------------
   smoke-release:
     name: smoke (linux vulkan release)
@@ -816,6 +818,14 @@ jobs:
         timeout-minutes: 10
         run: scripts/check_light_function_capture.sh --runner Binaries/AlphaSamples --out light-function-capture
 
+      # The eye sample from the front and the side: the pupil where the eye
+      # shader's refraction puts it, and the front view against its stored
+      # capture; the captures, the difference image and the logs go to
+      # eye-capture/, which a failure uploads.
+      - name: Capture check of the eye
+        timeout-minutes: 10
+        run: scripts/check_eye_capture.sh --runner Binaries/AlphaSamples --out eye-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
@@ -826,6 +836,7 @@ jobs:
             upscaler-capture/
             materials-capture/
             light-function-capture/
+            eye-capture/
           if-no-files-found: ignore
           retention-days: 14
 
