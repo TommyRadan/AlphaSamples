@@ -450,8 +450,10 @@ jobs:
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-hello_world-sync.log
 
+      # About forty minutes under the sanitizers for the sixty-odd projects,
+      # two runs each; the limit leaves room for projects still to come.
       - name: Smoke run (every other project)
-        timeout-minutes: 30
+        timeout-minutes: 75
         run: |
           set -euo pipefail
           sync_validation=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
@@ -1334,10 +1336,10 @@ jobs:
           if ($log -notmatch "d3d12: adapter '.*' \(software\)") { throw "the run did not render on WARP" }
 
       - name: Smoke run every other project (d3d12, WARP, debug layer)
-        # About 40 minutes on a typical runner for every project, and an
-        # eighth more on a slow one; the limit leaves room for both and for
-        # projects still to come.
-        timeout-minutes: 75
+        # About an hour and a half on a typical runner for the sixty-odd
+        # projects, a fifth of it the stress project's instances on WARP; the
+        # limit leaves room for a slow runner and for projects still to come.
+        timeout-minutes: 150
         shell: pwsh
         run: |
           $failed = @()
