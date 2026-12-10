@@ -131,6 +131,11 @@ function widgets:on_start()
     assert(#typed == 2 and typed[1] == "Ada Lovelace, Co" and typed[2] == "Ada", "each change was heard")
     -- The field keeps the keyboard, its caret blinking, as the demo runs.
 
+    -- A rich label reads its text as markup: icons, bold, italic and colour.
+    local status = ui:widget("status")
+    assert(status.rich, "the status line is rich text")
+    assert(not ui:widget("hint").rich, "the hint is plain text, cut with an ellipsis where it does not fit")
+
     log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen + #typed) ..
         " events)")
     self.time = 0

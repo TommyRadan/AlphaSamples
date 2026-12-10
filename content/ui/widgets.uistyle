@@ -22,6 +22,21 @@
     font-size: 26px;
 }
 
+.status
+{
+    icon-atlas: "ui/icons.icons.json";
+    font-size: 18px;
+}
+
+.hint
+{
+    color: #8a93a6;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 380px;
+}
+
 .wide
 {
     height: 40px;
