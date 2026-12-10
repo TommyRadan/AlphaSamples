@@ -1,0 +1,32 @@
+{
+    "version": 1,
+    "parameters": [
+        { "name": "remaining", "type": "float", "default": 0 },
+        { "name": "stop", "type": "trigger" },
+        { "name": "go", "type": "trigger" }
+    ],
+    "layers": [ {
+        "name": "base",
+        "entry": "idle",
+        "states": [
+            { "name": "idle", "motion": "idle" },
+            { "name": "walk", "motion": "walk" },
+            { "name": "stop", "motion": { "clip": "walk_stop", "loop": false },
+              "distance_matching": { "parameter": "remaining", "mode": "stop" } }
+        ],
+        "transitions": [
+            { "from": "idle", "to": "walk", "duration": 0.3, "conditions": [ { "parameter": "go" } ] },
+            { "from": "walk", "to": "stop", "duration": 0.2, "blend": "inertialize",
+              "conditions": [ { "parameter": "stop" } ] },
+            { "from": "stop", "to": "idle", "duration": 0.3, "exit_time": 1.0 }
+        ]
+    } ],
+    "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "none" },
+    "ik": [
+        { "name": "foot_l", "type": "two_bone", "joint": "left_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } },
+        { "name": "foot_r", "type": "two_bone", "joint": "right_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } }
+    ],
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4 }
+}
