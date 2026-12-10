@@ -35,6 +35,16 @@
                             ]
                         },
                         {
+                            "name": "player_name",
+                            "type": "text_field",
+                            "placeholder": "Your name",
+                            "max_length": 16,
+                            "classes": [
+                                "wide"
+                            ],
+                            "tooltip": "Type a name; Enter saves it"
+                        },
+                        {
                             "name": "play",
                             "type": "button",
                             "text": "Play",
