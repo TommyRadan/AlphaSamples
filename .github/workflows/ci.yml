@@ -575,9 +575,10 @@ jobs:
 
       # The cook is deterministic: the crate, streaming and lod projects,
       # each cooked frozen (from their meta files as they are, writing none)
-      # from the checkout and from a copy of it at another path, loose and
-      # archived, give the same bytes, which the engine's compare_cook.py
-      # (in the scripts directory the build names) checks.
+      # and without the derived data cache (so both cooks run every
+      # processor) from the checkout and from a copy of it at another path,
+      # loose and archived, give the same bytes, which the engine's
+      # compare_cook.py (in the scripts directory the build names) checks.
       - name: Cook twice and compare
         if: matrix.name == 'plain'
         timeout-minutes: 8
@@ -592,8 +593,8 @@ jobs:
               kind=${archive:-loose}
               kind=${kind#--}
               out="${RUNNER_TEMP}/cook-twice/${project}-${kind}"
-              ./Binaries/alpha_cook --frozen ${archive} "projects/${project}" "${out}-a" > /dev/null
-              ./Binaries/alpha_cook --frozen ${archive} "${copy}/projects/${project}" "${out}-b" > /dev/null
+              ./Binaries/alpha_cook --frozen --no-ddc ${archive} "projects/${project}" "${out}-a" > /dev/null
+              ./Binaries/alpha_cook --frozen --no-ddc ${archive} "${copy}/projects/${project}" "${out}-b" > /dev/null
               python3 "${scripts}/compare_cook.py" "${out}-a" "${out}-b"
             done
           done
