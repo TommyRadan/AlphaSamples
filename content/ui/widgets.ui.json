@@ -155,6 +155,67 @@
                             "value": 0.25
                         },
                         {
+                            "name": "shapes",
+                            "type": "group",
+                            "classes": [
+                                "shapes"
+                            ],
+                            "children": [
+                                {
+                                    "name": "ring_box",
+                                    "type": "group",
+                                    "classes": [
+                                        "ring_box"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "ring_track",
+                                            "type": "shape",
+                                            "classes": [
+                                                "ring_track"
+                                            ]
+                                        },
+                                        {
+                                            "name": "ring",
+                                            "type": "shape",
+                                            "value": 0.25,
+                                            "classes": [
+                                                "ring"
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "dot",
+                                    "type": "shape",
+                                    "classes": [
+                                        "dot"
+                                    ]
+                                },
+                                {
+                                    "name": "frame",
+                                    "type": "shape",
+                                    "classes": [
+                                        "frame"
+                                    ]
+                                },
+                                {
+                                    "name": "tick",
+                                    "type": "shape",
+                                    "classes": [
+                                        "tick"
+                                    ]
+                                },
+                                {
+                                    "name": "star",
+                                    "type": "shape",
+                                    "classes": [
+                                        "star"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
                             "name": "crate",
                             "type": "image",
                             "image": "textures/crate.png",
