@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Cornell box",
+    "content_root": "../../content",
+    "startup_scene": "scenes/cornell_box.scene.json"
+}
