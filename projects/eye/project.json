@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Eye",
+    "content_root": "../../content",
+    "startup_scene": "scenes/eye.scene.json"
+}

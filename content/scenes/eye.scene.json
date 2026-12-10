@@ -1,0 +1,273 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "eye_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/sky.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "eye",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.9977759,
+                    0.0017753,
+                    -0.0296937,
+                    0.0596526
+                ],
+                "scale": [
+                    0.012,
+                    0.012,
+                    0.012
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:64x128:position_uv_normal_tangent",
+                        "material": {
+                            "type": "eye",
+                            "fields": {
+                                "eyeball_radius": 1.0,
+                                "iris_radius": 0.5,
+                                "iris_depth": 0.21,
+                                "ior": 1.376,
+                                "iris_color": [
+                                    0.16,
+                                    0.34,
+                                    0.5
+                                ],
+                                "pupil_size": 0.38,
+                                "iris_concavity": 0.6,
+                                "limbus_width": 0.12,
+                                "limbus_darkness": 0.75,
+                                "sclera_color": [
+                                    0.86,
+                                    0.82,
+                                    0.78
+                                ],
+                                "sclera_roughness": 0.45,
+                                "scatter_color": [
+                                    1.0,
+                                    0.45,
+                                    0.35
+                                ],
+                                "scatter_radius": 0.002,
+                                "cornea_roughness": 0.05,
+                                "wetness": 1.0
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/eye/gaze.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "eye_occlusion",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "scale": [
+                    0.012360000000000001,
+                    0.012360000000000001,
+                    0.012360000000000001
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:64x128:position_uv_normal_tangent",
+                        "material": {
+                            "type": "eye_occlusion",
+                            "fields": {
+                                "strength": 0.55,
+                                "lid_extent": 0.3,
+                                "corner_extent": 0.001,
+                                "falloff": 2.0
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "gaze_target",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.5,
+                    0.06,
+                    0.03
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/eye/wander.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "key",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.12,
+                    0.0,
+                    0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "point",
+                        "color": [
+                            1.0,
+                            0.95,
+                            0.88
+                        ],
+                        "intensity": 0.06,
+                        "cast_shadow": false,
+                        "range": 0.0,
+                        "constant_attenuation": 0.0,
+                        "linear_attenuation": 0.0,
+                        "quadratic_attenuation": 1.0
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/eye/orbit.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.075,
+                    -0.025,
+                    0.012
+                ],
+                "rotation": [
+                    0.1597281,
+                    -0.0742769,
+                    0.0120535,
+                    0.9842889
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 0.5,
+                        "near_clip": 0.005,
+                        "far_clip": 50.0,
+                        "priority": 0,
+                        "main": false
+                    }
+                }
+            ]
+        }
+    ]
+}
