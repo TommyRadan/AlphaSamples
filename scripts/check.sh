@@ -29,8 +29,9 @@
 #                    hello_world runs for 120
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
-#                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation and
-#                    streamed_world projects, and the navigation demo's baked mesh held to its scene, as in CI
+#                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation,
+#                    streamed_world and dlc projects (dlc without its bonus chunk, with it and with it moved in
+#                    while it runs), and the navigation demo's baked mesh held to its scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, and run the capture check of FSR 2 against native
@@ -434,6 +435,50 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             fi
         else
             record "cook streamed_world" FAIL "see ${log_dir#"$repo_root"/}/cook-streamed_world.log"
+        fi
+        # The dlc demo cooked: its bonus chunk is downloadable content, cooked beside the game's as
+        # content.bonus.apak. The game runs without it (the door stays shut), with it (the door opens onto the bonus
+        # level) and with it moved in while it runs (the director mounts it then, and the door opens).
+        dlc_dir="$repo_root/$build_dir/cooked-dlc"
+        dlc_pack="$repo_root/$build_dir/cooked-dlc-bonus.apak"
+        if cook dlc dlc "$dlc_dir" --archive && [ -f "$dlc_dir/content.apak" ] \
+            && [ -f "$dlc_dir/content.bonus.apak" ]; then
+            record "cook dlc" pass "content.apak and content.bonus.apak"
+            mv "$dlc_dir/content.bonus.apak" "$dlc_pack"
+            smoke "smoke cooked dlc (without)" "$log_dir/smoke-cooked-dlc-without.log" "$demo_frames" "$dlc_dir" --
+            if ! grep -q 'dlc: the door is shut' "$log_dir/smoke-cooked-dlc-without.log" \
+                || grep -q 'dlc: the door is open' "$log_dir/smoke-cooked-dlc-without.log"; then
+                record "smoke cooked dlc (without)" FAIL "the door did not stay shut without the bonus chunk"
+            fi
+            cp "$dlc_pack" "$dlc_dir/content.bonus.apak"
+            smoke "smoke cooked dlc (with)" "$log_dir/smoke-cooked-dlc-with.log" "$demo_frames" "$dlc_dir" --
+            if ! grep -q 'dlc: the door is open onto the bonus level' "$log_dir/smoke-cooked-dlc-with.log"; then
+                record "smoke cooked dlc (with)" FAIL "the door did not open with the bonus chunk installed"
+            fi
+            # Moved in once the game has shut the door, under a name the engine does not look for until it is whole.
+            rm "$dlc_dir/content.bonus.apak"
+            dlc_log="$log_dir/smoke-cooked-dlc-while-running.log"
+            env VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation ALPHAENGINE_SHADER_VARIANTS_OUT="$shader_variants" \
+                VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json ALPHAENGINE_GRAPHICS_BACKEND=vulkan \
+                SDL_AUDIO_DRIVER=dummy xvfb-run -a "$binary" --project "$dlc_dir" --width 640 --height 360 \
+                --frames 600 --fail-on-error > "$dlc_log" 2>&1 &
+            dlc_run=$!
+            for _ in $(seq 600); do
+                grep -q 'dlc: the door is shut' "$dlc_log" 2> /dev/null && break
+                sleep 0.2
+            done
+            cp "$dlc_pack" "$dlc_dir/content.bonus.apak.part"
+            mv "$dlc_dir/content.bonus.apak.part" "$dlc_dir/content.bonus.apak"
+            if wait "$dlc_run" && grep -q 'dlc: the door is shut' "$dlc_log" \
+                && grep -q "content: mounted the chunk 'bonus'" "$dlc_log" \
+                && grep -q 'dlc: the door is open onto the bonus level' "$dlc_log"; then
+                record "smoke cooked dlc (while running)" pass "mounted, and the door opened"
+            else
+                grep -E '\[ERR\]|\[FTL\]|Validation' "$dlc_log" | head -20
+                record "smoke cooked dlc (while running)" FAIL "see ${dlc_log#"$repo_root"/}"
+            fi
+        else
+            record "cook dlc" FAIL "see ${log_dir#"$repo_root"/}/cook-dlc.log"
         fi
     fi
     # A variant these runs compiled that neither manifest lists is one a Release build fails on.

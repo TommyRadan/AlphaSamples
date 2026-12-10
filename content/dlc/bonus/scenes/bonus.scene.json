@@ -1,0 +1,205 @@
+{
+    "format": "alphaengine.scene",
+    "version": 4,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "bonus_level",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0,
+                    0,
+                    0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": []
+        },
+        {
+            "id": 2,
+            "name": "bonus_floor",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.0,
+                    0.0,
+                    -0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:6x7x0.1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.3,
+                                    0.25,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "bonus_column",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.0,
+                    -1.5,
+                    2.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.5x0.5x5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.55,
+                                    0.35,
+                                    0.85,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.6
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "bonus_trophy",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    5.0,
+                    1.3,
+                    0.6
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.2,
+                    1.2,
+                    1.2
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    1.0,
+                                    0.78,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 1.0,
+                                "roughness": 0.25
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "bonus_light",
+            "parent": 1,
+            "active": true,
+            "transform": {
+                "position": [
+                    3.5,
+                    1.0,
+                    2.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "point",
+                        "color": [
+                            1.0,
+                            0.85,
+                            0.6
+                        ],
+                        "intensity": 4.0,
+                        "range": 8.0
+                    }
+                }
+            ]
+        }
+    ]
+}
