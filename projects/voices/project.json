@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Voice priorities and virtual voices",
+    "content_root": "../../content",
+    "startup_scene": "scenes/voices.scene.json"
+}
