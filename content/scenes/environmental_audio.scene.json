@@ -105,7 +105,7 @@
             "parent": null,
             "active": true,
             "transform": {
-                "position": [0.0, 0.0, -0.5],
+                "position": [7.0, 0.0, -0.5],
                 "rotation": [1.0, 0.0, 0.0, 0.0],
                 "scale": [1.0, 1.0, 1.0]
             },
@@ -113,7 +113,7 @@
                 {
                     "type": "mesh",
                     "fields": {
-                        "mesh": "box:32x16x1:1x1x1:position_uv_normal_tangent",
+                        "mesh": "box:46x16x1:1x1x1:position_uv_normal_tangent",
                         "material": {
                             "type": "standard",
                             "fields": {
@@ -203,7 +203,7 @@
                     "fields": {
                         "shape": "box",
                         "half_extents": [7.0, 6.0, 3.0],
-                        "blend_distance": 2.0,
+                        "blend_distance": 4.0,
                         "preset": "hall",
                         "bus": "effects"
                     }
@@ -226,7 +226,7 @@
                     "fields": {
                         "shape": "box",
                         "half_extents": [7.0, 6.0, 3.0],
-                        "blend_distance": 2.0,
+                        "blend_distance": 4.0,
                         "preset": "cave",
                         "bus": "effects"
                     }
@@ -306,6 +306,139 @@
                         "spatial": true,
                         "min_distance": 2.0,
                         "max_distance": 40.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "tunnel_floor",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [22.0, 0.0, 0.01],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x6x0.02:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.35, 0.35, 0.38, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "tunnel_wall_left",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [22.0, 3.0, 1.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.4x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.35, 0.35, 0.38, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "tunnel_wall_right",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [22.0, -3.0, 1.5],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.4x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.35, 0.35, 0.38, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "tunnel_roof",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [22.0, 0.0, 3.2],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x6.4x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.35, 0.35, 0.38, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "tunnel",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [22.0, 0.0, 3.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "audio_reverb_zone",
+                    "fields": {
+                        "shape": "box",
+                        "half_extents": [4.0, 6.0, 3.0],
+                        "blend_distance": 4.0,
+                        "bus": "effects",
+                        "impulse_response": "audio/impulse_responses/tunnel.wav",
+                        "wet_gain": 0.5,
+                        "pre_delay": 0.0
                     }
                 }
             ]
