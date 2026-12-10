@@ -221,6 +221,15 @@
                             "image": "textures/crate.png",
                             "classes": [
                                 "picture"
+                            ],
+                            "children": [
+                                {
+                                    "name": "crate_caption",
+                                    "type": "panel",
+                                    "classes": [
+                                        "caption"
+                                    ]
+                                }
                             ]
                         },
                         {
