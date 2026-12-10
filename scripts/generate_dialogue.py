@@ -3,7 +3,11 @@
 # Copyright (c) 2015-2026 Tomislav Radanovic
 
 """Writes the mixer demo's line of dialogue: about two seconds of speech-like
-murmur, mono at 22.05 kHz, as audio/dialogue.ogg (Ogg Vorbis).
+murmur, mono at 22.05 kHz, as audio/dialogue.ogg (Ogg Vorbis), and the
+dialogue demo's lines, each a second or so of the same murmur in a
+speaker's voice, as audio/dialogue/<locale>/<line>.ogg: the traveller's and
+the guard's four lines in English and German, each locale's words their own,
+and the guard's shout in English alone, which the German run falls back to.
 
   generate_dialogue.py [content root]   (default: content/)
 
@@ -88,8 +92,62 @@ def dialogue():
     return line / np.max(np.abs(line)) * 0.8
 
 
+# The dialogue demo's lines: (speaker's pitch in Hz, words as vowels) by locale and line.
+SPEAKERS = {"traveller": 210.0, "guard": 115.0}
+LINES = {
+    "en": {
+        "traveller_greet": ("traveller", ["ei", "oa"]),
+        "guard_reply": ("guard", ["a", "ou", "ei"]),
+        "traveller_ask": ("traveller", ["ia", "o", "eia"]),
+        "guard_answer": ("guard", ["oa", "ue"]),
+        "guard_alarm": ("guard", ["aa", "a"]),
+    },
+    "de": {
+        "traveller_greet": ("traveller", ["ua", "eo"]),
+        "guard_reply": ("guard", ["i", "oe", "au"]),
+        "traveller_ask": ("traveller", ["ei", "ua", "oi"]),
+        "guard_answer": ("guard", ["eu", "ia"]),
+    },
+}
+
+
+def spoken(words, base_pitch):
+    """A line of words in a voice around base_pitch, its intonation falling to its end."""
+    parts = []
+    count = 0
+    for word in words:
+        for vowel in word:
+            pitch = base_pitch * (1.0 + 0.15 * np.sin(1.3 * count) - 0.02 * count)
+            parts.append(syllable(vowel, pitch))
+            count += 1
+        parts.append(np.zeros(int(PAUSE * RATE)))
+    line = np.concatenate(parts)
+    return line / np.max(np.abs(line)) * 0.8
+
+
+def write_ogg(signal, out, quality):
+    """Writes the mono signal to out as Ogg Vorbis at the quality given."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    samples = (signal * 32767.0).astype("<i2")
+    with tempfile.TemporaryDirectory() as scratch:
+        source = Path(scratch) / "line.wav"
+        with wave.open(str(source), "wb") as file:
+            file.setnchannels(1)
+            file.setsampwidth(2)
+            file.setframerate(RATE)
+            file.writeframes(samples.tobytes())
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source), "-c:a", "libvorbis",
+                        "-q:a", str(quality), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
+                        str(out)],
+                       check=True)
+    print(f"wrote {out} ({out.stat().st_size} bytes)")
+
+
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("content")
+    for locale, lines in LINES.items():
+        for line, (speaker, words) in lines.items():
+            write_ogg(spoken(words, SPEAKERS[speaker]), root / "audio" / "dialogue" / locale / f"{line}.ogg", 2)
     out = root / "audio" / "dialogue.ogg"
     out.parent.mkdir(parents=True, exist_ok=True)
     samples = (dialogue() * 32767.0).astype("<i2")

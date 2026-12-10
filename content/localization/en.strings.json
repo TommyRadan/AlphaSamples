@@ -9,6 +9,19 @@
             "language": "English",
             "version": "Version 2.0 of AlphaEngine",
             "hint": "Space switches the language"
+        },
+        "dialogue": {
+            "speaker": {
+                "traveller": "Traveller",
+                "guard": "Guard"
+            },
+            "line": {
+                "traveller_greet": "Good evening!",
+                "guard_reply": "Halt. Who goes there?",
+                "traveller_ask": "May I pass through the gate?",
+                "guard_answer": "At dawn, not before.",
+                "guard_alarm": "Wolves! To the wall!"
+            }
         }
     }
 }
