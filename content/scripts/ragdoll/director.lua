@@ -47,6 +47,8 @@ local powered_home = vec3(0, 1.5, 0)
 local walker_home = vec3(-7.5, -3.5, 0)
 local walker_center = vec3(-7.5, 0, 0)
 local ball_diameter = 0.25
+-- The seconds of its walk the walker's velocity is measured over.
+local velocity_window = 0.3
 local gravity = 9.81
 
 -- The sides, across the ground, the first robot is hit from in turn; away
@@ -395,9 +397,19 @@ end
 -- The third robot: walks, staggers under a ball, falls under a blow, gets up.
 function director:step_walker(robot, dt)
     local body = robot.body
+    -- Its velocity over the last stretch of its walk, not one step: the
+    -- parts are posed once a rendered frame, so from one fixed step to the
+    -- next they may not have moved, or have moved two steps' worth, and
+    -- the ball thrown ahead of it would miss.
     local hips = body:part_position("hips")
-    robot.velocity = robot.last_hips ~= nil and (hips - robot.last_hips) / dt or vec3(0, 0, 0)
-    robot.last_hips = hips
+    robot.track = robot.track or {}
+    robot.track[#robot.track + 1] = { time = self.time, at = hips }
+    while #robot.track > 2 and self.time - robot.track[2].time >= velocity_window do
+        table.remove(robot.track, 1)
+    end
+    local oldest = robot.track[1]
+    local span = self.time - oldest.time
+    robot.velocity = span > 0 and (hips - oldest.at) / span or vec3(0, 0, 0)
     if robot.phase == "waiting" then
         if self.time - robot.since >= self.pause + 2.0 then
             -- From its left, ahead of where it walks.
