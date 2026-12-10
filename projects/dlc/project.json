@@ -1,0 +1,16 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Downloadable content",
+    "content_root": "../../content",
+    "startup_scene": "scenes/dlc.scene.json",
+    "chunks": [
+        {
+            "name": "bonus",
+            "ships": false,
+            "directories": [
+                "dlc/bonus"
+            ]
+        }
+    ]
+}

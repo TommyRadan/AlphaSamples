@@ -507,11 +507,13 @@ jobs:
       # synchronization validation, while its textures stream, the
       # level-of-detail demo, whose meshes draw the levels the cook builds,
       # the soundtrack demo, whose music streams from the archive, the
-      # navigation demo, whose baked mesh loads from it, and the streamed
-      # world demo, whose distant cells draw the HLODs the cook built.
+      # navigation demo, whose baked mesh loads from it, the streamed world
+      # demo, whose distant cells draw the HLODs the cook built, and the dlc
+      # demo, without its downloadable chunk, with it and with it moved in
+      # while it runs.
       - name: Smoke run (cooked projects)
         if: matrix.name == 'plain'
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           ./Binaries/alpha_cook projects/crate "${RUNNER_TEMP}/cooked-crate" 2>&1 | tee cook-crate.log
@@ -572,6 +574,45 @@ jobs:
             2>&1 | tee smoke-cooked-streamed_world.log
           grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
             smoke-cooked-streamed_world.log
+          # The dlc demo cooked: its bonus chunk, downloadable content,
+          # cooked beside the game's as content.bonus.apak. The game runs
+          # without it (the door stays shut), with it (the door opens onto
+          # the bonus level) and with it moved in while it runs (the
+          # director mounts it then, and the door opens).
+          dlc="${RUNNER_TEMP}/cooked-dlc"
+          ./Binaries/alpha_cook --archive projects/dlc "${dlc}" 2>&1 | tee cook-dlc.log
+          test -f "${dlc}/content.apak"
+          mv "${dlc}/content.bonus.apak" "${RUNNER_TEMP}/dlc-bonus.apak"
+          xvfb-run -a ./Binaries/AlphaSamples --project "${dlc}" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-dlc-without.log
+          grep -q 'dlc: the door is shut' smoke-cooked-dlc-without.log
+          if grep -q 'dlc: the door is open' smoke-cooked-dlc-without.log; then
+            echo "::error::the dlc demo opened its door without the bonus chunk"
+            exit 1
+          fi
+          cp "${RUNNER_TEMP}/dlc-bonus.apak" "${dlc}/content.bonus.apak"
+          xvfb-run -a ./Binaries/AlphaSamples --project "${dlc}" \
+            --width 640 --height 360 --frames 120 --fail-on-error \
+            2>&1 | tee smoke-cooked-dlc-with.log
+          grep -q 'dlc: the door is open onto the bonus level' smoke-cooked-dlc-with.log
+          rm "${dlc}/content.bonus.apak"
+          xvfb-run -a ./Binaries/AlphaSamples --project "${dlc}" \
+            --width 640 --height 360 --frames 600 --fail-on-error \
+            > smoke-cooked-dlc-while-running.log 2>&1 &
+          dlc_run=$!
+          for _ in $(seq 600); do
+            grep -q 'dlc: the door is shut' smoke-cooked-dlc-while-running.log && break
+            sleep 0.2
+          done
+          # Under a name the engine does not look for until it is whole.
+          cp "${RUNNER_TEMP}/dlc-bonus.apak" "${dlc}/content.bonus.apak.part"
+          mv "${dlc}/content.bonus.apak.part" "${dlc}/content.bonus.apak"
+          wait "${dlc_run}"
+          cat smoke-cooked-dlc-while-running.log
+          grep -q 'dlc: the door is shut' smoke-cooked-dlc-while-running.log
+          grep -q "content: mounted the chunk 'bonus'" smoke-cooked-dlc-while-running.log
+          grep -q 'dlc: the door is open onto the bonus level' smoke-cooked-dlc-while-running.log
 
       # The cook is deterministic: the crate, streaming and lod projects,
       # each cooked frozen (from their meta files as they are, writing none)
