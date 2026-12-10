@@ -1,0 +1,33 @@
+{
+    "version": 1,
+    "parameters": [
+        { "name": "speed", "type": "float", "default": 1.5 },
+        { "name": "direction", "type": "float", "default": 0 }
+    ],
+    "layers": [ {
+        "name": "base",
+        "entry": "walk",
+        "states": [ { "name": "walk", "motion": "walk" } ]
+    } ],
+    "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "none" },
+    "warping": {
+        "speed": "speed",
+        "direction": "direction",
+        "pelvis": "hips",
+        "feet": ["left_foot", "right_foot"],
+        "spine": ["spine"],
+        "up": [0, 1, 0],
+        "forward": [1, 0, 0],
+        "min_scale": 0.5,
+        "max_scale": 1.8,
+        "max_angle": 60,
+        "max_drop": 0.25
+    },
+    "ik": [
+        { "name": "foot_l", "type": "two_bone", "joint": "left_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } },
+        { "name": "foot_r", "type": "two_bone", "joint": "right_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } }
+    ],
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4 }
+}
