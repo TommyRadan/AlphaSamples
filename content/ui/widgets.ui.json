@@ -1,0 +1,92 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/widgets.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "panel",
+            "type": "panel",
+            "anchor": "center",
+            "pivot": "center",
+            "size": [
+                420.0,
+                0.0
+            ],
+            "classes": [
+                "card"
+            ],
+            "children": [
+                {
+                    "name": "title",
+                    "type": "label",
+                    "text": "Widgets",
+                    "classes": [
+                        "title"
+                    ]
+                },
+                {
+                    "name": "play",
+                    "type": "button",
+                    "text": "Play",
+                    "classes": [
+                        "wide"
+                    ]
+                },
+                {
+                    "name": "sound",
+                    "type": "toggle",
+                    "text": "Sound",
+                    "value": 1.0
+                },
+                {
+                    "name": "vsync",
+                    "type": "toggle",
+                    "text": "V-sync",
+                    "classes": [
+                        "switch"
+                    ]
+                },
+                {
+                    "name": "volume_row",
+                    "type": "group",
+                    "classes": [
+                        "row"
+                    ],
+                    "children": [
+                        {
+                            "name": "volume_label",
+                            "type": "label",
+                            "text": "Volume"
+                        },
+                        {
+                            "name": "volume",
+                            "type": "slider",
+                            "min": 0.0,
+                            "max": 10.0,
+                            "step": 1.0,
+                            "value": 7.0,
+                            "classes": [
+                                "grow"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "loading",
+                    "type": "progress_bar",
+                    "value": 0.25
+                },
+                {
+                    "name": "crate",
+                    "type": "image",
+                    "image": "textures/crate.png",
+                    "classes": [
+                        "picture"
+                    ]
+                }
+            ]
+        }
+    ]
+}
