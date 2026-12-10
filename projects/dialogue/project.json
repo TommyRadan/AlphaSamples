@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Dialogue",
+    "content_root": "../../content",
+    "startup_scene": "scenes/dialogue.scene.json",
+    "settings": {
+        "localization": {
+            "default_locale": "en"
+        }
+    }
+}
