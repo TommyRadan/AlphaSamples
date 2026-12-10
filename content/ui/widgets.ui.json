@@ -40,7 +40,8 @@
                             "text": "Play",
                             "classes": [
                                 "wide"
-                            ]
+                            ],
+                            "tooltip": "Starts a new game"
                         },
                         {
                             "name": "sound",
@@ -82,6 +83,28 @@
                             ]
                         },
                         {
+                            "name": "difficulty",
+                            "type": "dropdown",
+                            "value": 1.0,
+                            "children": [
+                                {
+                                    "name": "easy",
+                                    "type": "label",
+                                    "text": "Easy"
+                                },
+                                {
+                                    "name": "normal",
+                                    "type": "label",
+                                    "text": "Normal"
+                                },
+                                {
+                                    "name": "hard",
+                                    "type": "label",
+                                    "text": "Hard"
+                                }
+                            ]
+                        },
+                        {
                             "name": "loading",
                             "type": "progress_bar",
                             "value": 0.25
@@ -92,6 +115,14 @@
                             "image": "textures/crate.png",
                             "classes": [
                                 "picture"
+                            ]
+                        },
+                        {
+                            "name": "quit",
+                            "type": "button",
+                            "text": "Quit",
+                            "classes": [
+                                "wide"
                             ]
                         }
                     ]
@@ -207,6 +238,48 @@
                                         }
                                     ]
                                 }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "confirm",
+            "type": "dialog",
+            "anchor_min": "top_left",
+            "anchor_max": "bottom_right",
+            "size": [
+                0.0,
+                0.0
+            ],
+            "children": [
+                {
+                    "name": "question",
+                    "type": "label",
+                    "text": "Quit to the desktop?"
+                },
+                {
+                    "name": "answers",
+                    "type": "group",
+                    "classes": [
+                        "row"
+                    ],
+                    "children": [
+                        {
+                            "name": "stay",
+                            "type": "button",
+                            "text": "Stay",
+                            "classes": [
+                                "answer"
+                            ]
+                        },
+                        {
+                            "name": "leave",
+                            "type": "button",
+                            "text": "Quit",
+                            "classes": [
+                                "answer"
                             ]
                         }
                     ]
