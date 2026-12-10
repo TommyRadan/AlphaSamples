@@ -295,8 +295,11 @@ function director:step_falls(robot, dt)
             robot.round = robot.round + 1
             log.info(string.format("ragdoll: %s fell, lay still %.1f s after the hit and got up (round %d)",
                 robot.node.name, robot.rest_seconds, robot.round))
-            -- Back home, should the falls have carried it away.
-            if vec3.length(robot.node.world_position - robot.home) > 2.5 then
+            -- Back home once the falls have carried it off it, so it never
+            -- drifts, round after round, into the way of another robot (the
+            -- powered one, or a ball thrown at it from the side, would meet
+            -- that robot first).
+            if vec3.length(robot.node.world_position - robot.home) > 0.5 then
                 robot.node.position = robot.home
                 robot.node.rotation = quat(1, 0, 0, 0)
             end
