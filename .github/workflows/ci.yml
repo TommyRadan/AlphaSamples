@@ -1749,6 +1749,146 @@ jobs:
         run: ccache --show-stats --verbose
 
   # ---------------------------------------------------------------------------
+  # web: the samples built with Emscripten for the browser, as the engine's
+  # own web job builds its consumer games (cmake/web.cmake), threaded, on
+  # the emsdk release the engine pins. The runner runs WEB_PROJECTS in
+  # headless Chromium (the engine's scripts/run_web_game.mjs) on the null
+  # backend and on WebGPU over SwiftShader, its default project first; and
+  # hello_world/, copied into an empty directory as the hello-world job
+  # copies it, is built for the web, run, packaged (alpha_package_game())
+  # and run again from its unpacked package through the engine's
+  # scripts/serve_web.py.
+  # ---------------------------------------------------------------------------
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    env:
+      EMSDK_VERSION: "7.0.1"
+      # The projects the web runner runs besides its default one, by the
+      # name of their directory under projects/; the list grows with the
+      # web build's features.
+      WEB_PROJECTS: ""
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_ref && 'TommyRadan/AlphaSamples' || github.repository }}
+          ref: ${{ inputs.engine_ref && inputs.samples_ref || '' }}
+          submodules: ${{ !inputs.engine_ref }}
+
+      - name: Checkout the engine under test
+        if: ${{ inputs.engine_ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine_repository }}
+          ref: ${{ inputs.engine_ref }}
+          path: alpha
+
+      - name: Install toolchain and dev headers
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${LINUX_DEV_PACKAGES} libx11-xcb-dev ccache g++
+
+      - name: Install Emscripten
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch "${EMSDK_VERSION}" https://github.com/emscripten-core/emsdk.git "${RUNNER_TEMP}/emsdk"
+          "${RUNNER_TEMP}/emsdk/emsdk" install "${EMSDK_VERSION}"
+          "${RUNNER_TEMP}/emsdk/emsdk" activate "${EMSDK_VERSION}"
+          echo "EMSDK=${RUNNER_TEMP}/emsdk" >> "${GITHUB_ENV}"
+          echo "${RUNNER_TEMP}/emsdk/upstream/emscripten" >> "${GITHUB_PATH}"
+
+      - name: Cache the compiler cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: web-${{ github.sha }}
+          restore-keys: web-
+
+      # alpha_cook and alpha_shaderc for the build machine, with the WebGPU
+      # backend, so alpha_shaderc writes the WGSL the web build runs on.
+      - name: Build the host tools
+        run: |
+          set -euxo pipefail
+          cmake -S alpha -B "${RUNNER_TEMP}/host" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_BINARIES_DIR="${RUNNER_TEMP}/host/bin" \
+            -DALPHAENGINE_BUILD_TESTS=OFF -DALPHAENGINE_LTO=OFF \
+            -DALPHAENGINE_WITH_TOOLS=OFF -DALPHAENGINE_WITH_NETWORKING=OFF \
+            -DALPHAENGINE_WITH_WEBGPU=ON
+          cmake --build "${RUNNER_TEMP}/host" --target alpha_cook alpha_shaderc
+
+      - name: Build the runner for the web
+        run: |
+          set -euxo pipefail
+          emcmake cmake -S . -B build-web -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WEB_THREADS=ON \
+            -DALPHAENGINE_HOST_TOOLS="${RUNNER_TEMP}/host/bin"
+          cmake --build build-web --target AlphaSamples
+
+      - name: Run the projects in headless Chromium
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          page=$(find build-web -name AlphaSamples.html | head -1)
+          test -n "${page}"
+          for project in "" ${WEB_PROJECTS}; do
+            for backend in null webgpu; do
+              args=(--backend "${backend}" --frames 120 --fail-on-error)
+              if [ -n "${project}" ]; then args+=(--project "projects/${project}"); fi
+              echo "::group::${project:-default} on ${backend}"
+              node alpha/scripts/run_web_game.mjs "${page}" --isolated -- "${args[@]}"
+              echo "::endgroup::"
+            done
+          done
+
+      - name: Copy hello_world into an empty directory
+        run: |
+          set -euo pipefail
+          game="${RUNNER_TEMP}/my_game"
+          mkdir "${game}"
+          cp -R hello_world/. "${game}/"
+          echo "GAME_DIR=${game}" >> "${GITHUB_ENV}"
+
+      # The game's page from the build, then its package, unpacked
+      # elsewhere and served as a host serves it, with the headers its
+      # _headers file names.
+      - name: Build, run, package and run hello_world's package
+        working-directory: ${{ env.GAME_DIR }}
+        run: |
+          set -euo pipefail
+          emcmake cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DALPHAENGINE_WEB_THREADS=ON \
+            -DALPHAENGINE_DIR="${GITHUB_WORKSPACE}/alpha" \
+            -DALPHAENGINE_HOST_TOOLS="${RUNNER_TEMP}/host/bin"
+          cmake --build build
+          scripts="${GITHUB_WORKSPACE}/alpha/scripts"
+          page=$(find build -name HelloWorld.html | head -1)
+          test -n "${page}"
+          node "${scripts}/run_web_game.mjs" "${page}" --isolated -- --backend webgpu --frames 120 --fail-on-error
+          cmake --build build --target package
+          zip=$(ls build/packages/*.zip)
+          echo "Package: ${zip}"
+          unpacked="${RUNNER_TEMP}/unpacked-web"
+          mkdir "${unpacked}"
+          unzip -q "${zip}" -d "${unpacked}"
+          folder=$(find "${unpacked}" -name index.html -printf '%h\n' | head -1)
+          ls "${folder}"
+          test -f "${folder}/_headers"
+          test -f "${folder}/content.apak"
+          node "${scripts}/run_web_game.mjs" "${folder}" -- --backend webgpu --frames 120 --fail-on-error
+
+  # ---------------------------------------------------------------------------
   # hello-world: what the readme's "Starting a new game" does, on every
   # desktop OS: hello_world/ copied into an empty directory outside the
   # repository and built there as a game of its own, in Release, against
