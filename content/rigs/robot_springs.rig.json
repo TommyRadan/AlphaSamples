@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "nodes": [
+        {
+            "type": "spring", "root": "tail_1", "joint": "tail_4",
+            "stiffness": 35, "damping": 6, "radius": 0.03,
+            "colliders": [
+                { "joint": "upper_leg_l", "offset": [0, -0.15, 0], "radius": 0.09 },
+                { "joint": "upper_leg_r", "offset": [0, -0.15, 0], "radius": 0.09 }
+            ]
+        },
+        {
+            "type": "spring", "root": "antenna_l_1", "joint": "antenna_l_3",
+            "stiffness": 60, "damping": 5, "gravity": [0, -4, 0], "radius": 0.02,
+            "colliders": [ { "joint": "head", "radius": 0.15 } ]
+        },
+        {
+            "type": "spring", "root": "antenna_r_1", "joint": "antenna_r_3",
+            "stiffness": 60, "damping": 5, "gravity": [0, -4, 0], "radius": 0.02,
+            "colliders": [ { "joint": "head", "radius": 0.15 } ]
+        }
+    ]
+}

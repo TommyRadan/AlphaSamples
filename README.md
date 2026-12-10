@@ -53,6 +53,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `warping` | the robot's one walk clip warped to walk slower, faster and crabbing sideways, its strides scaled and its hips turned with its upper body facing ahead, its feet planted |
 | `distance_matching` | the robot walking along a row of marks and stopping on each, its stop clip played by the distance left to the mark |
 | `rig_graphs` | the robot pointing at an orb that circles it and following it with its head, through a rig graph of procedural motion run over its idle |
+| `spring_bones` | the robot with a tail and antennae of spring bones, swinging out behind each quarter turn it makes and settling back |
 | `retargeting` | the robot's clips played on a taller character of other proportions and other joints through the humanoid rig both map, the two walking side by side, its feet planted however long its legs |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
