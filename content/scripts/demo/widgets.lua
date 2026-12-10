@@ -2,8 +2,8 @@
 -- laid out by ui/widgets.ui.json and styled by ui/widgets.uistyle. On start
 -- the script drives each widget through the API, as a player's clicks and
 -- drags would, and checks the events each one fires; then it fills the
--- progress bar over and over. A failed check is an error, which fails a
--- smoke run with --fail-on-error.
+-- progress bar and the progress ring over and over. A failed check is an
+-- error, which fails a smoke run with --fail-on-error.
 -- The UI's input from code; on_start's own ui is the document it loads.
 local menu = ui
 
@@ -204,6 +204,7 @@ function widgets:on_update(dt)
     self.time = self.time + dt
     local fill = (self.time % self.period) / self.period
     self.ui:widget("loading").value = fill
+    self.ui:widget("ring").value = fill
 end
 
 return widgets

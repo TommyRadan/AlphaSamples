@@ -140,3 +140,82 @@ dropdown
     flex-grow: 1;
     height: 32px;
 }
+
+.shapes
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 14px;
+    height: 44px;
+}
+
+.ring_box
+{
+    width: 44px;
+    height: 44px;
+}
+
+.ring_track, .ring
+{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    shape: arc;
+    border-width: 5px;
+}
+
+.ring_track
+{
+    border-color: #ffffff1c;
+}
+
+.ring
+{
+    border-color: var(--accent);
+    stroke-linecap: round;
+}
+
+.dot
+{
+    width: 28px;
+    height: 28px;
+    shape: ellipse;
+    background-color: #4fa3ff;
+    border-width: 2px;
+    border-color: #d8ecff;
+}
+
+.frame
+{
+    width: 44px;
+    height: 32px;
+    shape: rect;
+    border-radius: 8px;
+    border-width: 3px;
+    border-color: #9be38c;
+}
+
+.tick
+{
+    width: 36px;
+    height: 28px;
+    shape: line;
+    shape-points: 0.05 0.55, 0.38 0.9, 0.95 0.1;
+    border-width: 5px;
+    border-color: #9be38c;
+    stroke-linecap: round;
+}
+
+.star
+{
+    width: 40px;
+    height: 40px;
+    shape: polygon;
+    shape-points: 0.5 0, 0.62 0.35, 1 0.38, 0.7 0.62, 0.8 1, 0.5 0.78, 0.2 1, 0.3 0.62, 0 0.38, 0.38 0.35;
+    background-color: #ffd27a;
+    border-width: 2px;
+    border-color: #a5651c;
+}
