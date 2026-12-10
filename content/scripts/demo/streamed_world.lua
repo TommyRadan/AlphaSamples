@@ -14,6 +14,13 @@
 -- a check that fails is an error, so a smoke run with --fail-on-error
 -- fails on it.
 --
+-- The world's data layers switch on the walk: the night falls as it starts
+-- (the "night" layer, a lamp in each square, activated), and past the
+-- middle the quest breaks the bridge ahead ("bridge_intact" unloaded,
+-- "bridge_broken" activated). The walk checks that each change settles
+-- ("data_layer_streamed"), that the whole bridge is in on the way to it and
+-- the broken one in its place after, and that lamps were lit along it.
+--
 -- The time check allows a few frames over the threshold, each logged as a
 -- warning, and fails on more than that or on one frame over the ceiling:
 -- a build under the sanitizers runs the streamer two to three times
@@ -46,6 +53,11 @@ local streamed_world = {
         buildings_range = 40.0,
         props_range = 24.0,
         hlod_distance = 160.0, -- the world's hlod_distance
+        -- The bridge's cell, loaded from x = 104 on (its box within the buildings' 40 m), where the quest breaks it.
+        bridge_cell = "buildings_4_4",
+        bridge_seen_from = 106.0, -- from here until the swap, the whole bridge must be in
+        swap_at = 112.0,
+        min_parts = 4, -- the fewest data layer parts, lamps and bridge, activated at once on the walk
     },
 }
 
@@ -70,10 +82,22 @@ function streamed_world:on_start()
     self.slow = 0 -- frames of the walk whose streaming went over threshold_ms
     self.drawn = {} -- whether each cell was drawn, by itself or by its HLOD, the frame before, by name
     self.hlods = false -- whether the world has drawn an HLOD: a cooked world
+    -- Whether each cell has shown an HLOD, by name: one whose HLOD is read ahead before it unloads. A cell of data
+    -- layer parts alone, the night's lamps in a props cell without trees, has none, and nothing of its own to draw.
+    self.has_hlod = {}
     self.done = false
     self.limits = { buildings = self.buildings_limit, props = self.props_limit }
     self.ranges = { buildings = self.buildings_range, props = self.props_range }
     self.peaks = {} -- the most cells of each grid loaded at once, by grid name
+    self.settled = {} -- the state each data layer last settled in, by name
+    events.on("data_layer_streamed", function(event)
+        self.settled[event.name] = event.state
+        log.info(string.format("streamed world: the data layer %s settled %s", event.name, event.state))
+    end)
+    self.night = false
+    self.swapped = false
+    self.peak_parts = 0
+    self.bridge_missing = 0 -- frames on the way to the bridge it was not in
     local device = render.device()
     self.timed = not (device ~= nil and device.backend == "d3d12" and device.software)
     if not self.timed then
@@ -118,9 +142,11 @@ function streamed_world:on_update(dt)
         end
         local drawn = cell.state == "loaded" or cell.hlod == "loaded"
         self.hlods = self.hlods or cell.hlod == "loaded"
+        self.has_hlod[cell.name] = self.has_hlod[cell.name] or cell.hlod ~= "unloaded"
         -- A cell's gap is past its grid's loading range: its distance from the walker is the gap plus that range.
         local range = self.ranges[cell.grid] or 0.0
-        if self.hlods and self.drawn[cell.name] and not drawn and cell.gap + range <= self.hlod_distance then
+        if self.hlods and self.has_hlod[cell.name] and self.drawn[cell.name] and not drawn
+            and cell.gap + range <= self.hlod_distance then
             self.holes = self.holes + 1
             log.error(string.format("streamed world: cell %s left a hole on the way out (cell %s, HLOD %s)", cell.name,
                                     cell.state, cell.hlod))
@@ -129,6 +155,25 @@ function streamed_world:on_update(dt)
     end
 
     local position = self.walker.position
+    -- The night falls as the walk starts, once the world has (its cells listed); past swap_at the quest breaks the
+    -- bridge.
+    if not self.night and #world.cells() > 0 then
+        if not world.set_layer("night", "activated") then
+            log.error("streamed world: the world has no night layer")
+        end
+        self.night = true
+    end
+    if not self.swapped and position.x >= self.swap_at then
+        world.set_layer("bridge_intact", "unloaded")
+        world.set_layer("bridge_broken", "activated")
+        self.swapped = true
+    end
+    if not self.swapped and position.x >= self.bridge_seen_from
+        and scenes.find("world:" .. self.bridge_cell .. ":bridge_intact") == nil then
+        self.bridge_missing = self.bridge_missing + 1
+    end
+    self.peak_parts = math.max(self.peak_parts, stats.parts_activated)
+
     local next = math.min(self.to, position.x + self.step)
     self.walker.position = vec3(next, next, position.z)
     if next >= self.to then
@@ -147,6 +192,35 @@ function streamed_world:check(stats)
     if self.slow > self.slow_frames then
         log.error(string.format("streamed world: %d frames of streaming went over %.1f ms, more than %d", self.slow,
                                 self.threshold_ms, self.slow_frames))
+    end
+    local layers_ok = true
+    local function layer_error(message)
+        layers_ok = false
+        log.error("streamed world: " .. message)
+    end
+    if self.settled.night ~= "activated" or world.layer("night") ~= "activated" then
+        layer_error("the night layer did not settle activated")
+    end
+    if self.settled.bridge_intact ~= "unloaded" or self.settled.bridge_broken ~= "activated" then
+        layer_error("the bridge's layers did not swap")
+    end
+    if self.bridge_missing > self.hole_frames then
+        layer_error(string.format("the whole bridge was missing for %d frames on the way to it", self.bridge_missing))
+    end
+    if scenes.find("world:" .. self.bridge_cell .. ":bridge_intact") ~= nil then
+        layer_error("the whole bridge is still in after the swap")
+    end
+    if scenes.find("world:" .. self.bridge_cell) ~= nil
+        and scenes.find("world:" .. self.bridge_cell .. ":bridge_broken") == nil then
+        layer_error("the broken bridge is not in after the swap")
+    end
+    if self.peak_parts < self.min_parts then
+        layer_error(string.format("at most %d data layer parts were activated at once, fewer than %d",
+                                  self.peak_parts, self.min_parts))
+    end
+    if layers_ok then
+        log.info(string.format("streamed world: the data layers' checks passed (night lit, bridge swapped, at most %d "
+                               .. "parts activated at once)", self.peak_parts))
     end
     if self.holes == 0 and stats.cells_loaded >= 12 and stats.cells_unloaded >= 1 and self.slow <= self.slow_frames then
         log.info(string.format("streamed world: the walk's checks passed (%d cells loaded, %d unloaded, at most "

@@ -423,6 +423,9 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         if ! grep -q "streamed world: the walk's checks passed" "$log_dir/smoke-streamed_world.log"; then
             record "smoke streamed_world" FAIL "the walk's checks did not pass"
         fi
+        if ! grep -q "streamed world: the data layers' checks passed" "$log_dir/smoke-streamed_world.log"; then
+            record "smoke streamed_world" FAIL "the data layers' checks did not pass"
+        fi
         streamed_dir="$repo_root/$build_dir/cooked-streamed_world"
         if cook streamed_world streamed_world "$streamed_dir" --archive \
             && grep -q ' 121 world cell HLODs' "$log_dir/cook-streamed_world.log"; then
@@ -432,6 +435,9 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             if ! grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
                 "$log_dir/smoke-cooked-streamed_world.log"; then
                 record "smoke cooked streamed_world" FAIL "the walk's checks did not pass, or no HLOD was drawn"
+            fi
+            if ! grep -q "streamed world: the data layers' checks passed" "$log_dir/smoke-cooked-streamed_world.log"; then
+                record "smoke cooked streamed_world" FAIL "the data layers' checks did not pass"
             fi
         else
             record "cook streamed_world" FAIL "see ${log_dir#"$repo_root"/}/cook-streamed_world.log"
