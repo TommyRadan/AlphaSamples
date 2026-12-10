@@ -63,7 +63,32 @@ function widgets:on_start()
     -- The demo shows the volume back at 7 and the sound on.
     ui:widget("volume").value = 7
     ui:widget("sound"):click()
-    log.info("widgets: every widget answered as expected (" .. #heard .. " events)")
+    -- A list view makes rows for what shows, and binds each to the item it shows as it scrolls.
+    local bound = {}
+    ui:widget("saves"):on("bind", function(index, row)
+        bound[#bound + 1] = index
+        ui:widget(row .. "/caption").text = string.format("Save slot %d", index + 1)
+    end)
+    ui:widget("saves").scroll = 64
+    -- 32-point rows: at 64 points the third item is the first that shows.
+    local first = math.huge
+    for _, index in ipairs(bound) do
+        first = math.min(first, index)
+    end
+    assert(#bound > 0 and first == 2, "the rows from the third item on are bound at 64 points")
+    assert(ui:widget("saves").scroll == 64, "the list scrolled")
+    ui:widget("saves").scroll = 0
+
+    -- A tab view's tab buttons select its pages.
+    local pages = {}
+    ui:widget("views"):on("value_changed", function(page)
+        pages[#pages + 1] = page
+    end)
+    ui:widget("views/tab_1"):click()
+    ui:widget("views/tab_0"):click()
+    assert(#pages == 2 and pages[1] == 1 and pages[2] == 0, "the tabs selected their pages")
+
+    log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages) .. " events)")
     self.time = 0
 end
 
