@@ -80,7 +80,8 @@ progress_bar .fill
 {
     width: 96px;
     height: auto;
-    border-radius: 8px;
+    border-radius: 48px;
+    mask: shape;
 }
 
 .columns
@@ -218,4 +219,14 @@ dropdown
     background-color: #ffd27a;
     border-width: 2px;
     border-color: #a5651c;
+}
+
+.caption
+{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 26px;
+    background-color: #e07a30d0;
 }
