@@ -11,7 +11,10 @@
 -- costs six times the ground to cross, and straight through it when a
 -- filter makes it cost what the ground does; and the dog, an agent type
 -- with a mesh of its own that leaves out the gateway's area, finds no way
--- through the gateway where an agent of the default type does. A check
+-- through the gateway where an agent of the default type does. And it
+-- checks the drone, a flying agent in the navigation volume over the
+-- north wall: its path from one side of the wall to the other goes over
+-- it, and it flies there and back within a budget of game time. A check
 -- that fails is an error, so a smoke run with --fail-on-error fails on it.
 -- After the checks the door keeps opening and shutting, and each agent
 -- walks back once it arrives.
@@ -43,6 +46,12 @@ end
 local swamp_west = vec3(5, -8, 0)
 local swamp_east = vec3(14, -8, 0)
 
+-- The ends of the drone's flight, either side of the north wall (2 m high).
+local air_west = vec3(-3, 7, 1)
+local air_east = vec3(3, 7, 1)
+-- Seconds of game time the drone has for a flight there and back.
+local flight_budget = 15
+
 -- The northernmost point of a path.
 local function northmost(path)
     local y = -math.huge
@@ -54,6 +63,8 @@ end
 
 function director:on_start()
     self.frame = 0
+    self.time = 0
+    self.flights = 0
     self.phase = "wait"
     self.agents = {}
     self.door = self.node:scene():find("door")
@@ -113,6 +124,23 @@ function director:check_open_level()
         log.error("navigation: the path through a swamp that costs what the ground does goes around it")
     end
 
+    if not navigation.volume_ready() then
+        log.error("navigation: the drone's navigation volume is not built")
+    else
+        local flight = navigation.find_flying_path(air_west, air_east)
+        if flight == nil then
+            log.error("navigation: no flying path leads over the north wall")
+        else
+            local highest = -math.huge
+            for _, point in ipairs(flight) do
+                highest = math.max(highest, point.z)
+            end
+            if highest < 2.2 then
+                log.error("navigation: the flying path over the north wall does not clear it")
+            end
+        end
+    end
+
     if not navigation.ready("dog") then
         log.error("navigation: the dog's mesh is not built")
     elseif reaches(west, east, { agent_type = "dog" }) then
@@ -124,11 +152,21 @@ end
 
 function director:on_update(dt)
     self.frame = self.frame + 1
+    self.time = self.time + dt
     if self.phase == "wait" then
         if navigation.ready() then
             navigation.set_debug_draw(true)
             self:check_open_level()
             self:send_agents()
+            local drone = self.node:scene():find("drone")
+            self.drone = drone and drone:get_component("nav_agent")
+            if self.drone == nil then
+                log.error("navigation: the drone is missing")
+            else
+                self.drone:set_destination(air_east)
+                self.drone_goal = air_east
+                self.drone_since = self.time
+            end
             log.info("navigation: the mesh is built and its areas checked; " .. #self.agents ..
                 " agents are on their way")
             self.phase = "open"
@@ -168,6 +206,23 @@ function director:on_update(dt)
         if self.timer >= door_period then
             self.timer = 0
             self.door.active = not self.door.active
+        end
+    end
+
+    -- The drone flies back and forth over the wall; there and back again
+    -- must take less than the budget.
+    if self.drone ~= nil and self.drone_goal ~= nil then
+        if self.drone:arrived() then
+            self.flights = self.flights + 1
+            if self.flights == 2 then
+                log.info("navigation: the drone flew over the wall and back in " ..
+                    string.format("%.1f", self.time - self.drone_since) .. " s")
+            end
+            self.drone_goal = self.drone_goal == air_east and air_west or air_east
+            self.drone:set_destination(self.drone_goal)
+        elseif self.flights < 2 and self.time - self.drone_since > flight_budget then
+            log.error("navigation: the drone did not fly over the wall and back within " .. flight_budget .. " s")
+            self.drone_goal = nil
         end
     end
 

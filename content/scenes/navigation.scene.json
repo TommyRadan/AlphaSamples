@@ -463,6 +463,77 @@
             ]
         },
         {
+            "id": 33,
+            "name": "sky",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 4.0, 3.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_volume",
+                    "fields": {
+                        "half_extents": [8.0, 6.0, 3.0],
+                        "voxel_size": 0.5,
+                        "agent_radius": 0.3
+                    }
+                }
+            ]
+        },
+        {
+            "id": 34,
+            "name": "drone",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [-3.0, 7.0, 1.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.3,
+                        "height": 0.3,
+                        "max_speed": 3.0,
+                        "max_acceleration": 6.0,
+                        "flying": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 35,
+            "name": "drone_body",
+            "parent": 34,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x0.2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.9, 0.75, 0.2, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.5
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
             "id": 13,
             "name": "navmesh",
             "parent": null,
