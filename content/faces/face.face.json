@@ -1,0 +1,13 @@
+{
+    "format": "alphaengine.face",
+    "version": 1,
+    "expressions": {
+        "smile": { "mouthSmileLeft": 1, "mouthSmileRight": 1, "cheekPuff": 0.2 },
+        "frown": { "mouthFrownLeft": 1, "mouthFrownRight": 1, "browDownLeft": 1, "browDownRight": 1 },
+        "surprise": { "jawOpen": 0.9, "browInnerUp": 1, "eyeWideLeft": 1, "eyeWideRight": 1 },
+        "blink": { "eyeBlinkLeft": 1, "eyeBlinkRight": 1 },
+        "look_left": { "eyeLookOutLeft": 1, "eyeLookInRight": 1 },
+        "look_right": { "eyeLookInLeft": 1, "eyeLookOutRight": 1 },
+        "kiss": { "mouthPucker": 1, "eyeLookUpLeft": 0.6, "eyeLookUpRight": 0.6 }
+    }
+}
