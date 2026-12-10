@@ -100,11 +100,24 @@ function stopper:attach()
     log.info("distance matching: the robot plays " .. self.graph)
 end
 
+-- Where the robot is at this fixed step. The node shows the character
+-- blended between the last two steps once a frame, so a frame of several
+-- fixed steps would read it stale: standing still, the node is where the
+-- character is, and from there on the character's own moves, its velocity
+-- over each step, carry it.
+function stopper:track(dt)
+    if self.character == nil or self.phase == "standing" or self.at == nil then
+        self.at = self.node.world_position
+    else
+        self.at = self.at + horizontal(self.character.velocity) * dt
+    end
+end
+
 -- How far the robot has left to go to its mark, along the way it faces:
 -- less the root motion of the latest step, which the character controller
 -- walks in the coming physics step (forwards is the node's +X).
 function stopper:remaining()
-    local at = self.node.world_position
+    local at = self.at
     local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
     local pending = self.animator:root_motion()
     return vec3.dot(vec3(course[self.mark], at.y, at.z) - at, facing) - pending.x
@@ -122,6 +135,7 @@ function stopper:on_fixed_update(dt)
         return
     end
     self.phase_time = self.phase_time + dt
+    self:track(dt)
     local remaining = self:remaining()
     animator:set_float("remaining", remaining)
 
@@ -144,8 +158,11 @@ function stopper:on_fixed_update(dt)
         end
     elseif self.phase == "stopping" then
         if animator:state() == "idle" and self.phase_time >= 1.0 then
-            local text = string.format("stopped %.3f m from the mark at x = %.2f", -remaining, course[self.mark])
-            if math.abs(remaining) > check.on_mark then
+            -- Judged where the node stands: still for a second, it is where the character is.
+            local facing = vec3(math.cos(self.yaw), math.sin(self.yaw), 0)
+            local past = vec3.dot(self.node.world_position - vec3(course[self.mark], 0, 0), facing)
+            local text = string.format("stopped %.3f m from the mark at x = %.2f", past, course[self.mark])
+            if math.abs(past) > check.on_mark then
                 log.error("distance matching: the robot " .. text)
             else
                 log.info("distance matching: the robot " .. text)
