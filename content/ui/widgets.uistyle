@@ -15,11 +15,13 @@
     border-radius: 12px;
     border-width: 1px;
     border-color: #ffffff30;
+    border-image: linear-gradient(135deg, #ffffff60, #ffffff10 60%);
 }
 
 .title
 {
     font-size: 26px;
+    text-gradient: linear-gradient(to right, #ffd27a, var(--accent));
 }
 
 .status
@@ -64,6 +66,11 @@ slider .fill, progress_bar .fill, toggle.switch:selected .box
 progress_bar
 {
     height: 10px;
+}
+
+progress_bar .fill
+{
+    background-image: linear-gradient(to right, #f5c26b, var(--accent));
 }
 
 .picture
