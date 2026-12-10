@@ -104,3 +104,14 @@ progress_bar
     padding: 10px;
     row-gap: 10px;
 }
+
+dropdown
+{
+    height: 32px;
+}
+
+.answer
+{
+    flex-grow: 1;
+    height: 32px;
+}
