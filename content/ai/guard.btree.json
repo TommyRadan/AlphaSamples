@@ -20,7 +20,20 @@
                 "children": [
                     {"type": "condition", "name": "lost", "condition": "is_set", "args": {"key": "last_seen"}},
                     {"type": "task", "name": "searching", "task": "set", "args": {"key": "mode", "value": "search"}},
-                    {"type": "task", "name": "go_to_last_seen", "task": "move_to", "args": {"key": "last_seen"}},
+                    {"type": "task", "name": "forget_spot", "task": "clear", "args": {"key": "search_spot"}},
+                    {
+                        "type": "succeeder",
+                        "name": "try_spot",
+                        "child": {"type": "task", "name": "pick_spot", "task": "run_query", "args": {"query": "ai/guard_search.envquery.json", "key": "search_spot"}}
+                    },
+                    {
+                        "type": "selector",
+                        "name": "go_search",
+                        "children": [
+                            {"type": "task", "name": "go_to_spot", "task": "move_to", "args": {"key": "search_spot"}},
+                            {"type": "task", "name": "go_to_last_seen", "task": "move_to", "args": {"key": "last_seen"}}
+                        ]
+                    },
                     {"type": "wait", "name": "look_around", "seconds": 1.0},
                     {"type": "task", "name": "give_up", "task": "clear", "args": {"key": "last_seen"}}
                 ]
