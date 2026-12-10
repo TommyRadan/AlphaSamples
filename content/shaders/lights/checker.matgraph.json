@@ -1,0 +1,17 @@
+{
+    "format": "alphaengine.material_graph",
+    "version": 1,
+    "name": "checker_light",
+    "domain": "light_function",
+    "nodes": [
+        { "id": "uv", "type": "uv" },
+        { "id": "cells", "type": "parameter", "name": "cells", "value_type": "float", "default": 8 },
+        { "id": "scaled", "type": "multiply", "inputs": { "a": "uv", "b": "cells" } },
+        { "id": "cell", "type": "floor", "inputs": { "x": "scaled" } },
+        { "id": "sum", "type": "add", "inputs": { "a": "cell.x", "b": "cell.y" } },
+        { "id": "half", "type": "multiply", "inputs": { "a": "sum", "b": 0.5 } },
+        { "id": "parity", "type": "frac", "inputs": { "x": "half" } },
+        { "id": "pattern", "type": "multiply", "inputs": { "a": "parity", "b": 2 } }
+    ],
+    "output": { "light": "pattern" }
+}
