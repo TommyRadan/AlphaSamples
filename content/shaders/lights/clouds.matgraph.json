@@ -1,0 +1,21 @@
+{
+    "format": "alphaengine.material_graph",
+    "version": 1,
+    "name": "cloud_shadows",
+    "domain": "light_function",
+    "nodes": [
+        { "id": "uv", "type": "uv" },
+        { "id": "time", "type": "time" },
+        { "id": "speed", "type": "parameter", "name": "speed", "value_type": "float", "default": 0.05 },
+        { "id": "drift", "type": "multiply", "inputs": { "a": "time", "b": "speed" } },
+        { "id": "moved", "type": "add", "inputs": { "a": "uv.x", "b": "drift" } },
+        { "id": "wave_x", "type": "multiply", "inputs": { "a": "moved", "b": 12.566371 } },
+        { "id": "wave_y", "type": "multiply", "inputs": { "a": "uv.y", "b": 6.2831853 } },
+        { "id": "sin_x", "type": "sin", "inputs": { "x": "wave_x" } },
+        { "id": "cos_y", "type": "cos", "inputs": { "x": "wave_y" } },
+        { "id": "both", "type": "multiply", "inputs": { "a": "sin_x", "b": "cos_y" } },
+        { "id": "shade", "type": "multiply", "inputs": { "a": "both", "b": 0.35 } },
+        { "id": "light", "type": "add", "inputs": { "a": 0.65, "b": "shade" } }
+    ],
+    "output": { "light": "light" }
+}

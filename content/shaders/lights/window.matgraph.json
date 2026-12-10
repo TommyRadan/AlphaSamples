@@ -1,0 +1,21 @@
+{
+    "format": "alphaengine.material_graph",
+    "version": 1,
+    "name": "window_light",
+    "domain": "light_function",
+    "nodes": [
+        { "id": "uv", "type": "uv" },
+        { "id": "panes", "type": "parameter", "name": "panes", "value_type": "float2", "default": [3, 2] },
+        { "id": "scaled", "type": "multiply", "inputs": { "a": "uv", "b": "panes" } },
+        { "id": "cell", "type": "frac", "inputs": { "x": "scaled" } },
+        { "id": "centred", "type": "subtract", "inputs": { "a": "cell", "b": 0.5 } },
+        { "id": "offset", "type": "abs", "inputs": { "x": "centred" } },
+        { "id": "inside", "type": "subtract", "inputs": { "a": 0.42, "b": "offset" } },
+        { "id": "sharp", "type": "multiply", "inputs": { "a": "inside", "b": 60 } },
+        { "id": "glass", "type": "saturate", "inputs": { "x": "sharp" } },
+        { "id": "pane", "type": "multiply", "inputs": { "a": "glass.x", "b": "glass.y" } },
+        { "id": "tint", "type": "parameter", "name": "tint", "value_type": "float3", "default": [1.0, 0.92, 0.8] },
+        { "id": "light", "type": "multiply", "inputs": { "a": "tint", "b": "pane" } }
+    ],
+    "output": { "light": "light" }
+}

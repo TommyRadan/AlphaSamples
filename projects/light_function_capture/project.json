@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Light function capture",
+    "content_root": "../../content",
+    "startup_scene": "scenes/light_function_capture.scene.json"
+}

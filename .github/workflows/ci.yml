@@ -768,6 +768,13 @@ jobs:
         timeout-minutes: 15
         run: scripts/check_materials_capture.sh --runner Binaries/AlphaSamples --out materials-capture
 
+      # A spot light shaped by a checker light function against its stored
+      # capture: the capture, the difference image and the log go to
+      # light-function-capture/, which a failure uploads.
+      - name: Capture check of the light function
+        timeout-minutes: 10
+        run: scripts/check_light_function_capture.sh --runner Binaries/AlphaSamples --out light-function-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
@@ -777,6 +784,7 @@ jobs:
             smoke-*.log
             upscaler-capture/
             materials-capture/
+            light-function-capture/
           if-no-files-found: ignore
           retention-days: 14
 
