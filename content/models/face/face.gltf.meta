@@ -1,0 +1,43 @@
+{
+    "format": "alphaengine.meta",
+    "version": 1,
+    "guid": "08b0dc5ea7c8f1e72f0f4083fba7cf69",
+    "importer": "model",
+    "settings": {
+        "lightmap": false,
+        "scale": 1.0,
+        "animation": {
+            "face": {
+                "left_eye": {
+                    "joint": "eye.L",
+                    "pitch_axis": [
+                        -1,
+                        0,
+                        0
+                    ],
+                    "yaw_axis": [
+                        0,
+                        1,
+                        0
+                    ],
+                    "angle": 25
+                },
+                "right_eye": {
+                    "joint": "eye.R",
+                    "pitch_axis": [
+                        -1,
+                        0,
+                        0
+                    ],
+                    "yaw_axis": [
+                        0,
+                        1,
+                        0
+                    ],
+                    "angle": 25
+                }
+            }
+        }
+    },
+    "source_hash": "631565555b391fc8"
+}
