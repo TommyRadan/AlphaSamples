@@ -1587,8 +1587,11 @@ jobs:
             exit 1
           fi
 
+      # About eighteen minutes for the sixty-odd projects, a quarter of a
+      # minute each; the limit leaves room for a slow runner and for
+      # projects still to come.
       - name: Smoke run (Metal, every project)
-        timeout-minutes: 15
+        timeout-minutes: 40
         run: |
           set -euo pipefail
           for project in projects/*/; do
