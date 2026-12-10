@@ -1,0 +1,59 @@
+/* The widgets demo's look: a card laid out in a column, the built-in widgets restyled a little. */
+:root
+{
+    --accent: #e07a30;
+}
+
+.card
+{
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+    padding: 20px;
+    height: auto;
+    background-color: #1c2029e8;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: #ffffff30;
+}
+
+.title
+{
+    font-size: 26px;
+}
+
+.wide
+{
+    height: 40px;
+}
+
+.row
+{
+    display: flex;
+    align-items: center;
+    column-gap: 12px;
+    height: 24px;
+}
+
+.grow
+{
+    flex-grow: 1;
+    height: 20px;
+}
+
+slider .fill, progress_bar .fill, toggle.switch:selected .box
+{
+    background-color: var(--accent);
+}
+
+progress_bar
+{
+    height: 10px;
+}
+
+.picture
+{
+    width: 96px;
+    height: auto;
+    border-radius: 8px;
+}
