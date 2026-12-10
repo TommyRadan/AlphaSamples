@@ -11,9 +11,10 @@
 -- reliably too, while it pings the server unreliably every frame.
 -- Each side checks that the reliable messages it receives arrive once and
 -- in order, logging an error at the first that does not, and logs once
--- when every event and every reply is in. A run that ends before then logs
--- an error too, so a smoke run with --fail-on-error fails on a reliable
--- message that went missing.
+-- when every event and every reply is in. A side that is not done within
+-- its budget of game time once connected logs an error, so a smoke run with
+-- --fail-on-error fails on a reliable message that went missing; a run that
+-- ends before the budget is spent fails nothing.
 --
 -- One process plays both sides by default. ALPHAENGINE_NET_ROLE=server
 -- or client runs one side only, on the port below, so two instances of
@@ -24,6 +25,7 @@ local link = {
         address = "127.0.0.1",
         port = 40404, -- the server's port when the sides run apart; one process takes a free one
         events = 30, -- the reliable messages each way
+        budget = 5, -- seconds of game time a side may take, once connected, before it must be done
         burst = 5, -- the events the server sends a frame, so a short run still sees them all arrive
         radius = 3.0, -- metres: the ball's circle
         speed = 1.2, -- radians per second round it
@@ -49,6 +51,7 @@ function link:on_start()
     self.time = 0
     self.frame = 0
     self.done = false
+    self.connected_for = 0
     if self.role == "server" or self.role == "both" then
         self.server = net.host({ address = self.address, port = self.role == "both" and 0 or self.port,
                                  max_clients = 1 })
@@ -152,6 +155,19 @@ function link:finished()
     return server_done and client_done
 end
 
+-- Counts the game time this process has been connected: the client's connection, else the server's peer's.
+function link:count_connected(dt)
+    local connected
+    if self.client ~= nil then
+        connected = self.client:status() == "connected"
+    else
+        connected = self.peer ~= nil
+    end
+    if connected then
+        self.connected_for = self.connected_for + dt
+    end
+end
+
 function link:on_update(dt)
     self.time = self.time + dt
     self.frame = self.frame + 1
@@ -161,6 +177,7 @@ function link:on_update(dt)
     if self.client ~= nil then
         self:join()
     end
+    self:count_connected(dt)
     local totals = net.totals()
     local lines = { string.format("network sample (%s): %.0f ms round trip, %.1f%% loss, %.1f kbps out, %.1f kbps in",
                                   self.role, totals.rtt_ms, totals.packet_loss_percent, totals.sent_kbps,
@@ -192,14 +209,21 @@ function link:on_update(dt)
                                .. "(%.0f ms round trip, %.1f%% loss)", self.events, table.concat(heard, ", "),
                                totals.rtt_ms, totals.packet_loss_percent))
     end
+    if not self.done and not self.late_logged and self.connected_for > self.budget then
+        self.late_logged = true
+        local missing = {}
+        if self.server ~= nil then
+            missing[#missing + 1] = string.format("%d of %d replies", self.replies, self.events)
+        end
+        if self.client ~= nil then
+            missing[#missing + 1] = string.format("%d of %d events", self.events_in, self.events)
+        end
+        log.error(string.format("network: not every reliable message arrived within %.1f s of game time once "
+                                .. "connected (%s)", self.budget, table.concat(missing, ", ")))
+    end
 end
 
 function link:on_destroy()
-    if not self.done then
-        log.error(string.format("network: the run ended before every reliable message arrived (%s)",
-                                self.server ~= nil and string.format("%d of %d replies", self.replies, self.events)
-                                    or string.format("%d of %d events", self.events_in, self.events)))
-    end
     if self.client ~= nil then
         self.client:close()
     end

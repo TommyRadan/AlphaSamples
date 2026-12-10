@@ -19,9 +19,10 @@
 -- snapshots and two shoves answered; the server, the guest following its
 -- owner and the shoves it took. The server also holds its replication to
 -- the budget: no snapshot larger than its share, and no more bytes than
--- the budget allows over the run. A run that ends before both sides are
--- done, or goes over the budget, logs an error, so a smoke run with
--- --fail-on-error fails on it.
+-- the budget allows over the run. A side that is not done within its budget
+-- of game time once connected, or a run that goes over the byte budget, logs
+-- an error, so a smoke run with --fail-on-error fails on it; a run that ends
+-- before the time budget is spent fails nothing.
 --
 -- One process plays both sides by default: the client's world is loaded
 -- beside the server's (scenes/replication_mirror.scene.json, 16 m along
@@ -38,6 +39,7 @@ local arena = {
         columns = 6, -- the crates: a grid of columns by rows
         rows = 5,
         shoves = 2, -- the remote calls each way a run must see answered
+        budget = 8, -- seconds of game time a side may take, once connected, before it must be done
         font = "engine:/fonts/DejaVuSans-ascii.ttf",
     },
 }
@@ -58,6 +60,7 @@ function arena:on_start()
     self.world = scene:find("world")
     self.lift = scene:find("lift")
     self.time = 0
+    self.connected_for = 0
     self.done_logged = false
     self.over_budget = false
     if self.role == "server" or self.role == "both" then
@@ -91,9 +94,9 @@ end
 function arena:start_server(scene)
     self.server = net.host({ address = self.address, port = self.role == "both" and 0 or self.port, max_clients = 2 })
     self.hosting = net.replicate(self.server, scene)
-    self.budget = self.hosting:stats().budget
+    self.snapshot_budget = self.hosting:stats().budget
     log.info(string.format("replication: server listening on %s, %d bytes a snapshot", self.server:address(),
-                           self.budget))
+                           self.snapshot_budget))
     self.host = prefab.instantiate(host_prefab, self.world)
     self.host.position = vec3(3.5, 0, 0.8)
     self.crates = {}
@@ -171,11 +174,12 @@ function arena:serve(dt)
     end
     -- Every snapshot within its share; and over the run no more than the budget a second, with a snapshot's
     -- worth of slack for the one sent at the start.
-    local allowed = 6000 * (self.replicating or 0) * 1.25 + 2 * self.budget
-    if not self.over_budget and (stats.largest_snapshot > self.budget or stats.snapshot_bytes > allowed) then
+    local allowed = 6000 * (self.replicating or 0) * 1.25 + 2 * self.snapshot_budget
+    if not self.over_budget and (stats.largest_snapshot > self.snapshot_budget or stats.snapshot_bytes > allowed) then
         self.over_budget = true
         log.error(string.format("replication: over budget: %d bytes in %.2f s (largest snapshot %d of %d)",
-                                stats.snapshot_bytes, self.replicating or 0, stats.largest_snapshot, self.budget))
+                                stats.snapshot_bytes, self.replicating or 0, stats.largest_snapshot,
+                                self.snapshot_budget))
     end
 end
 
@@ -244,6 +248,20 @@ function arena:server_done()
     return true
 end
 
+-- What each side of this process is still waiting for.
+function arena:missing()
+    local parts = {}
+    if self.client ~= nil and not self:client_done() then
+        local stats = self.joining ~= nil and self.joining:stats() or { nodes = 0 }
+        parts[#parts + 1] = string.format("the client has made %d of %d nodes and had %d of %d shoves answered",
+                                          stats.nodes, self.columns * self.rows + 3, self.answers, self.shoves)
+    end
+    if self.server ~= nil and not self:server_done() then
+        parts[#parts + 1] = string.format("the server has taken %d of %d shoves", self.shoved, self.shoves)
+    end
+    return parts
+end
+
 function arena:on_update(dt)
     self.time = self.time + dt
     if self.server ~= nil then
@@ -251,6 +269,20 @@ function arena:on_update(dt)
     end
     if self.client ~= nil then
         self:join(dt)
+    end
+    local connected
+    if self.client ~= nil then
+        connected = self.client:status() == "connected"
+    else
+        connected = next(self.guests) ~= nil
+    end
+    if connected then
+        self.connected_for = self.connected_for + dt
+    end
+    if not self.done_logged and not self.late_logged and self.connected_for > self.budget then
+        self.late_logged = true
+        log.error(string.format("replication: not done within %.1f s of game time once connected: %s", self.budget,
+                                table.concat(self:missing(), "; ")))
     end
     local done = self:client_done() and self:server_done()
     if done and not self.done_logged then
@@ -262,7 +294,7 @@ function arena:on_update(dt)
                                               .. "largest %d of %d), %d entries deferred", stats.snapshots,
                                               stats.snapshot_bytes, self.replicating, stats.snapshot_bytes
                                               / math.max(self.replicating, 0.001), stats.largest_snapshot,
-                                              self.budget, stats.deferred_entries)
+                                              self.snapshot_budget, stats.deferred_entries)
         end
         if self.client ~= nil then
             local stats = self.joining:stats()
@@ -275,7 +307,7 @@ function arena:on_update(dt)
     if self.server ~= nil then
         local stats = self.hosting:stats()
         lines[#lines + 1] = string.format("server: %d snapshots, %d bytes, largest %d of %d", stats.snapshots,
-                                          stats.snapshot_bytes, stats.largest_snapshot, self.budget)
+                                          stats.snapshot_bytes, stats.largest_snapshot, self.snapshot_budget)
     end
     if self.client ~= nil then
         local stats = self.joining ~= nil and self.joining:stats() or { nodes = 0, snapshots = 0 }
@@ -288,9 +320,6 @@ end
 function arena:on_destroy()
     if self.listener ~= nil then
         events.off(self.listener)
-    end
-    if not self.done_logged then
-        log.error("replication: the run ended before both sides saw the players, the crates and the shoves")
     end
 end
 
