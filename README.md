@@ -69,7 +69,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `gameplay_framework` | a game mode, a player controller switching between two characters and the camera manager blending between two cameras, driven and checked from Lua |
 | `particles` | GPU particles: a campfire of flames, smoke and sparks, about a hundred thousand particles, with bursts played from Lua |
 | `lens_effects` | a camera's lens and film effects: a lens flare from a bright lamp swinging across the view, chromatic aberration, a vignette, film grain and sharpening, shown together, one at a time and not at all |
-| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `virtual_shadows`, `area_lights`, `subsurface`, `variable_rate_shading`, `eye`, `eye_side`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
+| `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `virtual_shadows`, `cornell_box`, `area_lights`, `subsurface`, `variable_rate_shading`, `eye`, `eye_side`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 | `volumes` | sparse volumes: a NanoVDB cloud lit by the sun and shadowing itself, and a ball of smoke glowing along a blackbody curve by its temperature, and a column of fire and smoke simulated on the GPU, marched by the volumetric fog pass |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
