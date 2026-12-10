@@ -243,47 +243,120 @@
                     ]
                 },
                 {
-                    "name": "views",
-                    "type": "tab_view",
+                    "name": "right",
+                    "type": "group",
                     "classes": [
-                        "views"
+                        "column"
                     ],
                     "children": [
                         {
-                            "name": "list_page",
-                            "type": "group",
-                            "text": "Saves",
+                            "name": "views",
+                            "type": "tab_view",
                             "classes": [
-                                "page"
+                                "views"
                             ],
                             "children": [
                                 {
-                                    "name": "saves",
-                                    "type": "list_view",
-                                    "items": 50,
-                                    "size": [
-                                        340.0,
-                                        240.0
-                                    ],
+                                    "name": "list_page",
+                                    "type": "group",
+                                    "text": "Saves",
                                     "classes": [
-                                        "fill"
+                                        "page"
                                     ],
                                     "children": [
                                         {
-                                            "name": "save",
-                                            "type": "panel",
+                                            "name": "saves",
+                                            "type": "list_view",
+                                            "items": 50,
                                             "size": [
                                                 340.0,
-                                                32.0
+                                                240.0
                                             ],
                                             "classes": [
-                                                "save"
+                                                "fill"
                                             ],
                                             "children": [
                                                 {
-                                                    "name": "caption",
+                                                    "name": "save",
+                                                    "type": "panel",
+                                                    "size": [
+                                                        340.0,
+                                                        32.0
+                                                    ],
+                                                    "classes": [
+                                                        "save"
+                                                    ],
+                                                    "children": [
+                                                        {
+                                                            "name": "caption",
+                                                            "type": "label",
+                                                            "text": "Save"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "news_page",
+                                    "type": "group",
+                                    "text": "News",
+                                    "classes": [
+                                        "page"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "news",
+                                            "type": "scroll_view",
+                                            "size": [
+                                                340.0,
+                                                240.0
+                                            ],
+                                            "classes": [
+                                                "fill",
+                                                "news"
+                                            ],
+                                            "children": [
+                                                {
+                                                    "name": "news_0",
                                                     "type": "label",
-                                                    "text": "Save"
+                                                    "text": "Patch 1.2 is out: faster loading."
+                                                },
+                                                {
+                                                    "name": "news_1",
+                                                    "type": "label",
+                                                    "text": "The winter event starts on Friday."
+                                                },
+                                                {
+                                                    "name": "news_2",
+                                                    "type": "label",
+                                                    "text": "New maps join the rotation."
+                                                },
+                                                {
+                                                    "name": "news_3",
+                                                    "type": "label",
+                                                    "text": "Controller layouts can be remapped."
+                                                },
+                                                {
+                                                    "name": "news_4",
+                                                    "type": "label",
+                                                    "text": "A photo mode is on its way."
+                                                },
+                                                {
+                                                    "name": "news_5",
+                                                    "type": "label",
+                                                    "text": "Servers go down for an hour on Tuesday."
+                                                },
+                                                {
+                                                    "name": "news_6",
+                                                    "type": "label",
+                                                    "text": "The soundtrack is out on vinyl."
+                                                },
+                                                {
+                                                    "name": "news_7",
+                                                    "type": "label",
+                                                    "text": "Thank you for playing!"
                                                 }
                                             ]
                                         }
@@ -292,64 +365,83 @@
                             ]
                         },
                         {
-                            "name": "news_page",
+                            "name": "gallery",
                             "type": "group",
-                            "text": "News",
                             "classes": [
-                                "page"
+                                "gallery"
                             ],
                             "children": [
                                 {
-                                    "name": "news",
-                                    "type": "scroll_view",
-                                    "size": [
-                                        340.0,
-                                        240.0
-                                    ],
+                                    "name": "stripes",
+                                    "type": "group",
                                     "classes": [
-                                        "fill",
-                                        "news"
+                                        "stripes"
                                     ],
                                     "children": [
                                         {
-                                            "name": "news_0",
-                                            "type": "label",
-                                            "text": "Patch 1.2 is out: faster loading."
+                                            "name": "stripe_0",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_0"
+                                            ]
                                         },
                                         {
-                                            "name": "news_1",
-                                            "type": "label",
-                                            "text": "The winter event starts on Friday."
+                                            "name": "stripe_1",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_1"
+                                            ]
                                         },
                                         {
-                                            "name": "news_2",
-                                            "type": "label",
-                                            "text": "New maps join the rotation."
+                                            "name": "stripe_2",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_2"
+                                            ]
                                         },
                                         {
-                                            "name": "news_3",
-                                            "type": "label",
-                                            "text": "Controller layouts can be remapped."
+                                            "name": "stripe_3",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_3"
+                                            ]
                                         },
                                         {
-                                            "name": "news_4",
-                                            "type": "label",
-                                            "text": "A photo mode is on its way."
+                                            "name": "stripe_4",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_4"
+                                            ]
                                         },
                                         {
-                                            "name": "news_5",
-                                            "type": "label",
-                                            "text": "Servers go down for an hour on Tuesday."
-                                        },
+                                            "name": "stripe_5",
+                                            "type": "panel",
+                                            "classes": [
+                                                "stripe",
+                                                "stripe_5"
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "frosted",
+                                    "type": "panel",
+                                    "classes": [
+                                        "frosted"
+                                    ],
+                                    "children": [
                                         {
-                                            "name": "news_6",
+                                            "name": "frosted_text",
                                             "type": "label",
-                                            "text": "The soundtrack is out on vinyl."
-                                        },
-                                        {
-                                            "name": "news_7",
-                                            "type": "label",
-                                            "text": "Thank you for playing!"
+                                            "text": "Frosted glass",
+                                            "classes": [
+                                                "frosted_text"
+                                            ]
                                         }
                                     ]
                                 }
