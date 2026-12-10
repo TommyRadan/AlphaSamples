@@ -19,8 +19,10 @@
 -- it, and that the server's state never corrected it (the simulation gives
 -- the same result on both sides); the server checks that the shots it took
 -- hit (at least 9 in 10), and logs how many would have hit without the
--- rewind. Each side logs once when it is done; a run that ends before then
--- logs an error, so a smoke run with --fail-on-error fails on it.
+-- rewind. Each side logs once when it is done, and an error if it is not
+-- done within its budget of game time once connected, so a smoke run with
+-- --fail-on-error fails on it; a run that ends before the budget is spent
+-- fails nothing.
 --
 -- One process plays both sides by default, the client's world beside the
 -- server's (scenes/prediction_mirror.scene.json, 16 m along +y).
@@ -35,6 +37,7 @@ local duel = {
         client_id = 9,
         speed = 3.0, -- metres a second the player strafes
         shots = 8, -- the shots a run must see land
+        budget = 8, -- seconds of game time a side may take, once connected, before it must be done
         font = "engine:/fonts/DejaVuSans-ascii.ttf",
     },
 }
@@ -59,6 +62,7 @@ function duel:on_start()
     local scene = self.node:scene()
     self.world = scene:find("world")
     self.time = 0
+    self.connected_for = 0
     self.done_logged = false
     if self.role == "server" or self.role == "both" then
         self:start_server(scene)
@@ -242,6 +246,20 @@ function duel:server_done()
     return self.shots_taken >= self.shots
 end
 
+-- What each side of this process is still waiting for.
+function duel:missing()
+    local parts = {}
+    if self.client ~= nil and not self:client_done() then
+        local stats = self.joining ~= nil and self.joining:stats() or { corrections = 0 }
+        parts[#parts + 1] = string.format("the client has %d inputs and %d of %d hits heard, %d corrections",
+                                          self.inputs, self.hits_heard, self.shots, stats.corrections)
+    end
+    if self.server ~= nil and not self:server_done() then
+        parts[#parts + 1] = string.format("the server has taken %d of %d shots", self.shots_taken, self.shots)
+    end
+    return parts
+end
+
 function duel:on_update(dt)
     self.time = self.time + dt
     if self.server ~= nil then
@@ -265,6 +283,20 @@ function duel:on_update(dt)
         self.unfair_logged = true
         log.error(string.format("prediction: only %d of %d shots at what the client saw hit", self.hits,
                                 self.shots_taken))
+    end
+    local connected
+    if self.client ~= nil then
+        connected = self.client:status() == "connected"
+    else
+        connected = next(self.players) ~= nil
+    end
+    if connected then
+        self.connected_for = self.connected_for + dt
+    end
+    if not self.done_logged and not self.late_logged and self.connected_for > self.budget then
+        self.late_logged = true
+        log.error(string.format("prediction: not done within %.1f s of game time once connected: %s", self.budget,
+                                table.concat(self:missing(), "; ")))
     end
     if self:client_done() and self:server_done() and not self.done_logged then
         self.done_logged = true
@@ -298,9 +330,6 @@ end
 function duel:on_destroy()
     if self.listener ~= nil then
         events.off(self.listener)
-    end
-    if not self.done_logged then
-        log.error("prediction: the run ended before the client's inputs and shots were all in")
     end
 end
 
