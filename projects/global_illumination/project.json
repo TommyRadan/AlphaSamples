@@ -1,0 +1,8 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Global illumination",
+    "content_root": "../../content",
+    "startup_scene": "scenes/global_illumination.scene.json",
+    "settings": { "graphics": { "global_illumination": "dynamic" } }
+}
