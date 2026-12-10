@@ -230,3 +230,59 @@ dropdown
     height: 26px;
     background-color: #e07a30d0;
 }
+
+.gallery
+{
+    display: flex;
+    width: 380px;
+    height: 150px;
+}
+
+.stripes
+{
+    display: flex;
+    flex-direction: row;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 380px;
+    height: 150px;
+}
+
+.stripe
+{
+    flex-grow: 1;
+    height: 150px;
+}
+
+.stripe_0 { background-color: #e04a4a; }
+.stripe_1 { background-color: #f5c26b; }
+.stripe_2 { background-color: #4fbf6a; }
+.stripe_3 { background-color: #4fa3ff; }
+.stripe_4 { background-color: #a46bf5; }
+.stripe_5 { background-color: #f5f5f5; }
+
+.frosted
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 40px;
+    top: 30px;
+    width: 300px;
+    height: 90px;
+    background-color: #ffffff26;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: #ffffff60;
+    box-shadow: 0 8px 20px #00000060;
+    backdrop-filter: blur(10px);
+}
+
+.frosted_text
+{
+    font-size: 20px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px #00000080;
+}
