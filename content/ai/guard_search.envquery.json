@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.env_query",
+    "version": 1,
+    "generator": {"type": "navmesh", "around": "last_seen", "radius": 0.75, "count": 12, "seed": 3},
+    "tests": [
+        {"type": "path", "from": "querier", "score": {"weight": 1, "prefer": "low"}},
+        {"type": "distance", "to": "last_seen", "score": {"weight": 0.5, "prefer": "low"}}
+    ],
+    "result": "best"
+}

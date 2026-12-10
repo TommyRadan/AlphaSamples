@@ -8,7 +8,10 @@
 -- 3. sees the intruder step out in front of it and chases it along the
 --    navigation mesh;
 -- 4. searches where it last saw the intruder once the intruder slips
---    behind the wall, then patrols again.
+--    behind the wall, at the spot an environment query picks
+--    (content/ai/guard_search.envquery.json: the point of the navigation
+--    mesh near where it last saw the intruder that it reaches by the
+--    shortest walk), then patrols again.
 -- Each step must come within its own budget of game time. A step whose
 -- budget runs out is an error, so a smoke run with --fail-on-error fails on
 -- it; a run that ends before a step's budget is spent fails nothing. Once
@@ -49,6 +52,13 @@ end
 function director:mode()
     local tree = self.guard:get_component("behavior_tree")
     return tree and tree:blackboard():get("mode")
+end
+
+-- Where the guard's search query sent it, or nil before it picks a spot (its
+-- tree forgets the last one as each search starts).
+function director:search_spot()
+    local tree = self.guard:get_component("behavior_tree")
+    return tree and tree:blackboard():get("search_spot")
 end
 
 function director:enter(phase)
@@ -99,6 +109,7 @@ function director:on_update(dt)
         if navigation.ready() then
             navigation.set_debug_draw(true)
             perception.set_debug_draw(true)
+            ai.set_debug_draw(true)
             self.start = self.guard.position
             self:enter("patrol")
         elseif self.time > 10 then
@@ -160,8 +171,9 @@ function director:on_update(dt)
             self:enter("search")
         end
     elseif phase == "search" then
-        if self:within(15, function() return flat_distance(self.guard.position, self.last_seen) < near end,
-                "the guard did not search where it last saw the intruder") then
+        if self:within(15, function()
+                return self:search_spot() ~= nil and flat_distance(self.guard.position, self.last_seen) < near
+            end, "the guard did not search where it last saw the intruder, at a spot its query picked") then
             self:enter("after_search")
         end
     elseif phase == "after_search" then
