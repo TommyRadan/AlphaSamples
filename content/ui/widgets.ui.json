@@ -82,7 +82,13 @@
                             "text": "V-sync",
                             "classes": [
                                 "switch"
-                            ]
+                            ],
+                            "bind": {
+                                "value": {
+                                    "path": "vsync",
+                                    "mode": "two_way"
+                                }
+                            }
                         },
                         {
                             "name": "volume_row",
@@ -94,7 +100,13 @@
                                 {
                                     "name": "volume_label",
                                     "type": "label",
-                                    "text": "Volume"
+                                    "text": "Volume",
+                                    "bind": {
+                                        "text": {
+                                            "path": "audio.volume",
+                                            "format": "Volume {:d}"
+                                        }
+                                    }
                                 },
                                 {
                                     "name": "volume",
@@ -105,7 +117,13 @@
                                     "value": 7.0,
                                     "classes": [
                                         "grow"
-                                    ]
+                                    ],
+                                    "bind": {
+                                        "value": {
+                                            "path": "audio.volume",
+                                            "mode": "two_way"
+                                        }
+                                    }
                                 }
                             ]
                         },

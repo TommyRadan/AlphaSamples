@@ -174,10 +174,33 @@ function widgets:on_start()
 
     log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen + #typed) ..
         " events)")
+
+    -- The settings are a view model the volume slider, its label and the v-sync toggle are bound to: the model
+    -- moves them before the next frame is laid out, and the player's changes write back into it.
+    self.settings = menu.view_model({ vsync = ui:widget("vsync").value == 1, audio = { volume = 4 } })
+    ui:set_view_model(self.settings)
     self.time = 0
 end
 
+-- The frame after the one on_start ran in, whose layout applied the model, checks the bindings both ways, then puts
+-- the volume back at 7.
+function widgets:check_bindings()
+    local ui = self.ui
+    assert(ui:widget("volume").value == 4, "the model moved the slider")
+    assert(ui:widget("volume_label").text == "Volume 4", "the model wrote the label, through its format")
+    ui:widget("volume").value = 7
+    assert(self.settings.audio.volume == 7, "the slider wrote the model back")
+    ui:widget("vsync"):click()
+    assert(self.settings.vsync == (ui:widget("vsync").value == 1), "the toggle wrote a flag back")
+    ui:widget("vsync"):click()
+    log.info("widgets: the settings view model and its widgets agree")
+end
+
 function widgets:on_update(dt)
+    self.frames = (self.frames or 0) + 1
+    if self.frames == 2 then
+        self:check_bindings()
+    end
     self.time = self.time + dt
     local fill = (self.time % self.period) / self.period
     self.ui:widget("loading").value = fill
