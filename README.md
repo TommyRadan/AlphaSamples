@@ -50,6 +50,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `animation_graph` | a skinned robot walking, jogging, running, jumping, landing into a run and turning on the spot through an animation graph driven by input, its root motion moving it as fast as its feet push, its feet planted on stairs and a ramp, its head following a target and its footsteps, events of its clips, sounding as each foot lands |
 | `crowd` | a crowd of those robots strolling near and far from the camera and behind it, the animation update level of detail advancing the far and unseen ones less often, with the saving measured |
 | `motion_matching` | the robot steered round a course by a velocity alone, its graph picking frame after frame of one long clip of walks, runs, starts, stops and turns by motion matching, its feet kept planted |
+| `rig_graphs` | the robot pointing at an orb that circles it and following it with its head, through a rig graph of procedural motion run over its idle |
 | `retargeting` | the robot's clips played on a taller character of other proportions and other joints through the humanoid rig both map, the two walking side by side, its feet planted however long its legs |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |
