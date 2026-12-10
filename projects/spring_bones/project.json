@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Spring bones",
+    "content_root": "../../content",
+    "startup_scene": "scenes/spring_bones.scene.json"
+}

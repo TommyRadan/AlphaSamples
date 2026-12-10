@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2015-2026 Tomislav Radanovic
 
-"""Writes the animation graph project's character, content/models/robot/robot.gltf, and the motion
-matching project's, content/models/robot/robot_locomotion.gltf.
+"""Writes the animation graph project's character, content/models/robot/robot.gltf, the motion
+matching project's, content/models/robot/robot_locomotion.gltf, and the spring bones project's,
+content/models/robot/robot_springy.gltf.
 
 A blocky robot of thirteen joints (hips, spine, head, arms and legs with
 feet), each box of its one skinned mesh bound rigidly to its joint, facing
@@ -22,6 +23,11 @@ course LOCOMOTION lists of walks, runs, starts, stops and turns, on the move
 and on the spot, its feet planted where they land (see locomotion), which the
 motion matching project's database (content/animation/robot.motiondb.json)
 searches.
+
+robot_springy.gltf is the same robot and clips with a tail of four joints
+behind its hips and an antenna of three on each side of its head (SPRING_JOINTS,
+after the robot's own, which keep their indices), which no clip moves: the
+spring bones project's rig swings them.
 """
 
 import argparse
@@ -49,6 +55,33 @@ JOINTS = [
 ]
 INDEX = {name: i for i, (name, _, _) in enumerate(JOINTS)}
 
+# robot_springy.gltf's joints beyond the robot's: a tail drooping back (-X) from the hips and two antennae up from the head
+SPRING_JOINTS = [
+    ("tail_1", "hips", (-0.14, 0.0, 0.0)),
+    ("tail_2", "tail_1", (-0.16, -0.03, 0.0)),
+    ("tail_3", "tail_2", (-0.16, -0.03, 0.0)),
+    ("tail_4", "tail_3", (-0.14, -0.03, 0.0)),
+    ("antenna_l_1", "head", (0.0, 0.13, -0.08)),
+    ("antenna_l_2", "antenna_l_1", (0.0, 0.14, -0.02)),
+    ("antenna_l_3", "antenna_l_2", (0.0, 0.14, -0.02)),
+    ("antenna_r_1", "head", (0.0, 0.13, 0.08)),
+    ("antenna_r_2", "antenna_r_1", (0.0, 0.14, 0.02)),
+    ("antenna_r_3", "antenna_r_2", (0.0, 0.14, 0.02)),
+]
+
+# The spring joints' segments: each from a joint to its child, its thickness, and whether it is in the accent colour;
+# and a knob on each antenna's tip.
+SPRING_SEGMENTS = [
+    ("tail_1", "tail_2", 0.07, False),
+    ("tail_2", "tail_3", 0.06, False),
+    ("tail_3", "tail_4", 0.05, True),
+    ("antenna_l_1", "antenna_l_2", 0.025, False),
+    ("antenna_l_2", "antenna_l_3", 0.02, False),
+    ("antenna_r_1", "antenna_r_2", 0.025, False),
+    ("antenna_r_2", "antenna_r_3", 0.02, False),
+]
+SPRING_KNOBS = [("antenna_l_3", 0.05), ("antenna_r_3", 0.05)]
+
 # joint, box centre and size in the model's bind pose, and whether it is in the accent colour
 BOXES = [
     ("hips", (0.0, 0.95, 0.0), (0.24, 0.2, 0.36), False),
@@ -68,14 +101,31 @@ BOXES = [
 ]
 
 
-def model_position(index):
+def model_position(index, joints=JOINTS):
     """A joint's bind position in model space."""
+    names = {name: i for i, (name, _, _) in enumerate(joints)}
     x = y = z = 0.0
     while index is not None:
-        name, parent, (dx, dy, dz) = JOINTS[index]
+        name, parent, (dx, dy, dz) = joints[index]
         x, y, z = x + dx, y + dy, z + dz
-        index = INDEX[parent] if parent is not None else None
+        index = names[parent] if parent is not None else None
     return (x, y, z)
+
+
+def spring_boxes(joints):
+    """The boxes of the spring joints' segments and knobs, as BOXES lists them (a segment's box is axis-aligned
+    around the line between its joints, which run mostly along one axis)."""
+    names = {name: i for i, (name, _, _) in enumerate(joints)}
+    boxes = []
+    for joint, child, thickness, accent in SPRING_SEGMENTS:
+        a = model_position(names[joint], joints)
+        b = model_position(names[child], joints)
+        center = tuple((a[i] + b[i]) / 2 for i in range(3))
+        size = tuple(max(abs(b[i] - a[i]), thickness) for i in range(3))
+        boxes.append((joint, center, size, accent))
+    for joint, size in SPRING_KNOBS:
+        boxes.append((joint, model_position(names[joint], joints), (size, size, size), True))
+    return boxes
 
 
 def box(center, size, joint):
@@ -697,17 +747,20 @@ def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATI
     return duration, keys, lambda p: frames[round(p * keys)]
 
 
-def build(locomotion_only=False):
+def build(locomotion_only=False, springy=False):
     writer = Writer()
+    joints_list = JOINTS + SPRING_JOINTS if springy else JOINTS
+    names = {name: i for i, (name, _, _) in enumerate(joints_list)}
+    boxes = BOXES + spring_boxes(joints_list) if springy else BOXES
 
     # The mesh: one primitive per colour, each vertex bound wholly to its box's joint.
     primitives = []
     for accent in (False, True):
         vertices, indices = [], []
-        for joint, center, size, is_accent in BOXES:
+        for joint, center, size, is_accent in boxes:
             if is_accent != accent:
                 continue
-            box_vertices, box_indices = box(center, size, INDEX[joint])
+            box_vertices, box_indices = box(center, size, names[joint])
             indices += [len(vertices) + i for i in box_indices]
             vertices += box_vertices
         count = len(vertices)
@@ -726,8 +779,8 @@ def build(locomotion_only=False):
 
     # Each joint's inverse bind matrix undoes its bind position (the joints are not turned at bind).
     inverse_binds = []
-    for i in range(len(JOINTS)):
-        x, y, z = model_position(i)
+    for i in range(len(joints_list)):
+        x, y, z = model_position(i, joints_list)
         inverse_binds.append((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -y, -z, 1))
     inverse_bind_accessor = writer.add("f", inverse_binds, 5126, "MAT4", len(inverse_binds))
 
@@ -748,9 +801,9 @@ def build(locomotion_only=False):
     ]
 
     nodes = []
-    for name, parent, translation in JOINTS:
+    for name, parent, translation in joints_list:
         node = {"name": name, "translation": list(translation)}
-        children = [i for i, (_, p, _) in enumerate(JOINTS) if p == name]
+        children = [i for i, (_, p, _) in enumerate(joints_list) if p == name]
         if children:
             node["children"] = children
         nodes.append(node)
@@ -762,7 +815,7 @@ def build(locomotion_only=False):
         "scenes": [{"name": "robot", "nodes": [0, len(nodes) - 1]}],
         "nodes": nodes,
         "meshes": [{"name": "robot", "primitives": primitives}],
-        "skins": [{"name": "robot", "joints": list(range(len(JOINTS))), "inverseBindMatrices": inverse_bind_accessor}],
+        "skins": [{"name": "robot", "joints": list(range(len(joints_list))), "inverseBindMatrices": inverse_bind_accessor}],
         "materials": [
             {"name": "body", "pbrMetallicRoughness": {"baseColorFactor": [0.55, 0.6, 0.68, 1.0], "metallicFactor": 0.4, "roughnessFactor": 0.5}},
             {"name": "accent", "pbrMetallicRoughness": {"baseColorFactor": [0.95, 0.55, 0.15, 1.0], "metallicFactor": 0.1, "roughnessFactor": 0.6}},
@@ -785,10 +838,16 @@ def main():
     parser.add_argument("--output", type=pathlib.Path, default=root / "content" / "models" / "robot" / "robot.gltf")
     parser.add_argument("--locomotion-output", type=pathlib.Path,
                         default=root / "content" / "models" / "robot" / "robot_locomotion.gltf")
+    parser.add_argument("--springy-output", type=pathlib.Path,
+                        default=root / "content" / "models" / "robot" / "robot_springy.gltf")
     args = parser.parse_args()
-    for output, locomotion_only in ((args.output, False), (args.locomotion_output, True)):
+    for output, locomotion_only, springy in (
+        (args.output, False, False),
+        (args.locomotion_output, True, False),
+        (args.springy_output, False, True),
+    ):
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(build(locomotion_only), indent=1) + "\n", encoding="utf-8")
+        output.write_text(json.dumps(build(locomotion_only, springy), indent=1) + "\n", encoding="utf-8")
         print(f"wrote {output}")
 
 
