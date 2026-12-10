@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Distance matching",
+    "content_root": "../../content",
+    "startup_scene": "scenes/distance_matching.scene.json"
+}
