@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Talking head",
+    "content_root": "../../content",
+    "startup_scene": "scenes/talking_head.scene.json"
+}

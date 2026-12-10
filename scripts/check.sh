@@ -29,7 +29,7 @@
 #                    hello_world runs for 120
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
-#                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation,
+#                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation, talking_head,
 #                    streamed_world and dlc projects (dlc without its bonus chunk, with it and with it moved in
 #                    while it runs), and the navigation demo's baked mesh held to its scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
@@ -415,6 +415,19 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             fi
         else
             record "cook navigation" FAIL "see ${log_dir#"$repo_root"/}/cook-navigation.log"
+        fi
+        # The talking head cooked into an archive: its lines given viseme tracks, which its faces play in place of
+        # the estimate the loose run makes from their voices.
+        talking_dir="$repo_root/$build_dir/cooked-talking-head"
+        if cook talking-head talking_head "$talking_dir" --archive \
+            && grep -qE ' [1-9][0-9]* viseme tracks' "$log_dir/cook-talking-head.log"; then
+            record "cook talking head" pass "the lines' viseme tracks, in content.apak"
+            smoke "smoke cooked talking head" "$log_dir/smoke-cooked-talking-head.log" "$frames" "$talking_dir" --
+            if ! grep -q 'from its track' "$log_dir/smoke-cooked-talking-head.log"; then
+                record "smoke cooked talking head" FAIL "the faces did not play the cooked tracks"
+            fi
+        else
+            record "cook talking head" FAIL "see ${log_dir#"$repo_root"/}/cook-talking-head.log"
         fi
     fi
     if [ "$demos" = 1 ]; then
