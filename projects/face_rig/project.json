@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Face rig",
+    "content_root": "../../content",
+    "startup_scene": "scenes/face_rig.scene.json"
+}
