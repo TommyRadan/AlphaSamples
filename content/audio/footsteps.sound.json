@@ -1,0 +1,45 @@
+{
+    "format": "alphaengine.sound",
+    "version": 1,
+    "root": {
+        "type": "switch",
+        "switch": "surface",
+        "default": "stone",
+        "pitch": [0.94, 1.06],
+        "gain": [0.8, 1.0],
+        "concurrency": "footsteps",
+        "children": [
+            {
+                "type": "random",
+                "case": "stone",
+                "avoid_repeat": 1,
+                "children": [
+                    { "type": "clip", "clip": "audio/footsteps/stone_1.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/stone_2.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/stone_3.ogg" }
+                ]
+            },
+            {
+                "type": "random",
+                "case": "grass",
+                "avoid_repeat": 1,
+                "gain": 0.8,
+                "children": [
+                    { "type": "clip", "clip": "audio/footsteps/grass_1.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/grass_2.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/grass_3.ogg" }
+                ]
+            },
+            {
+                "type": "random",
+                "case": "metal",
+                "shuffle": true,
+                "children": [
+                    { "type": "clip", "clip": "audio/footsteps/metal_1.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/metal_2.ogg" },
+                    { "type": "clip", "clip": "audio/footsteps/metal_3.ogg" }
+                ]
+            }
+        ]
+    }
+}

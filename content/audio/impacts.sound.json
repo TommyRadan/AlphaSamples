@@ -1,0 +1,17 @@
+{
+    "format": "alphaengine.sound",
+    "version": 1,
+    "root": {
+        "type": "random",
+        "avoid_repeat": 2,
+        "gain": [0.6, 1.0],
+        "pitch": [0.9, 1.1],
+        "priority": 160,
+        "children": [
+            { "type": "clip", "clip": "audio/impacts/impact_1.ogg" },
+            { "type": "clip", "clip": "audio/impacts/impact_2.ogg" },
+            { "type": "clip", "clip": "audio/impacts/impact_3.ogg", "weight": 2 },
+            { "type": "clip", "clip": "audio/impacts/impact_4.ogg", "delay": 0.04 }
+        ]
+    }
+}

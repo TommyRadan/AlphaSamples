@@ -1,0 +1,13 @@
+{
+    "format": "alphaengine.sound",
+    "version": 1,
+    "root": {
+        "type": "blend",
+        "parameter": "speed",
+        "priority": 220,
+        "children": [
+            { "type": "clip", "clip": "audio/engine/idle.ogg", "loop": true, "range": [0, 14], "fade": [0, 8] },
+            { "type": "clip", "clip": "audio/engine/drive.ogg", "loop": true, "range": [6, 40], "fade": [8, 0] }
+        ]
+    }
+}
