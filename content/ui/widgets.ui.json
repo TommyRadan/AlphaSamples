@@ -45,6 +45,23 @@
                             "tooltip": "Type a name; Enter saves it"
                         },
                         {
+                            "name": "status",
+                            "type": "label",
+                            "rich": true,
+                            "text": "[icon=coin] [b]1,250[/b] gold   [icon=heart] [color=#ff7088]3 lives[/color]   [i]Chapter 2[/i]",
+                            "classes": [
+                                "status"
+                            ]
+                        },
+                        {
+                            "name": "hint",
+                            "type": "label",
+                            "text": "Hint: the quit button asks before it leaves, and the list on the right binds its rows as it scrolls",
+                            "classes": [
+                                "hint"
+                            ]
+                        },
+                        {
                             "name": "play",
                             "type": "button",
                             "text": "Play",

@@ -1,0 +1,9 @@
+{
+    "format": "alphaengine.icons",
+    "version": 1,
+    "texture": "ui/icons.png",
+    "icons": {
+        "coin": [0, 0, 32, 32],
+        "heart": [32, 0, 32, 32]
+    }
+}
