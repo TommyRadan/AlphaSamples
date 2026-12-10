@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Surround and ambisonics",
+    "content_root": "../../content",
+    "startup_scene": "scenes/surround.scene.json",
+    "settings": {
+        "audio": { "speakers": "5.1" }
+    }
+}
