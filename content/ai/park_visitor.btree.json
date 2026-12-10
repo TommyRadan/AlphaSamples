@@ -1,0 +1,22 @@
+{
+    "format": "alphaengine.behavior_tree",
+    "version": 1,
+    "root": {
+        "type": "sequence",
+        "name": "visit",
+        "children": [
+            {"type": "task", "name": "sit", "task": "use_smart_object", "args": {"action": "sit", "tags": "bench", "radius": 40, "duration": 2}},
+            {
+                "type": "succeeder",
+                "name": "maybe_buy",
+                "child": {"type": "task", "name": "buy", "task": "use_smart_object", "args": {"action": "buy", "radius": 40, "duration": 1}}
+            },
+            {
+                "type": "succeeder",
+                "name": "maybe_open",
+                "child": {"type": "task", "name": "open", "task": "use_smart_object", "args": {"action": "open", "tags": "door", "radius": 40, "duration": 0.5}}
+            },
+            {"type": "wait", "name": "stroll", "seconds": 0.5}
+        ]
+    }
+}
