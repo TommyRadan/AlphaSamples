@@ -1,0 +1,8 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Ray-traced reflections",
+    "content_root": "../../content",
+    "startup_scene": "scenes/reflections.scene.json",
+    "settings": { "graphics": { "ray_traced_reflections": true } }
+}
