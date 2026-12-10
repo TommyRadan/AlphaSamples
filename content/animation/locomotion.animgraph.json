@@ -1,0 +1,24 @@
+{
+    "version": 1,
+    "layers": [ {
+        "name": "base",
+        "entry": "move",
+        "states": [ {
+            "name": "move",
+            "motion": {
+                "motion_matching": "animation/robot.motiondb.json",
+                "search_interval": 0.15,
+                "blend_time": 0.2,
+                "switch_cost": 0.5
+            }
+        } ]
+    } ],
+    "root_motion": { "joint": "hips", "translation": "horizontal", "rotation": "yaw" },
+    "ik": [
+        { "name": "foot_l", "type": "two_bone", "joint": "left_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } },
+        { "name": "foot_r", "type": "two_bone", "joint": "right_foot", "bend": [1, 0, 0],
+          "ground": { "ray_up": 0.5, "ray_down": 0.6, "align": true, "layer_mask": 1 } }
+    ],
+    "foot_placement": { "pelvis": "hips", "max_drop": 0.4 }
+}

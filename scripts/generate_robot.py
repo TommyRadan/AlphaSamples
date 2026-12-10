@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2015-2026 Tomislav Radanovic
 
-"""Writes the animation graph project's character, content/models/robot/robot.gltf.
+"""Writes the animation graph project's character, content/models/robot/robot.gltf, and the motion
+matching project's, content/models/robot/robot_locomotion.gltf.
 
 A blocky robot of thirteen joints (hips, spine, head, arms and legs with
 feet), each box of its one skinned mesh bound rigidly to its joint, facing
@@ -15,6 +16,12 @@ left's three quarters of the way, so the gaits the graph blends plant their
 feet together; the footstep events of the model's meta (robot.gltf.meta,
 which this script leaves alone) stand where each foot lands. The landing runs
 off from the jump into the run's cycle as it starts.
+
+robot_locomotion.gltf is the same robot with one long clip, locomotion: the
+course LOCOMOTION lists of walks, runs, starts, stops and turns, on the move
+and on the spot, its feet planted where they land (see locomotion), which the
+motion matching project's database (content/animation/robot.motiondb.json)
+searches.
 """
 
 import argparse
@@ -272,6 +279,12 @@ def gait(speed, duration, duty, lift, arm, elbow, lean, settle):
     """A walking or running cycle on a stride (see stride). The hips sit as high as a nearly straight leg
     allows at the planted foot's contact and settle by settle of the way towards a straight leg over it
     (below zero: they dip, as a running stride does)."""
+    angles = gait_angles(speed, duration, duty, lift, arm, elbow, lean, settle)
+    return lambda phase: pose(**angles(phase))
+
+
+def gait_angles(speed, duration, duty, lift, arm, elbow, lean, settle):
+    """The swing angles of gait's cycle at a phase, for pose."""
     feet = stride(speed, duration, duty, lift)
 
     def sample(phase):
@@ -285,15 +298,19 @@ def gait(speed, duration, duty, lift, arm, elbow, lean, settle):
         angles.update(hips_x=speed * duration * phase, hips_y=hips_y)
         for side, (dx, dy) in zip("lr", placed):
             angles.update(leg(side, dx, dy, hips_y))
-        return pose(**angles)
+        return angles
 
     return sample
 
 
 def idle(phase):
+    return pose(**idle_angles(phase))
+
+
+def idle_angles(phase):
     p = 2 * math.pi * phase
     hips_y = 0.93 - 0.01 * (1 - math.cos(p))
-    return pose(
+    return dict(
         spine=2.0 * math.sin(p),
         head=-2.0 * math.sin(p),
         upper_arm_l=3.0 * math.sin(p),
@@ -308,11 +325,17 @@ def idle(phase):
 
 def turn(direction):
     """Stepping on the spot with the hips twisting towards direction (+1 left, -1 right)."""
+    angles = turn_angles(direction)
+    return lambda phase: pose(**angles(phase))
+
+
+def turn_angles(direction):
+    """The swing angles of turn's cycle at a phase, for pose."""
 
     def sample(phase):
         p = 2 * math.pi * phase
         hips_y = 0.92 - 0.01 * abs(math.sin(p))
-        return pose(
+        return dict(
             upper_arm_l=6.0 * math.sin(p),
             upper_arm_r=-6.0 * math.sin(p),
             lower_arm_l=12.0,
@@ -439,7 +462,227 @@ def jump(phase):
     return pose(hips_x=JUMP_SPEED * t, **keyed(keys, t))
 
 
-def build():
+# The locomotion clip of robot_locomotion.gltf, which the motion matching sample's database
+# (content/animation/robot.motiondb.json) searches: a course of the robot's paces, each step lasting
+# seconds at a speed in metres per second, turning at degrees per second to the left (below zero, to the
+# right), from standing and back to it.
+LOCOMOTION = [
+    (1.5, 0.0, 0.0),
+    (3.0, 1.5, 0.0),
+    (3.0, 1.5, 45.0),
+    (2.0, 1.5, 0.0),
+    (1.5, 0.0, 0.0),
+    (2.0, 0.0, 90.0),
+    (2.5, 1.5, 0.0),
+    (3.0, 3.0, 0.0),
+    (3.0, 3.0, 40.0),
+    (2.0, 3.0, 75.0),
+    (2.0, 1.5, 0.0),
+    (2.5, 1.5, -60.0),
+    (2.0, 1.5, -100.0),
+    (1.5, 0.0, 0.0),
+    (2.0, 0.0, -90.0),
+    (1.0, 1.5, 0.0),
+    (2.5, 3.0, -30.0),
+    (2.0, 0.0, 0.0),
+    (1.5, 1.5, 90.0),
+    (1.5, 3.0, 60.0),
+    (1.5, 1.5, 0.0),
+    (1.5, 0.0, 0.0),
+    (1.5, 0.0, 120.0),
+    (2.0, 0.0, 0.0),
+]
+# How fast the pace and the turn change, in metres per second per second and degrees per second per
+# second.
+LOCOMOTION_ACCELERATION = 3.0
+LOCOMOTION_DECELERATION = 4.0
+LOCOMOTION_TURNING = 180.0
+# The gaits the locomotion blends between by its pace: the walk's and the jog's, with the paces the blend
+# runs over, and the pace below which it stands.
+LOCOMOTION_WALK = dict(speed=1.5, duration=0.8, duty=0.6, lift=0.08, arm=20, elbow=15, lean=3, settle=0.45)
+LOCOMOTION_RUN = dict(speed=3.0, duration=0.7, duty=0.475, lift=0.11, arm=30, elbow=40, lean=7, settle=0.05)
+LOCOMOTION_BLEND = (1.8, 2.8)
+LOCOMOTION_STANDING = 0.6
+LOCOMOTION_KEYS_PER_SECOND = 30
+
+
+def smoothstep(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def blend_angles(a, b, t):
+    """The swing angles between a (at 0) and b (at 1), each angle pose leaves out at its default."""
+    defaults = {"hips_y": 0.95}
+    return {k: (1 - t) * a.get(k, defaults.get(k, 0.0)) + t * b.get(k, defaults.get(k, 0.0)) for k in set(a) | set(b)}
+
+
+def toward(value, target, step):
+    return value + max(-step, min(step, target - value))
+
+
+def roll(degrees):
+    """A turn about +X, the leg's forward axis: a leg hanging down swings out to the right (+Z)."""
+    return axis_angle((1.0, 0.0, 0.0), degrees)
+
+
+def quat_mul(a, b):
+    x1, y1, z1, w1 = a
+    x2, y2, z2, w2 = b
+    return (w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+            w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
+
+
+def planted_leg(side, ankle, foot_yaw):
+    """The rotations of one leg (upper leg, lower leg, foot) that put its ankle at ankle, in the hips' frame
+    (+X forward, +Y up), the knee bending the way the foot points (foot_yaw degrees to the left of the
+    hips) and the foot level, pointing that way: the leg turned to the foot's heading, rolled out to reach
+    across and bent in that plane as leg bends it."""
+    hip = (0.0, -LEG_BELOW_HIPS, -0.11 if side == "l" else 0.11)
+    dx, dy, dz = ankle[0] - hip[0], ankle[1] - hip[1], ankle[2] - hip[2]
+    # Into the frame of the foot's heading.
+    c, s = math.cos(math.radians(foot_yaw)), math.sin(math.radians(foot_yaw))
+    forward, across = c * dx - s * dz, s * dx + c * dz
+    down = math.hypot(dy, across)
+    out = math.degrees(math.atan2(across, -dy))
+    reach = min(math.hypot(forward, down), 0.999 * (THIGH + SHIN))
+    toward = math.atan2(forward, down)
+    hip_bend = math.acos((THIGH * THIGH + reach * reach - SHIN * SHIN) / (2 * THIGH * reach))
+    knee_bend = math.acos((SHIN * SHIN + reach * reach - THIGH * THIGH) / (2 * SHIN * reach))
+    thigh = math.degrees(toward + hip_bend)
+    knee = -math.degrees(hip_bend + knee_bend)
+    upper = quat_mul(quat_mul(yaw(foot_yaw), roll(-out)), pitch(thigh))
+    return {
+        "upper_leg_" + side: (upper, None),
+        "lower_leg_" + side: (pitch(knee), None),
+        "foot_" + side: (quat_mul(pitch(-(thigh + knee)), roll(out)), None),
+    }
+
+
+def locomotion():
+    """The locomotion clip's length, its key count and its sample(phase): the course of LOCOMOTION walked
+    by its root, the hips carried along it and turned with it, and the feet stepping under them. Each foot
+    stands still on the ground, where it landed, until its stride lifts it, and swings to where the hips
+    will have it when it lands: half a stance ahead of them on the move, under its hip standing still. The
+    stride's cycle moves on by as far as the hips travel, in the gaits it blends at the pace, and by time
+    as it turns on the spot; standing still and not turning, the feet stay where they stand. The legs
+    reach their feet by two-bone IK, the arms and the spine swing as the gaits and the idle swing them."""
+    walk, run = gait_angles(**LOCOMOTION_WALK), gait_angles(**LOCOMOTION_RUN)
+    turn_left, turn_right = turn_angles(1.0), turn_angles(-1.0)
+    duration = sum(seconds for seconds, _, _ in LOCOMOTION)
+    keys = round(duration * LOCOMOTION_KEYS_PER_SECOND)
+    substeps = 8
+    dt = duration / (keys * substeps)
+    turn_cycle, turn_duty = 0.8, 0.6
+
+    # The course: per substep, where the hips are, which way they head, the pace, the turn and the cycle.
+    states = []
+    speed = heading = rate = phase = x = z = 0.0
+    step, step_end = 0, LOCOMOTION[0][0]
+    for n in range(keys * substeps + 1):
+        t = n * dt
+        r = smoothstep((speed - LOCOMOTION_BLEND[0]) / (LOCOMOTION_BLEND[1] - LOCOMOTION_BLEND[0]))
+        moving = speed >= 0.05
+        duty = (1 - r) * LOCOMOTION_WALK["duty"] + r * LOCOMOTION_RUN["duty"] if moving else turn_duty
+        cycle = (1 - r) * LOCOMOTION_WALK["speed"] * LOCOMOTION_WALK["duration"] + r * LOCOMOTION_RUN["speed"] * \
+            LOCOMOTION_RUN["duration"]
+        stepping = moving or abs(rate) > 1.0
+        states.append(dict(t=t, x=x, z=z, heading=heading, speed=speed, rate=rate, phase=phase, r=r, duty=duty,
+                           cycle=cycle, stepping=stepping))
+        while step + 1 < len(LOCOMOTION) and t >= step_end:
+            step += 1
+            step_end += LOCOMOTION[step][0]
+        _, goal_speed, goal_rate = LOCOMOTION[step]
+        accel = LOCOMOTION_ACCELERATION if goal_speed > speed else LOCOMOTION_DECELERATION
+        speed = toward(speed, goal_speed, accel * dt)
+        rate = toward(rate, goal_rate, LOCOMOTION_TURNING * dt)
+        heading += rate * dt
+        x += speed * math.cos(math.radians(heading)) * dt
+        z -= speed * math.sin(math.radians(heading)) * dt
+        if moving:
+            phase = (phase + speed * dt / cycle) % 1.0
+        elif abs(rate) > 1.0:
+            phase = (phase + dt / turn_cycle) % 1.0
+
+    def in_stance(state, side):
+        left = (state["phase"] - 0.75 + state["duty"] / 2) % 1.0
+        step_of = left if side == "l" else (left + 0.5) % 1.0
+        return not state["stepping"] or step_of < state["duty"], step_of
+
+    def home(state, side, ahead):
+        """Where a foot stands under the hips at a state, ahead metres in front of its hip, and its heading."""
+        lateral = -0.11 if side == "l" else 0.11
+        c, s = math.cos(math.radians(state["heading"])), math.sin(math.radians(state["heading"]))
+        return (state["x"] + c * ahead + s * lateral, state["z"] - s * ahead + c * lateral), state["heading"]
+
+    # Each foot's place per substep: planted where it landed, or swinging to where it will land.
+    feet = {}
+    for side in "lr":
+        places = [None] * len(states)
+        n = 0
+        planted, planted_yaw = home(states[0], side, 0.0)
+        while n < len(states):
+            stance, _ = in_stance(states[n], side)
+            if stance:
+                places[n] = (planted, planted_yaw, 0.0)
+                n += 1
+                continue
+            # A swing: from here to the substep it lands on, landing half a stance ahead of the hips there.
+            land = n
+            while land < len(states) and not in_stance(states[land], side)[0]:
+                land += 1
+            land = min(land, len(states) - 1)
+            arrival = states[land]
+            stance_length = arrival["cycle"] * arrival["duty"] / 2 if arrival["speed"] >= 0.05 else 0.0
+            target, target_yaw = home(arrival, side, stance_length)
+            lift = (1 - arrival["r"]) * LOCOMOTION_WALK["lift"] + arrival["r"] * LOCOMOTION_RUN["lift"]
+            if arrival["speed"] < 0.05:
+                lift = 0.08
+            for m in range(n, land):
+                f = (m - n + 1) / (land - n + 1)
+                e = smoothstep((f - 0.15) / 0.7)
+                places[m] = ((planted[0] + (target[0] - planted[0]) * e, planted[1] + (target[1] - planted[1]) * e),
+                             planted_yaw + (target_yaw - planted_yaw) * e, lift * math.sin(math.pi * f) ** 2)
+            planted, planted_yaw = target, target_yaw
+            n = land
+        feet[side] = places
+
+    frames = []
+    for k in range(keys + 1):
+        state = states[k * substeps]
+        time = state["t"]
+        speed, rate = state["speed"], state["rate"]
+        moving = blend_angles(walk(state["phase"]), run(state["phase"]), state["r"])
+        standing = idle_angles((time / 2.0) % 1.0)
+        if abs(rate) > 1.0:
+            stepping = (turn_left if rate > 0 else turn_right)(state["phase"])
+            standing = blend_angles(standing, stepping, min(1.0, abs(rate) / 60.0))
+        angles = blend_angles(standing, moving, smoothstep(speed / LOCOMOTION_STANDING))
+        out = pose(**angles)
+
+        # The hips: on the path, no higher than the planted feet let them reach down.
+        heading = state["heading"]
+        c, s = math.cos(math.radians(heading)), math.sin(math.radians(heading))
+        hips_y = angles.get("hips_y", 0.95)
+        local = {}
+        for side in "lr":
+            (fx, fz), foot_yaw, height = feet[side][k * substeps]
+            wx, wz = fx - state["x"], fz - state["z"]
+            local[side] = ((c * wx - s * wz, s * wx + c * wz), foot_yaw - heading, height)
+            lateral = local[side][0][1] - (-0.11 if side == "l" else 0.11)
+            reach = 0.99 * (THIGH + SHIN)
+            flat = math.hypot(local[side][0][0], lateral)
+            hips_y = min(hips_y, ANKLE_HEIGHT + height + LEG_BELOW_HIPS + math.sqrt(max(reach * reach - flat * flat,
+                                                                                            0.0)))
+        out["hips"] = (yaw(heading), (state["x"], hips_y, state["z"]))
+        for side in "lr":
+            (fx, fz), foot_yaw, height = local[side]
+            out.update(planted_leg(side, (fx, ANKLE_HEIGHT + height - hips_y, fz), foot_yaw))
+        frames.append(out)
+    return duration, keys, lambda p: frames[round(p * keys)]
+
+
+def build(locomotion_only=False):
     writer = Writer()
 
     # The mesh: one primitive per colour, each vertex bound wholly to its box's joint.
@@ -474,7 +717,8 @@ def build():
     inverse_bind_accessor = writer.add("f", inverse_binds, 5126, "MAT4", len(inverse_binds))
 
     land = landing(stride(**RUN), **RUN_UPPER, settle=RUN_SETTLE)
-    animations = [
+    length, keys, sample = locomotion()
+    animations = [clip(writer, "locomotion", length, keys, sample)] if locomotion_only else [
         clip(writer, "idle", 2.0, 16, idle),
         clip(writer, "stroll", 1.0, 32, gait(speed=0.75, duration=1.0, duty=0.65, lift=0.06, arm=10, elbow=10, lean=1, settle=0.45)),
         clip(writer, "walk", 0.8, 32, gait(speed=1.5, duration=0.8, duty=0.6, lift=0.08, arm=20, elbow=15, lean=3, settle=0.45)),
@@ -522,10 +766,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     root = pathlib.Path(__file__).resolve().parent.parent
     parser.add_argument("--output", type=pathlib.Path, default=root / "content" / "models" / "robot" / "robot.gltf")
+    parser.add_argument("--locomotion-output", type=pathlib.Path,
+                        default=root / "content" / "models" / "robot" / "robot_locomotion.gltf")
     args = parser.parse_args()
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(build(), indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {args.output}")
+    for output, locomotion_only in ((args.output, False), (args.locomotion_output, True)):
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(build(locomotion_only), indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {output}")
 
 
 if __name__ == "__main__":
