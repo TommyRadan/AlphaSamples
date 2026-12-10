@@ -202,6 +202,51 @@
                     }
                 }
             ]
+        },
+        {
+            "id": 9,
+            "name": "fire",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [1.0, 2.5, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "fluid",
+                    "fields": {
+                        "resolution_x": 32,
+                        "resolution_y": 32,
+                        "resolution_z": 64,
+                        "cell_size": 0.0625,
+                        "buoyancy": 0.006,
+                        "weight": 0.3,
+                        "ambient_temperature": 300.0,
+                        "cooling": 0.9,
+                        "density_dissipation": 0.25,
+                        "velocity_dissipation": 0.0,
+                        "vorticity": 4.0,
+                        "pressure_iterations": 30,
+                        "time_step": 0.016666668,
+                        "density_scale": 6.0,
+                        "albedo": [0.35, 0.33, 0.32],
+                        "emission_strength": 4.0,
+                        "source0_shape": "sphere",
+                        "source0_center": [0.0, 0.0, 0.35],
+                        "source0_size": [0.35, 0.35, 0.35],
+                        "source0_density_rate": 4.0,
+                        "source0_temperature_rate": 4000.0,
+                        "source0_velocity": [0.0, 0.0, 1.2],
+                        "obstacle0_shape": "box",
+                        "obstacle0_center": [0.15, 0.0, 2.4],
+                        "obstacle0_size": [0.7, 0.7, 0.12],
+                        "playing": true,
+                        "enabled": true
+                    }
+                }
+            ]
         }
     ]
 }
