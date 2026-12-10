@@ -564,11 +564,11 @@ jobs:
             exit 1
           fi
           # The streamed world demo cooked into an archive: the cook builds an
-          # HLOD for each of its 36 cells, and the walk draws the ones out of
-          # reach while its own checks hold.
+          # HLOD for each of its 121 cells on its two grids, and the walk draws
+          # the ones out of reach while its own checks hold.
           ./Binaries/alpha_cook --archive projects/streamed_world "${RUNNER_TEMP}/cooked-streamed_world" \
             2>&1 | tee cook-streamed_world.log
-          grep -q ' 36 world cell HLODs' cook-streamed_world.log
+          grep -q ' 121 world cell HLODs' cook-streamed_world.log
           xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streamed_world" \
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-cooked-streamed_world.log

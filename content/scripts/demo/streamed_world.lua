@@ -1,11 +1,13 @@
 -- The streamed world demo (projects/streamed_world): a walker crosses a
--- world of 6 x 6 cells, 32 m each, diagonally, and the engine's world
--- streamer loads the cells within 40 m of it and unloads the ones it has
+-- world edited as one, its objects partitioned into two grids, the ground
+-- and the blocks into cells of 32 m loaded within 40 m, the trees into
+-- cells of 16 m loaded within 24 m, diagonally, and the engine's world
+-- streamer loads the cells within reach of it and unloads the ones it has
 -- left behind; cooked, the cells out of reach but within 160 m draw their
 -- simplified meshes (HLODs) instead of leaving holes. It walks a fixed step
 -- a frame, so a headless run covers the walk whatever its frame rate, and
 -- checks that the streamer's main-thread time stays under the stated
--- threshold, that no more cells are loaded than the world's limit,
+-- threshold, that no more cells of a grid are loaded than its limit,
 -- that no cell within the walker's reach stays unloaded for long (a hole),
 -- and, once the world draws HLODs, that a cell it walks out of, drawn by
 -- itself or by its HLOD, stays drawn while it is within the HLOD distance;
@@ -37,9 +39,12 @@ local streamed_world = {
         threshold_ms = 25.0, -- the main-thread time a frame of streaming should stay under
         slow_frames = 3, -- the most frames of the walk that may go over threshold_ms
         ceiling_ms = 250.0, -- the most main-thread time any one frame of streaming may take
-        max_cells = 16, -- the world's max_loaded_cells
         hole_frames = 20, -- the most frames a cell within reach may stay unloaded
-        radius = 40.0, -- the walker's streaming source radius
+        -- Each grid's cell limit and loading range, as the world file gives them (a property cannot be a table).
+        buildings_limit = 16,
+        props_limit = 24,
+        buildings_range = 40.0,
+        props_range = 24.0,
         hlod_distance = 160.0, -- the world's hlod_distance
     },
 }
@@ -50,6 +55,13 @@ function streamed_world:on_start()
         log.error("streamed world: the scene has no walker")
         return
     end
+    -- The world is edited as one: on loose content its objects are partitioned into its cells as the demo starts,
+    -- writing the same files every time; a cooked build streams the cells the cook partitioned, and has no loose
+    -- content to partition.
+    local partitioned, why = pcall(world.partition, self.world)
+    if not partitioned then
+        log.info("streamed world: the world is not partitioned here: " .. tostring(why))
+    end
     if not world.load(self.world) then
         log.error("streamed world: the world could not be loaded")
     end
@@ -59,6 +71,9 @@ function streamed_world:on_start()
     self.drawn = {} -- whether each cell was drawn, by itself or by its HLOD, the frame before, by name
     self.hlods = false -- whether the world has drawn an HLOD: a cooked world
     self.done = false
+    self.limits = { buildings = self.buildings_limit, props = self.props_limit }
+    self.ranges = { buildings = self.buildings_range, props = self.props_range }
+    self.peaks = {} -- the most cells of each grid loaded at once, by grid name
     local device = render.device()
     self.timed = not (device ~= nil and device.backend == "d3d12" and device.software)
     if not self.timed then
@@ -80,9 +95,14 @@ function streamed_world:on_update(dt)
         log.warn(string.format("streamed world: a frame of streaming took %.2f ms, above %.1f ms", stats.ms,
                                self.threshold_ms))
     end
-    if stats.loaded > self.max_cells then
-        log.error(string.format("streamed world: %d cells loaded, above the limit of %d", stats.loaded,
-                                self.max_cells))
+    -- Each grid holds its own limit.
+    for _, grid in ipairs(stats.grids) do
+        local limit = self.limits[grid.name]
+        if limit ~= nil and grid.loaded > limit then
+            log.error(string.format("streamed world: %d cells of the grid %s loaded, past its limit of %d", grid.loaded,
+                                    grid.name, limit))
+        end
+        self.peaks[grid.name] = math.max(self.peaks[grid.name] or 0, grid.loaded)
     end
     for _, cell in ipairs(world.cells()) do
         if cell.gap <= 0 and cell.state ~= "loaded" then
@@ -98,7 +118,9 @@ function streamed_world:on_update(dt)
         end
         local drawn = cell.state == "loaded" or cell.hlod == "loaded"
         self.hlods = self.hlods or cell.hlod == "loaded"
-        if self.hlods and self.drawn[cell.name] and not drawn and cell.gap + self.radius <= self.hlod_distance then
+        -- A cell's gap is past its grid's loading range: its distance from the walker is the gap plus that range.
+        local range = self.ranges[cell.grid] or 0.0
+        if self.hlods and self.drawn[cell.name] and not drawn and cell.gap + range <= self.hlod_distance then
             self.holes = self.holes + 1
             log.error(string.format("streamed world: cell %s left a hole on the way out (cell %s, HLOD %s)", cell.name,
                                     cell.state, cell.hlod))
@@ -128,8 +150,9 @@ function streamed_world:check(stats)
     end
     if self.holes == 0 and stats.cells_loaded >= 12 and stats.cells_unloaded >= 1 and self.slow <= self.slow_frames then
         log.info(string.format("streamed world: the walk's checks passed (%d cells loaded, %d unloaded, at most "
-                               .. "%d at once, %.2f ms at most a frame, at most %d HLODs drawn)", stats.cells_loaded,
-                               stats.cells_unloaded, stats.peak_loaded, stats.peak_ms, stats.peak_hlods))
+                               .. "%d at once, %.2f ms at most a frame, at most %d HLODs drawn; at most %d buildings "
+                               .. "and %d props cells)", stats.cells_loaded, stats.cells_unloaded, stats.peak_loaded,
+                               stats.peak_ms, stats.peak_hlods, self.peaks.buildings or 0, self.peaks.props or 0))
     end
 end
 

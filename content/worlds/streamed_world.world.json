@@ -1,591 +1,2086 @@
 {
-    "format": "alphaengine.world",
-    "version": 1,
-    "persistent_level": "scenes/streamed_world/level.scene.json",
-    "cell_size": 32.0,
-    "streaming": {
-        "unload_margin": 8.0,
-        "max_loaded_cells": 16,
-        "budget_ms": 2.0,
-        "hlod_distance": 160.0,
-        "max_loaded_hlods": 36
-    },
     "cells": [
         {
-            "name": "0_0",
-            "scene": "scenes/streamed_world/cell_0_0.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    32.0,
+                    31.5
+                ],
                 "min": [
                     0.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_0",
+            "scene": "worlds/streamed_world.cells/buildings_0_0.scene.json"
         },
         {
-            "name": "1_0",
-            "scene": "scenes/streamed_world/cell_1_0.scene.json",
             "bounds": {
+                "max": [
+                    64.0,
+                    32.0,
+                    31.5
+                ],
                 "min": [
                     32.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    64.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_0",
+            "scene": "worlds/streamed_world.cells/buildings_1_0.scene.json"
         },
         {
-            "name": "2_0",
-            "scene": "scenes/streamed_world/cell_2_0.scene.json",
             "bounds": {
+                "max": [
+                    96.0,
+                    32.0,
+                    32.0
+                ],
                 "min": [
                     64.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    96.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_0",
+            "scene": "worlds/streamed_world.cells/buildings_2_0.scene.json"
         },
         {
-            "name": "3_0",
-            "scene": "scenes/streamed_world/cell_3_0.scene.json",
             "bounds": {
+                "max": [
+                    128.0,
+                    32.0,
+                    31.5
+                ],
                 "min": [
                     96.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    128.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_0",
+            "scene": "worlds/streamed_world.cells/buildings_3_0.scene.json"
         },
         {
-            "name": "4_0",
-            "scene": "scenes/streamed_world/cell_4_0.scene.json",
             "bounds": {
+                "max": [
+                    160.0,
+                    32.0,
+                    31.5
+                ],
                 "min": [
                     128.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    160.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_4_0",
+            "scene": "worlds/streamed_world.cells/buildings_4_0.scene.json"
         },
         {
-            "name": "5_0",
-            "scene": "scenes/streamed_world/cell_5_0.scene.json",
             "bounds": {
+                "max": [
+                    192.0,
+                    32.0,
+                    31.5
+                ],
                 "min": [
                     160.0,
                     0.0,
                     -0.5
-                ],
-                "max": [
-                    192.0,
-                    32.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_5_0",
+            "scene": "worlds/streamed_world.cells/buildings_5_0.scene.json"
         },
         {
-            "name": "0_1",
-            "scene": "scenes/streamed_world/cell_0_1.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    64.0,
+                    32.0
+                ],
                 "min": [
                     0.0,
                     32.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    64.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_1",
+            "scene": "worlds/streamed_world.cells/buildings_0_1.scene.json"
         },
         {
-            "name": "1_1",
-            "scene": "scenes/streamed_world/cell_1_1.scene.json",
             "bounds": {
+                "max": [
+                    64.0,
+                    64.0,
+                    32.0
+                ],
                 "min": [
                     32.0,
                     32.0,
                     -0.5
-                ],
-                "max": [
-                    64.0,
-                    64.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_1",
+            "scene": "worlds/streamed_world.cells/buildings_1_1.scene.json"
         },
         {
-            "name": "2_1",
-            "scene": "scenes/streamed_world/cell_2_1.scene.json",
             "bounds": {
-                "min": [
-                    64.0,
-                    32.0,
-                    -0.5
-                ],
                 "max": [
                     96.0,
                     64.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    64.0,
+                    32.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_1",
+            "scene": "worlds/streamed_world.cells/buildings_2_1.scene.json"
         },
         {
-            "name": "3_1",
-            "scene": "scenes/streamed_world/cell_3_1.scene.json",
             "bounds": {
+                "max": [
+                    128.0,
+                    64.0,
+                    32.0
+                ],
                 "min": [
                     96.0,
                     32.0,
                     -0.5
-                ],
-                "max": [
-                    128.0,
-                    64.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_1",
+            "scene": "worlds/streamed_world.cells/buildings_3_1.scene.json"
         },
         {
-            "name": "4_1",
-            "scene": "scenes/streamed_world/cell_4_1.scene.json",
             "bounds": {
+                "max": [
+                    160.0,
+                    64.0,
+                    32.0
+                ],
                 "min": [
                     128.0,
                     32.0,
                     -0.5
-                ],
-                "max": [
-                    160.0,
-                    64.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_4_1",
+            "scene": "worlds/streamed_world.cells/buildings_4_1.scene.json"
         },
         {
-            "name": "5_1",
-            "scene": "scenes/streamed_world/cell_5_1.scene.json",
             "bounds": {
-                "min": [
-                    160.0,
-                    32.0,
-                    -0.5
-                ],
                 "max": [
                     192.0,
                     64.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    160.0,
+                    32.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_5_1",
+            "scene": "worlds/streamed_world.cells/buildings_5_1.scene.json"
         },
         {
-            "name": "0_2",
-            "scene": "scenes/streamed_world/cell_0_2.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    96.0,
+                    32.0
+                ],
                 "min": [
                     0.0,
                     64.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    96.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_2",
+            "scene": "worlds/streamed_world.cells/buildings_0_2.scene.json"
         },
         {
-            "name": "1_2",
-            "scene": "scenes/streamed_world/cell_1_2.scene.json",
             "bounds": {
+                "max": [
+                    64.0,
+                    96.0,
+                    32.0
+                ],
                 "min": [
                     32.0,
                     64.0,
                     -0.5
-                ],
-                "max": [
-                    64.0,
-                    96.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_2",
+            "scene": "worlds/streamed_world.cells/buildings_1_2.scene.json"
         },
         {
-            "name": "2_2",
-            "scene": "scenes/streamed_world/cell_2_2.scene.json",
             "bounds": {
+                "max": [
+                    96.0,
+                    96.0,
+                    32.0
+                ],
                 "min": [
                     64.0,
                     64.0,
                     -0.5
-                ],
-                "max": [
-                    96.0,
-                    96.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_2",
+            "scene": "worlds/streamed_world.cells/buildings_2_2.scene.json"
         },
         {
-            "name": "3_2",
-            "scene": "scenes/streamed_world/cell_3_2.scene.json",
             "bounds": {
-                "min": [
-                    96.0,
-                    64.0,
-                    -0.5
-                ],
                 "max": [
                     128.0,
                     96.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    96.0,
+                    64.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_2",
+            "scene": "worlds/streamed_world.cells/buildings_3_2.scene.json"
         },
         {
-            "name": "4_2",
-            "scene": "scenes/streamed_world/cell_4_2.scene.json",
             "bounds": {
+                "max": [
+                    160.0,
+                    96.0,
+                    32.0
+                ],
                 "min": [
                     128.0,
                     64.0,
                     -0.5
-                ],
-                "max": [
-                    160.0,
-                    96.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_4_2",
+            "scene": "worlds/streamed_world.cells/buildings_4_2.scene.json"
         },
         {
-            "name": "5_2",
-            "scene": "scenes/streamed_world/cell_5_2.scene.json",
             "bounds": {
-                "min": [
-                    160.0,
-                    64.0,
-                    -0.5
-                ],
                 "max": [
                     192.0,
                     96.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    160.0,
+                    64.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_5_2",
+            "scene": "worlds/streamed_world.cells/buildings_5_2.scene.json"
         },
         {
-            "name": "0_3",
-            "scene": "scenes/streamed_world/cell_0_3.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    128.0,
+                    32.0
+                ],
                 "min": [
                     0.0,
                     96.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    128.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_3",
+            "scene": "worlds/streamed_world.cells/buildings_0_3.scene.json"
         },
         {
-            "name": "1_3",
-            "scene": "scenes/streamed_world/cell_1_3.scene.json",
             "bounds": {
-                "min": [
-                    32.0,
-                    96.0,
-                    -0.5
-                ],
                 "max": [
                     64.0,
                     128.0,
-                    10.0
+                    31.5
+                ],
+                "min": [
+                    32.0,
+                    96.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_3",
+            "scene": "worlds/streamed_world.cells/buildings_1_3.scene.json"
         },
         {
-            "name": "2_3",
-            "scene": "scenes/streamed_world/cell_2_3.scene.json",
             "bounds": {
+                "max": [
+                    96.0,
+                    128.0,
+                    31.5
+                ],
                 "min": [
                     64.0,
                     96.0,
                     -0.5
-                ],
-                "max": [
-                    96.0,
-                    128.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_3",
+            "scene": "worlds/streamed_world.cells/buildings_2_3.scene.json"
         },
         {
-            "name": "3_3",
-            "scene": "scenes/streamed_world/cell_3_3.scene.json",
             "bounds": {
+                "max": [
+                    128.0,
+                    128.0,
+                    31.5
+                ],
                 "min": [
                     96.0,
                     96.0,
                     -0.5
-                ],
-                "max": [
-                    128.0,
-                    128.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_3",
+            "scene": "worlds/streamed_world.cells/buildings_3_3.scene.json"
         },
         {
-            "name": "4_3",
-            "scene": "scenes/streamed_world/cell_4_3.scene.json",
             "bounds": {
-                "min": [
-                    128.0,
-                    96.0,
-                    -0.5
-                ],
                 "max": [
                     160.0,
                     128.0,
-                    10.0
-                ]
-            }
-        },
-        {
-            "name": "5_3",
-            "scene": "scenes/streamed_world/cell_5_3.scene.json",
-            "bounds": {
+                    32.0
+                ],
                 "min": [
-                    160.0,
+                    128.0,
                     96.0,
                     -0.5
-                ],
+                ]
+            },
+            "grid": "buildings",
+            "name": "buildings_4_3",
+            "scene": "worlds/streamed_world.cells/buildings_4_3.scene.json"
+        },
+        {
+            "bounds": {
                 "max": [
                     192.0,
                     128.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    160.0,
+                    96.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_5_3",
+            "scene": "worlds/streamed_world.cells/buildings_5_3.scene.json"
         },
         {
-            "name": "0_4",
-            "scene": "scenes/streamed_world/cell_0_4.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    160.0,
+                    32.0
+                ],
                 "min": [
                     0.0,
                     128.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    160.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_4",
+            "scene": "worlds/streamed_world.cells/buildings_0_4.scene.json"
         },
         {
-            "name": "1_4",
-            "scene": "scenes/streamed_world/cell_1_4.scene.json",
             "bounds": {
-                "min": [
-                    32.0,
-                    128.0,
-                    -0.5
-                ],
                 "max": [
                     64.0,
                     160.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    32.0,
+                    128.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_4",
+            "scene": "worlds/streamed_world.cells/buildings_1_4.scene.json"
         },
         {
-            "name": "2_4",
-            "scene": "scenes/streamed_world/cell_2_4.scene.json",
             "bounds": {
+                "max": [
+                    96.0,
+                    160.0,
+                    32.0
+                ],
                 "min": [
                     64.0,
                     128.0,
                     -0.5
-                ],
-                "max": [
-                    96.0,
-                    160.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_4",
+            "scene": "worlds/streamed_world.cells/buildings_2_4.scene.json"
         },
         {
-            "name": "3_4",
-            "scene": "scenes/streamed_world/cell_3_4.scene.json",
             "bounds": {
+                "max": [
+                    128.0,
+                    160.0,
+                    32.0
+                ],
                 "min": [
                     96.0,
                     128.0,
                     -0.5
-                ],
-                "max": [
-                    128.0,
-                    160.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_4",
+            "scene": "worlds/streamed_world.cells/buildings_3_4.scene.json"
         },
         {
-            "name": "4_4",
-            "scene": "scenes/streamed_world/cell_4_4.scene.json",
             "bounds": {
+                "max": [
+                    160.0,
+                    160.0,
+                    32.0
+                ],
                 "min": [
                     128.0,
                     128.0,
                     -0.5
-                ],
-                "max": [
-                    160.0,
-                    160.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_4_4",
+            "scene": "worlds/streamed_world.cells/buildings_4_4.scene.json"
         },
         {
-            "name": "5_4",
-            "scene": "scenes/streamed_world/cell_5_4.scene.json",
             "bounds": {
-                "min": [
-                    160.0,
-                    128.0,
-                    -0.5
-                ],
                 "max": [
                     192.0,
                     160.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    160.0,
+                    128.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_5_4",
+            "scene": "worlds/streamed_world.cells/buildings_5_4.scene.json"
         },
         {
-            "name": "0_5",
-            "scene": "scenes/streamed_world/cell_0_5.scene.json",
             "bounds": {
+                "max": [
+                    32.0,
+                    192.0,
+                    31.5
+                ],
                 "min": [
                     0.0,
                     160.0,
                     -0.5
-                ],
-                "max": [
-                    32.0,
-                    192.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_0_5",
+            "scene": "worlds/streamed_world.cells/buildings_0_5.scene.json"
         },
         {
-            "name": "1_5",
-            "scene": "scenes/streamed_world/cell_1_5.scene.json",
             "bounds": {
-                "min": [
-                    32.0,
-                    160.0,
-                    -0.5
-                ],
                 "max": [
                     64.0,
                     192.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    32.0,
+                    160.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_1_5",
+            "scene": "worlds/streamed_world.cells/buildings_1_5.scene.json"
         },
         {
-            "name": "2_5",
-            "scene": "scenes/streamed_world/cell_2_5.scene.json",
             "bounds": {
+                "max": [
+                    96.0,
+                    192.0,
+                    32.0
+                ],
                 "min": [
                     64.0,
                     160.0,
                     -0.5
-                ],
-                "max": [
-                    96.0,
-                    192.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_2_5",
+            "scene": "worlds/streamed_world.cells/buildings_2_5.scene.json"
         },
         {
-            "name": "3_5",
-            "scene": "scenes/streamed_world/cell_3_5.scene.json",
             "bounds": {
-                "min": [
-                    96.0,
-                    160.0,
-                    -0.5
-                ],
                 "max": [
                     128.0,
                     192.0,
-                    10.0
+                    32.0
+                ],
+                "min": [
+                    96.0,
+                    160.0,
+                    -0.5
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_3_5",
+            "scene": "worlds/streamed_world.cells/buildings_3_5.scene.json"
         },
         {
-            "name": "4_5",
-            "scene": "scenes/streamed_world/cell_4_5.scene.json",
             "bounds": {
+                "max": [
+                    160.0,
+                    192.0,
+                    32.0
+                ],
                 "min": [
                     128.0,
                     160.0,
                     -0.5
-                ],
-                "max": [
-                    160.0,
-                    192.0,
-                    10.0
                 ]
-            }
+            },
+            "grid": "buildings",
+            "name": "buildings_4_5",
+            "scene": "worlds/streamed_world.cells/buildings_4_5.scene.json"
         },
         {
-            "name": "5_5",
-            "scene": "scenes/streamed_world/cell_5_5.scene.json",
             "bounds": {
+                "max": [
+                    192.0,
+                    192.0,
+                    32.0
+                ],
                 "min": [
                     160.0,
                     160.0,
                     -0.5
+                ]
+            },
+            "grid": "buildings",
+            "name": "buildings_5_5",
+            "scene": "worlds/streamed_world.cells/buildings_5_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    16.0,
+                    16.0
                 ],
+                "min": [
+                    32.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_0",
+            "scene": "worlds/streamed_world.cells/props_2_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    16.496145248413086,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_0",
+            "scene": "worlds/streamed_world.cells/props_7_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    16.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_0",
+            "scene": "worlds/streamed_world.cells/props_9_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    16.03424835205078,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    0.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_0",
+            "scene": "worlds/streamed_world.cells/props_10_0.scene.json"
+        },
+        {
+            "bounds": {
                 "max": [
                     192.0,
-                    192.0,
-                    10.0
+                    16.0,
+                    16.0
+                ],
+                "min": [
+                    174.57533264160156,
+                    0.0,
+                    0.0
                 ]
-            }
+            },
+            "grid": "props",
+            "name": "props_11_0",
+            "scene": "worlds/streamed_world.cells/props_11_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    17.195356369018555,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    16.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_1",
+            "scene": "worlds/streamed_world.cells/props_0_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    78.69544219970703,
+                    16.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_1",
+            "scene": "worlds/streamed_world.cells/props_5_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    113.45283508300781,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    16.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_1",
+            "scene": "worlds/streamed_world.cells/props_6_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    16.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_1",
+            "scene": "worlds/streamed_world.cells/props_8_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    15.708084106445313,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_1",
+            "scene": "worlds/streamed_world.cells/props_9_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    32.0,
+                    16.0
+                ],
+                "min": [
+                    175.0360107421875,
+                    16.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_1",
+            "scene": "worlds/streamed_world.cells/props_11_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    48.6590690612793,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_2",
+            "scene": "worlds/streamed_world.cells/props_2_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    48.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_2",
+            "scene": "worlds/streamed_world.cells/props_4_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    48.51730728149414,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_2",
+            "scene": "worlds/streamed_world.cells/props_6_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    48.988555908203125,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_2",
+            "scene": "worlds/streamed_world.cells/props_7_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    48.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_2",
+            "scene": "worlds/streamed_world.cells/props_8_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    48.0,
+                    16.0
+                ],
+                "min": [
+                    176.0,
+                    32.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_2",
+            "scene": "worlds/streamed_world.cells/props_11_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    47.432498931884766,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_3",
+            "scene": "worlds/streamed_world.cells/props_0_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    32.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    15.1573486328125,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_3",
+            "scene": "worlds/streamed_world.cells/props_1_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    48.0,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_3",
+            "scene": "worlds/streamed_world.cells/props_3_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_3",
+            "scene": "worlds/streamed_world.cells/props_4_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    47.483001708984375,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_3",
+            "scene": "worlds/streamed_world.cells/props_8_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_3",
+            "scene": "worlds/streamed_world.cells/props_9_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.3572540283203,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_3",
+            "scene": "worlds/streamed_world.cells/props_10_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    64.0,
+                    16.0
+                ],
+                "min": [
+                    175.56484985351563,
+                    48.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_3",
+            "scene": "worlds/streamed_world.cells/props_11_3.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_4",
+            "scene": "worlds/streamed_world.cells/props_0_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    32.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    16.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_4",
+            "scene": "worlds/streamed_world.cells/props_1_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_4",
+            "scene": "worlds/streamed_world.cells/props_2_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    80.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_4",
+            "scene": "worlds/streamed_world.cells/props_5_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_4",
+            "scene": "worlds/streamed_world.cells/props_6_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_4",
+            "scene": "worlds/streamed_world.cells/props_7_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_4",
+            "scene": "worlds/streamed_world.cells/props_8_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_4",
+            "scene": "worlds/streamed_world.cells/props_9_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    80.12397003173828,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_4",
+            "scene": "worlds/streamed_world.cells/props_10_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    80.0,
+                    16.0
+                ],
+                "min": [
+                    176.0,
+                    64.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_4",
+            "scene": "worlds/streamed_world.cells/props_11_4.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    96.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    80.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_5",
+            "scene": "worlds/streamed_world.cells/props_0_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    96.0,
+                    16.0
+                ],
+                "min": [
+                    79.9965591430664,
+                    80.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_5",
+            "scene": "worlds/streamed_world.cells/props_5_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    96.0,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    80.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_5",
+            "scene": "worlds/streamed_world.cells/props_7_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    96.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    80.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_5",
+            "scene": "worlds/streamed_world.cells/props_8_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    96.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    80.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_5",
+            "scene": "worlds/streamed_world.cells/props_9_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    17.300077438354492,
+                    112.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_6",
+            "scene": "worlds/streamed_world.cells/props_0_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    112.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_6",
+            "scene": "worlds/streamed_world.cells/props_2_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    112.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_6",
+            "scene": "worlds/streamed_world.cells/props_4_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    113.71566772460938,
+                    16.0
+                ],
+                "min": [
+                    80.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_6",
+            "scene": "worlds/streamed_world.cells/props_5_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    112.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_6",
+            "scene": "worlds/streamed_world.cells/props_8_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    112.53667449951172,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_6",
+            "scene": "worlds/streamed_world.cells/props_9_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    112.0,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_6",
+            "scene": "worlds/streamed_world.cells/props_10_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    113.79657745361328,
+                    16.0
+                ],
+                "min": [
+                    176.0,
+                    96.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_6",
+            "scene": "worlds/streamed_world.cells/props_11_6.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    112.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_7",
+            "scene": "worlds/streamed_world.cells/props_0_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    112.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_7",
+            "scene": "worlds/streamed_world.cells/props_2_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    112.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_7",
+            "scene": "worlds/streamed_world.cells/props_4_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    111.00005340576172,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_7",
+            "scene": "worlds/streamed_world.cells/props_7_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    112.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_7",
+            "scene": "worlds/streamed_world.cells/props_8_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    128.0,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    112.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_7",
+            "scene": "worlds/streamed_world.cells/props_10_7.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_8",
+            "scene": "worlds/streamed_world.cells/props_0_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_8",
+            "scene": "worlds/streamed_world.cells/props_2_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    46.97529983520508,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_8",
+            "scene": "worlds/streamed_world.cells/props_3_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    144.64605712890625,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_8",
+            "scene": "worlds/streamed_world.cells/props_4_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    80.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_8",
+            "scene": "worlds/streamed_world.cells/props_5_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    145.31118774414063,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_8",
+            "scene": "worlds/streamed_world.cells/props_6_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    145.81224060058594,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_8",
+            "scene": "worlds/streamed_world.cells/props_7_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_8",
+            "scene": "worlds/streamed_world.cells/props_8_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    144.9430694580078,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_8",
+            "scene": "worlds/streamed_world.cells/props_9_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.03311157226563,
+                    144.96942138671875,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_8",
+            "scene": "worlds/streamed_world.cells/props_10_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    144.0,
+                    16.0
+                ],
+                "min": [
+                    175.96551513671875,
+                    128.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_8",
+            "scene": "worlds/streamed_world.cells/props_11_8.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    142.7391357421875,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_9",
+            "scene": "worlds/streamed_world.cells/props_0_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    32.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    16.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_9",
+            "scene": "worlds/streamed_world.cells/props_1_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    48.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_9",
+            "scene": "worlds/streamed_world.cells/props_3_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.21519470214844,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    142.95468139648438,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_9",
+            "scene": "worlds/streamed_world.cells/props_4_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_9",
+            "scene": "worlds/streamed_world.cells/props_6_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_9",
+            "scene": "worlds/streamed_world.cells/props_7_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    144.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_9",
+            "scene": "worlds/streamed_world.cells/props_9_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    160.0,
+                    16.0
+                ],
+                "min": [
+                    160.0,
+                    144.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_9",
+            "scene": "worlds/streamed_world.cells/props_10_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    16.0,
+                    176.0,
+                    16.0
+                ],
+                "min": [
+                    0.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_10",
+            "scene": "worlds/streamed_world.cells/props_0_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    176.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_10",
+            "scene": "worlds/streamed_world.cells/props_2_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.78331756591797,
+                    176.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_10",
+            "scene": "worlds/streamed_world.cells/props_4_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    176.0,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_10",
+            "scene": "worlds/streamed_world.cells/props_6_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    145.4652557373047,
+                    178.33712768554688,
+                    16.0
+                ],
+                "min": [
+                    128.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_10",
+            "scene": "worlds/streamed_world.cells/props_8_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    176.0,
+                    16.0
+                ],
+                "min": [
+                    176.0,
+                    160.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_11_10",
+            "scene": "worlds/streamed_world.cells/props_11_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    32.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    16.0,
+                    176.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_11",
+            "scene": "worlds/streamed_world.cells/props_1_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    48.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    32.0,
+                    176.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_2_11",
+            "scene": "worlds/streamed_world.cells/props_2_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    80.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    64.0,
+                    176.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_11",
+            "scene": "worlds/streamed_world.cells/props_4_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    96.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    80.0,
+                    176.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_11",
+            "scene": "worlds/streamed_world.cells/props_5_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    112.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    96.0,
+                    176.0,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_6_11",
+            "scene": "worlds/streamed_world.cells/props_6_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    192.0,
+                    16.0
+                ],
+                "min": [
+                    112.0,
+                    175.56529235839844,
+                    0.0
+                ]
+            },
+            "grid": "props",
+            "name": "props_7_11",
+            "scene": "worlds/streamed_world.cells/props_7_11.scene.json"
         }
-    ]
+    ],
+    "format": "alphaengine.world",
+    "grids": [
+        {
+            "cell_size": 32.0,
+            "loading_range": 40.0,
+            "max_loaded_cells": 16,
+            "name": "buildings"
+        },
+        {
+            "cell_size": 16.0,
+            "loading_range": 24.0,
+            "max_loaded_cells": 24,
+            "name": "props"
+        }
+    ],
+    "objects": "scenes/streamed_world/objects.scene.json",
+    "persistent_level": "worlds/streamed_world.cells/persistent_level.scene.json",
+    "streaming": {
+        "budget_ms": 2.0,
+        "hlod_distance": 160.0,
+        "max_loaded_cells": 16,
+        "max_loaded_hlods": 128,
+        "unload_margin": 8.0
+    },
+    "version": 2
 }

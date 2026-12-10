@@ -2,30 +2,39 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2015-2026 Tomislav Radanovic
 
-"""Writes the streamed world demo's content: a world of 6 x 6 cells, 32 m
-each, as worlds/streamed_world.world.json, each cell a scene of its own,
-scenes/streamed_world/cell_<x>_<y>.scene.json (a ground tile and six
-blocks and trees, placed by a generator seeded with the cell's position),
-the world's persistent level, scenes/streamed_world/level.scene.json (a
-tower at its centre), and the startup scene, scenes/streamed_world.scene.json
-(the lights, the walker with its streaming source and the camera following
-it).
+"""Writes the streamed world demo's content as one world to edit: its
+objects in one split scene, scenes/streamed_world/objects.scene.json, an
+object file each in scenes/streamed_world/objects.objects/ (a ground tile
+and six blocks and trees for each 32 m square of 6 x 6, placed by a
+generator seeded with the square's position, and a tower at the centre,
+always loaded), and worlds/streamed_world.world.json, a world of version 2
+naming them, on two grids: the ground and the blocks on "buildings", cells
+of 32 m loading 40 m out, the trees on "props", cells of 16 m loading 24 m
+out. The world's cells are written by the engine's partition, which the
+demo's script runs on loose content as it starts (world.partition) and the
+cook runs again; this writes none. Also the startup scene,
+scenes/streamed_world.scene.json (the lights, the walker with its streaming
+source and the camera following it).
 
   generate_streamed_world_content.py [content root]   (default: content/)
 
 The same every time, so the files it writes match those in the repository.
-Replaces what is there; the meta files are left to the asset database.
+Replaces what is there, the cell scenes of the world it wrote cell by cell
+included; the meta files are left to the asset database.
 """
 
+import hashlib
 import json
 import math
 import os
 import random
+import shutil
 import sys
 from pathlib import Path
 
 GRID = 6  # cells along x and along y
-CELL = 32.0  # metres a cell's box spans along x and y
+CELL = 32.0  # metres a square of the generator, and a cell of the "buildings" grid, spans along x and y
+PROP_CELL = 16.0  # metres a cell of the "props" grid spans along x and y
 BOX = "box:1x1x1:1x1x1:position_uv_normal_tangent"
 SPHERE = "sphere:16x32:position_uv_normal_tangent"
 
@@ -57,55 +66,87 @@ def write(content, path, document):
         out.write("\n")
 
 
-def cell_scene(gx, gy):
-    # Cell (gx, gy): a ground tile and six blocks and trees, placed by a generator seeded with the cell's position.
+def world_object(grid=None, always_loaded=False):
+    # A world_object component placing its node on @grid of the world, or in the always-loaded level.
+    fields = {"always_loaded": True} if always_loaded else {"grid": grid}
+    return {"type": "world_object", "fields": fields}
+
+
+def object_file(order, name, entry):
+    # An object file of a split scene: one node, its own, named by a GUID made from its name.
+    guid = hashlib.md5(("streamed_world/" + name).encode()).hexdigest()
+    return guid, {"format": "alphaengine.scene.object", "version": 4, "guid": guid, "order": float(order),
+                  "nodes": [entry]}
+
+
+def square_objects(gx, gy):
+    # The objects of one 32 m square: its ground tile and six blocks and trees, as (name, node) pairs, placed by a
+    # generator seeded with the square's position.
     rng = random.Random(gx * 131 + gy * 7919)
     x0, y0 = gx * CELL, gy * CELL
     hue = (gx * 0.13 + gy * 0.07) % 1.0
     ground = (0.35 + 0.15 * math.sin(hue * 6.28), 0.45 + 0.1 * math.cos(hue * 6.28), 0.3)
-    nodes = [node(1, "ground", (x0 + CELL / 2, y0 + CELL / 2, -0.25), [mesh(BOX, ground, 0.9)],
-                  scale=(CELL, CELL, 0.5))]
+    square = "%d_%d" % (gx, gy)
+    objects = [("ground_" + square, node(1, "ground", (x0 + CELL / 2, y0 + CELL / 2, -0.25),
+                                         [mesh(BOX, ground, 0.9), world_object("buildings")],
+                                         scale=(CELL, CELL, 0.5)))]
     for index in range(6):
         px, py = x0 + rng.uniform(4, CELL - 4), y0 + rng.uniform(4, CELL - 4)
         if rng.random() < 0.5:
             size = rng.uniform(1.5, 4.0)
             height = rng.uniform(2.0, 9.0)
             color = (rng.uniform(0.4, 0.8), rng.uniform(0.35, 0.6), rng.uniform(0.3, 0.5))
-            nodes.append(node(2 + index, "block", (px, py, height / 2), [mesh(BOX, color)],
-                              scale=(size, size, height)))
+            objects.append(("block_%s_%d" % (square, index),
+                            node(1, "block", (px, py, height / 2), [mesh(BOX, color), world_object("buildings")],
+                                 scale=(size, size, height))))
         else:
             radius = rng.uniform(1.0, 2.5)
             color = (rng.uniform(0.15, 0.35), rng.uniform(0.45, 0.75), rng.uniform(0.2, 0.4))
-            nodes.append(node(2 + index, "tree", (px, py, radius), [mesh(SPHERE, color)],
-                              scale=(radius, radius, radius)))
-    return scene(nodes)
+            objects.append(("tree_%s_%d" % (square, index),
+                            node(1, "tree", (px, py, radius), [mesh(SPHERE, color), world_object("props")],
+                                 scale=(radius, radius, radius))))
+    return objects
 
 
 def main():
     content = sys.argv[1] if len(sys.argv) > 1 else "content"
-    cells = []
+    # What the world written cell by cell, and an earlier run, left: the partition writes the cells itself.
+    for old in [Path(content) / "scenes/streamed_world" / name for name in ("level.scene.json", "objects.objects")]:
+        if old.is_dir():
+            shutil.rmtree(old)
+        elif old.exists():
+            old.unlink()
+    for old in (Path(content) / "scenes/streamed_world").glob("cell_*.scene.json*"):
+        old.unlink()
+    for old in [Path(content) / "scenes/streamed_world/level.scene.json.meta"]:
+        if old.exists():
+            old.unlink()
+
+    objects = []
     for gy in range(GRID):
         for gx in range(GRID):
-            name = "%d_%d" % (gx, gy)
-            path = "scenes/streamed_world/cell_%s.scene.json" % name
-            write(content, path, cell_scene(gx, gy))
-            x0, y0 = gx * CELL, gy * CELL
-            cells.append({"name": name, "scene": path,
-                          "bounds": {"min": [x0, y0, -0.5], "max": [x0 + CELL, y0 + CELL, 10.0]}})
-
-    # The persistent level: a tower at the world's centre, seen from every cell.
+            objects.extend(square_objects(gx, gy))
+    # The tower at the world's centre, seen from every cell, in the always-loaded level.
     middle = GRID * CELL / 2
-    write(content, "scenes/streamed_world/level.scene.json", scene([
-        node(1, "tower", (middle, middle, 20.0), [mesh(BOX, (0.8, 0.78, 0.72), 0.6)], scale=(4.0, 4.0, 40.0)),
-    ]))
+    objects.append(("tower", node(1, "tower", (middle, middle, 20.0),
+                                  [mesh(BOX, (0.8, 0.78, 0.72), 0.6), world_object(always_loaded=True)],
+                                  scale=(4.0, 4.0, 40.0))))
+    write(content, "scenes/streamed_world/objects.scene.json",
+          {"format": "alphaengine.scene", "version": 4, "layout": "split"})
+    for order, (name, entry) in enumerate(objects):
+        guid, document = object_file(order, name, entry)
+        write(content, "scenes/streamed_world/objects.objects/%s.object.json" % guid, document)
 
     write(content, "worlds/streamed_world.world.json", {
-        "format": "alphaengine.world", "version": 1,
-        "persistent_level": "scenes/streamed_world/level.scene.json",
-        "cell_size": CELL,
+        "format": "alphaengine.world", "version": 2,
+        "objects": "scenes/streamed_world/objects.scene.json",
         "streaming": {"unload_margin": 8.0, "max_loaded_cells": 16, "budget_ms": 2.0,
-                      "hlod_distance": 160.0, "max_loaded_hlods": 36},
-        "cells": cells,
+                      "hlod_distance": 160.0, "max_loaded_hlods": 128},
+        "grids": [
+            {"name": "buildings", "cell_size": CELL, "loading_range": 40.0, "max_loaded_cells": 16},
+            {"name": "props", "cell_size": PROP_CELL, "loading_range": 24.0, "max_loaded_cells": 24},
+        ],
+        "cells": [],
     })
 
     # The startup scene: the lights, the walker that streams the world around it, and the camera following it.
