@@ -1,11 +1,13 @@
 -- The animation graph sample's character (projects/animation_graph), for a
 -- node that carries a character controller: it spawns the robot model
 -- (models/robot/robot.gltf) under its node and plays the animation graph
--- (animation/robot.animgraph.json) on the robot's animator, setting the
--- graph's parameters every step. The graph blends idle, stroll, walk, jog
--- and run by speed, turns on the spot by the turn rate and jumps on a
--- trigger, landing into the run, cross-fading between them where the poses
--- differ. Its root motion walks the character controller as fast as the
+-- (animation/robot_inertialized.animgraph.json) on the robot's animator,
+-- setting the graph's parameters every step. The graph blends idle, stroll,
+-- walk, jog and run by speed, turns on the spot by the turn rate and jumps
+-- on a trigger, landing into the run; it moves between walking and turning
+-- and into the jump by inertialization (the new state plays at once and the
+-- old pose's difference from it decays away), so only one state is
+-- evaluated and no motion is mixed with another. Its root motion walks the character controller as fast as the
 -- planted foot pushes, its foot placement keeps the feet on the stairs and
 -- the ramp, and its look-at turns the head to follow the orb that floats
 -- ahead of the robot. Its footsteps, events of the stroll, walk, jog and
@@ -45,7 +47,7 @@ local robot = {
         turn_speed = math.pi / 1.5, -- radians per second: half a turn in a second and a half
         idle_seconds = 3.0, -- seconds without input before the course takes over again
         model = "models/robot/robot.gltf",
-        graph = "animation/robot.animgraph.json",
+        graph = "animation/robot_inertialized.animgraph.json",
         look_target = "look_target",
     },
 }
