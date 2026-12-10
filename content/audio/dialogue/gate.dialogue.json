@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.dialogue",
+    "version": 1,
+    "audio": "audio/dialogue/{locale}/{id}.ogg",
+    "lines": [
+        { "id": "traveller_greet", "speaker": "dialogue.speaker.traveller", "text_key": "dialogue.line.traveller_greet" },
+        { "id": "guard_reply", "speaker": "dialogue.speaker.guard", "text_key": "dialogue.line.guard_reply" },
+        { "id": "traveller_ask", "speaker": "dialogue.speaker.traveller", "text_key": "dialogue.line.traveller_ask" },
+        { "id": "guard_answer", "speaker": "dialogue.speaker.guard", "text_key": "dialogue.line.guard_answer" },
+        { "id": "guard_alarm", "speaker": "dialogue.speaker.guard", "text_key": "dialogue.line.guard_alarm", "priority": 200 }
+    ]
+}

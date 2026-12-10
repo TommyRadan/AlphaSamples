@@ -9,6 +9,19 @@
             "language": "Deutsch",
             "version": "Version 2.0 von AlphaEngine",
             "hint": "Die Leertaste wechselt die Sprache"
+        },
+        "dialogue": {
+            "speaker": {
+                "traveller": "Reisende",
+                "guard": "Wache"
+            },
+            "line": {
+                "traveller_greet": "Guten Abend!",
+                "guard_reply": "Halt. Wer da?",
+                "traveller_ask": "Darf ich durch das Tor?",
+                "guard_answer": "Bei Tagesanbruch, nicht früher.",
+                "guard_alarm": "Wölfe! Auf die Mauer!"
+            }
         }
     }
 }
