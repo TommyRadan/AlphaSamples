@@ -51,6 +51,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `crowd` | a crowd of those robots strolling near and far from the camera and behind it, the animation update level of detail advancing the far and unseen ones less often, with the saving measured |
 | `motion_matching` | the robot steered round a course by a velocity alone, its graph picking frame after frame of one long clip of walks, runs, starts, stops and turns by motion matching, its feet kept planted |
 | `warping` | the robot's one walk clip warped to walk slower, faster and crabbing sideways, its strides scaled and its hips turned with its upper body facing ahead, its feet planted |
+| `distance_matching` | the robot walking along a row of marks and stopping on each, its stop clip played by the distance left to the mark |
 | `retargeting` | the robot's clips played on a taller character of other proportions and other joints through the humanoid rig both map, the two walking side by side, its feet planted however long its legs |
 | `third_person` | a character controller walking a course of stairs, slopes and moving platforms behind a following camera |
 | `crate` | a scene file with a textured glTF model, the project the cooked build is checked on |

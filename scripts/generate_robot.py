@@ -9,7 +9,7 @@ A blocky robot of thirteen joints (hips, spine, head, arms and legs with
 feet), each box of its one skinned mesh bound rigidly to its joint, facing
 glTF's +X with +Y up and its feet on the origin, and the clips its animation
 graph blends: idle, stroll, walk, jog, run, jump, land, turn_left and
-turn_right. The buffer is embedded as a data URI, so the file is text and the
+turn_right, and the walk_stop the distance matching project's stops play. The buffer is embedded as a data URI, so the file is text and the
 same every time it is written. In the stroll, walk, jog and run the middle of
 the right foot's stance falls a quarter of the way through the cycle and the
 left's three quarters of the way, so the gaits the graph blends plant their
@@ -504,6 +504,10 @@ LOCOMOTION_RUN = dict(speed=3.0, duration=0.7, duty=0.475, lift=0.11, arm=30, el
 LOCOMOTION_BLEND = (1.8, 2.8)
 LOCOMOTION_STANDING = 0.6
 LOCOMOTION_KEYS_PER_SECOND = 30
+# The walk_stop clip of robot.gltf, which the distance matching project's stops play: from the walk's
+# pace to a halt at WALK_STOP_DECELERATION metres per second per second, then standing still.
+WALK_STOP = [(1.4, 0.0, 0.0)]
+WALK_STOP_DECELERATION = 2.5
 
 
 def smoothstep(x):
@@ -559,17 +563,20 @@ def planted_leg(side, ankle, foot_yaw):
     }
 
 
-def locomotion():
+def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATION):
     """The locomotion clip's length, its key count and its sample(phase): the course of LOCOMOTION walked
     by its root, the hips carried along it and turned with it, and the feet stepping under them. Each foot
     stands still on the ground, where it landed, until its stride lifts it, and swings to where the hips
     will have it when it lands: half a stance ahead of them on the move, under its hip standing still. The
     stride's cycle moves on by as far as the hips travel, in the gaits it blends at the pace, and by time
     as it turns on the spot; standing still and not turning, the feet stay where they stand. The legs
-    reach their feet by two-bone IK, the arms and the spine swing as the gaits and the idle swing them."""
+    reach their feet by two-bone IK, the arms and the spine swing as the gaits and the idle swing them.
+    program is the course (LOCOMOTION by default), which starts at start_speed with the feet where the gait
+    has them then and slows at deceleration."""
+    program = program or LOCOMOTION
     walk, run = gait_angles(**LOCOMOTION_WALK), gait_angles(**LOCOMOTION_RUN)
     turn_left, turn_right = turn_angles(1.0), turn_angles(-1.0)
-    duration = sum(seconds for seconds, _, _ in LOCOMOTION)
+    duration = sum(seconds for seconds, _, _ in program)
     keys = round(duration * LOCOMOTION_KEYS_PER_SECOND)
     substeps = 8
     dt = duration / (keys * substeps)
@@ -577,8 +584,9 @@ def locomotion():
 
     # The course: per substep, where the hips are, which way they head, the pace, the turn and the cycle.
     states = []
-    speed = heading = rate = phase = x = z = 0.0
-    step, step_end = 0, LOCOMOTION[0][0]
+    heading = rate = phase = x = z = 0.0
+    speed = start_speed
+    step, step_end = 0, program[0][0]
     for n in range(keys * substeps + 1):
         t = n * dt
         r = smoothstep((speed - LOCOMOTION_BLEND[0]) / (LOCOMOTION_BLEND[1] - LOCOMOTION_BLEND[0]))
@@ -589,11 +597,11 @@ def locomotion():
         stepping = moving or abs(rate) > 1.0
         states.append(dict(t=t, x=x, z=z, heading=heading, speed=speed, rate=rate, phase=phase, r=r, duty=duty,
                            cycle=cycle, stepping=stepping))
-        while step + 1 < len(LOCOMOTION) and t >= step_end:
+        while step + 1 < len(program) and t >= step_end:
             step += 1
-            step_end += LOCOMOTION[step][0]
-        _, goal_speed, goal_rate = LOCOMOTION[step]
-        accel = LOCOMOTION_ACCELERATION if goal_speed > speed else LOCOMOTION_DECELERATION
+            step_end += program[step][0]
+        _, goal_speed, goal_rate = program[step]
+        accel = LOCOMOTION_ACCELERATION if goal_speed > speed else deceleration
         speed = toward(speed, goal_speed, accel * dt)
         rate = toward(rate, goal_rate, LOCOMOTION_TURNING * dt)
         heading += rate * dt
@@ -620,7 +628,14 @@ def locomotion():
     for side in "lr":
         places = [None] * len(states)
         n = 0
-        planted, planted_yaw = home(states[0], side, 0.0)
+        # Moving from the start, a planted foot stands where the stride has it.
+        first = states[0]
+        stance, step_of = in_stance(first, side)
+        ahead = 0.0
+        if first["speed"] >= 0.05 and stance:
+            length = first["cycle"] * first["duty"]
+            ahead = length / 2 - length * step_of / first["duty"]
+        planted, planted_yaw = home(first, side, ahead)
         while n < len(states):
             stance, _ = in_stance(states[n], side)
             if stance:
@@ -728,6 +743,8 @@ def build(locomotion_only=False):
         clip(writer, "land", land.duration, 15, land.sample),
         clip(writer, "turn_left", 0.8, 16, turn(1.0)),
         clip(writer, "turn_right", 0.8, 16, turn(-1.0)),
+        clip(writer, "walk_stop", *locomotion(WALK_STOP, start_speed=LOCOMOTION_WALK["speed"],
+                                              deceleration=WALK_STOP_DECELERATION)),
     ]
 
     nodes = []
