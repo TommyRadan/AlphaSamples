@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Full-body IK",
+    "content_root": "../../content",
+    "startup_scene": "scenes/full_body_ik.scene.json"
+}

@@ -1,0 +1,21 @@
+{
+    "version": 1,
+    "ik": [
+        { "name": "hand_l", "type": "full_body", "joint": "lower_arm_l", "offset": [0, -0.3, 0], "blend_time": 0.3 },
+        { "name": "hand_r", "type": "full_body", "joint": "lower_arm_r", "offset": [0, -0.3, 0], "blend_time": 0.3 },
+        { "name": "foot_l", "type": "full_body", "joint": "foot_l", "blend_time": 0.3 },
+        { "name": "foot_r", "type": "full_body", "joint": "foot_r", "blend_time": 0.3 }
+    ],
+    "full_body": {
+        "root": "hips",
+        "iterations": 16,
+        "stiffness": { "hips": 0.2, "spine": 0.5 }
+    },
+    "layers": [
+        {
+            "name": "base",
+            "entry": "idle",
+            "states": [ { "name": "idle", "motion": "idle" } ]
+        }
+    ]
+}
