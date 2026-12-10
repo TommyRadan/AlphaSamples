@@ -1,0 +1,1160 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "sound_propagation_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/sound_propagation.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.3
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.9504174,
+                    0.04754295,
+                    0.2468707,
+                    -0.18303366
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    -24.0,
+                    20.0
+                ],
+                "rotation": [
+                    0.6743797,
+                    -0.2126311,
+                    0.2126311,
+                    0.6743797
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "main": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "floor",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    -0.05
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:24x8x0.1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.25,
+                                    0.26,
+                                    0.28,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "west_room",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -8.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "audio_room",
+                    "fields": {
+                        "half_extents": [
+                            4.0,
+                            4.0,
+                            2.0
+                        ],
+                        "reverb": true,
+                        "preset": "room"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "corridor",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "audio_room",
+                    "fields": {
+                        "half_extents": [
+                            4.0,
+                            1.5,
+                            2.0
+                        ],
+                        "reverb": true,
+                        "preset": "hall"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "east_room",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    8.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "audio_room",
+                    "fields": {
+                        "half_extents": [
+                            4.0,
+                            4.0,
+                            2.0
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -4.0,
+                    -2.375,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x3.25x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -4.0,
+                    2.375,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x3.25x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    -2.375,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x3.25x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    2.375,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x3.25x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    -1.65,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:7.7x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    1.65,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:7.7x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -12.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x8x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    12.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.3x8x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -8.0,
+                    -4.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -8.0,
+                    4.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    8.0,
+                    -4.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "wall",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    8.0,
+                    4.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:8x0.3x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.45,
+                                    0.42,
+                                    0.4,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "west_doorway",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -4.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "audio_portal",
+                    "fields": {
+                        "width": 1.5,
+                        "height": 3.0,
+                        "open": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "name": "east_doorway",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    0.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "audio_portal",
+                    "fields": {
+                        "width": 1.5,
+                        "height": 3.0,
+                        "open": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "name": "door",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    4.0,
+                    0.0,
+                    4.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.2x1.5x3:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.55,
+                                    0.35,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "radio",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -9.0,
+                    2.0,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.3x0.4:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.9,
+                                    0.2,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "audio_source",
+                    "fields": {
+                        "clip": {
+                            "path": "audio/dialogue.ogg"
+                        },
+                        "gain": 1.0,
+                        "loop": true,
+                        "play_on_attach": true,
+                        "bus": "effects",
+                        "spatial": true,
+                        "min_distance": 1.0,
+                        "max_distance": 40.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": 25,
+            "name": "listener",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    9.0,
+                    -2.0,
+                    1.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.4x0.4x1.6:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.3,
+                                    0.6,
+                                    0.95,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "audio_listener",
+                    "fields": {}
+                }
+            ]
+        }
+    ]
+}
