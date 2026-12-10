@@ -251,7 +251,7 @@ namespace
             }
             const std::optional<alpha::physics::raycast_hit> hit =
                 physics->raycast(math::ray{origin, math::vec3{0.0f, 0.0f, -1.0f}}, 20.0f);
-            found->transform.set_position(hit.has_value() ? hit->point : origin);
+            found->transform.set_position(hit.has_value() ? math::dvec3{hit->point} : math::dvec3{origin});
         }
 
         alpha::system_registration m_probe;
