@@ -1,0 +1,22 @@
+{
+    "model": "models/robot/robot_locomotion.gltf",
+    "sample_rate": 30,
+    "root": "hips",
+    "up": [0, 1, 0],
+    "forward": [1, 0, 0],
+    "mirror": true,
+    "clips": [ { "animation": "locomotion", "tags": ["locomotion"] } ],
+    "features": [
+        { "type": "joint_position", "joint": "left_foot" },
+        { "type": "joint_position", "joint": "right_foot" },
+        { "type": "joint_velocity", "joint": "left_foot", "weight": 0.5 },
+        { "type": "joint_velocity", "joint": "right_foot", "weight": 0.5 },
+        { "type": "joint_velocity", "joint": "hips" },
+        { "type": "trajectory_position", "time": 0.33 },
+        { "type": "trajectory_position", "time": 0.67 },
+        { "type": "trajectory_position", "time": 1.0 },
+        { "type": "trajectory_facing", "time": 0.33 },
+        { "type": "trajectory_facing", "time": 0.67 },
+        { "type": "trajectory_facing", "time": 1.0 }
+    ]
+}

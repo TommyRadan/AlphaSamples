@@ -1,0 +1,27 @@
+{
+    "format": "alphaengine.meta",
+    "version": 1,
+    "guid": "4ff47671ad6240c5a5cd61d6d61e671b",
+    "importer": "model",
+    "settings": {
+        "animation": {
+            "humanoid": {
+                "head": "head",
+                "hips": "hips",
+                "left_foot": "foot_l",
+                "left_lower_arm": "lower_arm_l",
+                "left_lower_leg": "lower_leg_l",
+                "left_upper_arm": "upper_arm_l",
+                "left_upper_leg": "upper_leg_l",
+                "right_foot": "foot_r",
+                "right_lower_arm": "lower_arm_r",
+                "right_lower_leg": "lower_leg_r",
+                "right_upper_arm": "upper_arm_r",
+                "right_upper_leg": "upper_leg_r",
+                "spine": "spine"
+            }
+        },
+        "scale": 1.0
+    },
+    "source_hash": "0a434c63e2adb477"
+}
