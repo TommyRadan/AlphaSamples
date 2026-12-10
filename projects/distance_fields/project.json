@@ -1,0 +1,14 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Distance fields",
+    "content_root": "../../content",
+    "startup_scene": "scenes/distance_fields.scene.json",
+    "settings": {
+        "graphics": {
+            "distance_fields": true,
+            "distance_field_ao": true,
+            "distance_field_shadows": true
+        }
+    }
+}

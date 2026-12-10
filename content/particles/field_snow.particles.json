@@ -1,0 +1,24 @@
+{
+    "emitters": [
+        {
+            "name": "snow",
+            "max_particles": 4096,
+            "rate": 500,
+            "shape": { "type": "box", "extents": [1.4, 1.0, 0.05], "spread": 10 },
+            "lifetime": [6.0, 8.0],
+            "speed": [0.0, 0.2],
+            "size": [0.05, 0.08],
+            "color": [[0.9, 0.92, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0]],
+            "color_over_life": [
+                { "time": 0.0, "value": [1.0, 1.0, 1.0, 0.0] },
+                { "time": 0.05, "value": [1.0, 1.0, 1.0, 1.0] },
+                { "time": 0.9, "value": [1.0, 1.0, 1.0, 1.0] },
+                { "time": 1.0, "value": [1.0, 1.0, 1.0, 0.0] }
+            ],
+            "forces": { "gravity": [0.0, 0.0, -2.0], "drag": 0.4, "noise": { "strength": 0.3, "frequency": 0.8, "scroll": 0.3 } },
+            "collision": { "enabled": true, "mode": "distance_field", "bounce": 0.05, "friction": 0.9 },
+            "render": { "mode": "billboard", "blend": "alpha", "softness": 0.02 },
+            "seed": 11
+        }
+    ]
+}
