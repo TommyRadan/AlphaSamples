@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Procedural audio",
+    "content_root": "../../content",
+    "startup_scene": "scenes/procedural_audio.scene.json"
+}

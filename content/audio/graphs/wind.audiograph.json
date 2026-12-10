@@ -1,0 +1,21 @@
+{
+    "format": "alphaengine.audio_graph",
+    "version": 1,
+    "nodes": [
+        { "id": "strength", "type": "parameter", "name": "strength", "default": 0.4, "min": 0, "max": 1 },
+        { "id": "gust_wave", "type": "sine", "inputs": { "frequency": 0.17, "amplitude": 0.2 } },
+        { "id": "gust", "type": "add", "inputs": { "a": { "from": "strength" }, "b": { "from": "gust_wave" } } },
+        { "id": "force", "type": "clamp", "inputs": { "in": { "from": "gust" }, "min": 0, "max": 1 } },
+        { "id": "pitch", "type": "map_range", "inputs": { "in": { "from": "force" }, "out_min": 250, "out_max": 1600 } },
+        { "id": "level", "type": "map_range", "inputs": { "in": { "from": "force" }, "out_min": 0.05, "out_max": 0.6 } },
+        { "id": "air_left", "type": "noise" },
+        { "id": "air_right", "type": "noise" },
+        { "id": "band_left", "type": "bandpass",
+          "inputs": { "in": { "from": "air_left" }, "cutoff": { "from": "pitch" }, "q": 1.2 } },
+        { "id": "band_right", "type": "bandpass",
+          "inputs": { "in": { "from": "air_right" }, "cutoff": { "from": "pitch" }, "q": 1.2 } },
+        { "id": "left", "type": "gain", "inputs": { "in": { "from": "band_left" }, "gain": { "from": "level" } } },
+        { "id": "right", "type": "gain", "inputs": { "in": { "from": "band_right" }, "gain": { "from": "level" } } },
+        { "id": "out", "type": "output", "inputs": { "left": { "from": "left" }, "right": { "from": "right" } } }
+    ]
+}
