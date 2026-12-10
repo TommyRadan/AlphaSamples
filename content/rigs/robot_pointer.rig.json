@@ -1,0 +1,16 @@
+{
+    "version": 1,
+    "inputs": [
+        { "name": "target", "type": "point" },
+        { "name": "reach", "type": "scalar", "default": 4 }
+    ],
+    "nodes": [
+        { "type": "get_position", "joint": "upper_arm_r", "output": "shoulder" },
+        { "type": "math", "op": "distance", "a": "$target", "b": "$shoulder", "output": "distance" },
+        { "type": "math", "op": "sub", "a": "$reach", "b": "$distance", "output": "closeness" },
+        { "type": "math", "op": "clamp", "a": "$closeness", "b": 0, "c": 1, "output": "point" },
+        { "type": "aim", "joint": "upper_arm_r", "target": "$target", "forward": [0, -1, 0], "weight": "$point" },
+        { "type": "limit", "joint": "lower_arm_r", "max_angle": 0 },
+        { "type": "look_at", "joint": "head", "target": "$target", "forward": [1, 0, 0], "max_angle": 70 }
+    ]
+}
