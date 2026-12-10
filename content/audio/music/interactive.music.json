@@ -1,0 +1,41 @@
+{
+    "format": "alphaengine.music",
+    "version": 1,
+    "tempo": 120,
+    "beats_per_bar": 4,
+    "segments": [
+        {
+            "name": "explore",
+            "bars": 2,
+            "stems": [
+                { "clip": "audio/music/explore_pad.ogg" },
+                { "clip": "audio/music/explore_pulse.ogg", "parameter": "intensity", "range": [0.4, 1.0], "fade": [0.2, 0.0] }
+            ]
+        },
+        {
+            "name": "riser",
+            "bars": 1,
+            "entry": 1,
+            "stems": [ { "clip": "audio/music/riser.ogg" } ]
+        },
+        {
+            "name": "combat",
+            "bars": 2,
+            "stems": [
+                { "clip": "audio/music/combat_bass.ogg" },
+                { "clip": "audio/music/combat_drums.ogg" }
+            ]
+        }
+    ],
+    "states": [
+        { "name": "explore", "segments": ["explore"] },
+        { "name": "combat", "segments": ["combat"] }
+    ],
+    "transitions": [
+        { "from": "explore", "to": "combat", "at": "bar", "fade_out": 0.25, "segment": "riser" },
+        { "from": "combat", "to": "explore", "at": "end", "fade_out": 0.5, "fade_in": 1.0 }
+    ],
+    "stingers": [
+        { "name": "hit", "clip": "audio/music/hit.ogg", "at": "beat", "gain": 0.8 }
+    ]
+}
