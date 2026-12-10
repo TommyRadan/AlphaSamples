@@ -1,0 +1,10 @@
+{
+    "format": "alphaengine.meta",
+    "version": 1,
+    "guid": "e63218429509dbc10cb86cd656db7d37",
+    "importer": "audio",
+    "settings": {
+        "format": "source"
+    },
+    "source_hash": "ba90cbb24ca1062e"
+}
