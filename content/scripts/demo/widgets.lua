@@ -88,7 +88,30 @@ function widgets:on_start()
     ui:widget("views/tab_0"):click()
     assert(#pages == 2 and pages[1] == 1 and pages[2] == 0, "the tabs selected their pages")
 
-    log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages) .. " events)")
+    -- A dropdown opens on a click and its option selects itself and closes it.
+    local chosen = {}
+    ui:widget("difficulty"):on("value_changed", function(option)
+        chosen[#chosen + 1] = option
+    end)
+    ui:widget("difficulty"):click()
+    assert(ui:widget("difficulty").is_open, "the dropdown opened")
+    ui:widget("difficulty/option_2"):click()
+    assert(not ui:widget("difficulty").is_open and #chosen == 1 and chosen[1] == 2, "the option was chosen")
+    ui:widget("difficulty").value = 1
+
+    -- The quit button asks in a dialog, which answers close.
+    ui:widget("quit"):on("click", function()
+        ui:widget("confirm"):open()
+    end)
+    ui:widget("stay"):on("click", function()
+        ui:widget("confirm"):close()
+    end)
+    ui:widget("quit"):click()
+    assert(ui:widget("confirm").is_open, "the dialog opened")
+    ui:widget("stay"):click()
+    assert(not ui:widget("confirm").is_open, "the dialog closed")
+
+    log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen) .. " events)")
     self.time = 0
 end
 
