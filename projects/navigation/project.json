@@ -3,5 +3,18 @@
     "version": 1,
     "name": "Navigation",
     "content_root": "../../content",
-    "startup_scene": "scenes/navigation.scene.json"
+    "startup_scene": "scenes/navigation.scene.json",
+    "settings": {
+        "navigation": {
+            "flags": ["gateway"],
+            "areas": [
+                {"name": "road", "cost": 1},
+                {"name": "swamp", "cost": 6},
+                {"name": "gateway", "flags": ["walk", "gateway"]}
+            ],
+            "agent_types": [
+                {"name": "dog", "radius": 0.25, "height": 0.6, "exclude": ["gateway"]}
+            ]
+        }
+    }
 }
