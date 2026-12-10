@@ -1,0 +1,1541 @@
+{
+    "format": "alphaengine.scene",
+    "version": 3,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "park_demo",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/director.lua"
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/quit_on_escape.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ambient",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "ambient",
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "intensity": 0.25
+                    }
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "sun",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.9504174,
+                    0.04754295,
+                    0.2468707,
+                    -0.18303366
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "directional",
+                        "color": [
+                            1.0,
+                            0.97,
+                            0.9
+                        ],
+                        "intensity": 1.0,
+                        "cast_shadow": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "camera",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -15.0,
+                    0.0,
+                    12.0
+                ],
+                "rotation": [
+                    0.8870108331782217,
+                    0.0,
+                    0.4617486132350339,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "camera",
+                    "fields": {
+                        "projection": "perspective",
+                        "field_of_view": 1.2217305,
+                        "near_clip": 0.1,
+                        "far_clip": 1000.0,
+                        "main": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/demo/fly_camera.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    -0.5
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:30x20x1:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.55,
+                                    0.56,
+                                    0.6,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "navmesh",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "navmesh",
+                    "fields": {
+                        "agent_radius": 0.4,
+                        "agent_height": 1.8
+                    }
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "bench_1",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -6.0,
+                    4.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object",
+                    "fields": {
+                        "tags": "bench",
+                        "enabled": true,
+                        "cooldown": 0.5
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/watch.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "bench_1_seat",
+            "parent": 7,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:2x0.6x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.5,
+                                    0.35,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "bench_1_slot_1",
+            "parent": 7,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "bench_1_slot_2",
+            "parent": 7,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "bench_2",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    4.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object",
+                    "fields": {
+                        "tags": "bench",
+                        "enabled": true,
+                        "cooldown": 0.5
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/watch.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "bench_2_seat",
+            "parent": 11,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:2x0.6x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.5,
+                                    0.35,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "bench_2_slot_1",
+            "parent": 11,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "bench_2_slot_2",
+            "parent": 11,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "bench_3",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.0,
+                    4.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object",
+                    "fields": {
+                        "tags": "bench",
+                        "enabled": true,
+                        "cooldown": 0.5
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/watch.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "bench_3_seat",
+            "parent": 15,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.25
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:2x0.6x0.5:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.5,
+                                    0.35,
+                                    0.2,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "bench_3_slot_1",
+            "parent": 15,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "bench_3_slot_2",
+            "parent": 15,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.5,
+                    -0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "sit",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "machine",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.0,
+                    -5.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object",
+                    "fields": {
+                        "tags": "machine",
+                        "enabled": true,
+                        "cooldown": 0.0
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/watch.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "machine_body",
+            "parent": 19,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1x0.8x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.8,
+                                    0.15,
+                                    0.15,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "name": "machine_slot",
+            "parent": 19,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.9,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "buy",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "name": "door",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -8.0,
+                    -5.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object",
+                    "fields": {
+                        "tags": "door",
+                        "enabled": true,
+                        "cooldown": 0.0
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/park/door.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "name": "door_post",
+            "parent": 22,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.7,
+                    0.0,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.15x0.15x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.4,
+                                    0.4,
+                                    0.42,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "box",
+                        "fit_to_mesh": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "name": "door_leaf",
+            "parent": 22,
+            "active": true,
+            "transform": {
+                "position": [
+                    -0.6,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": []
+        },
+        {
+            "id": 25,
+            "name": "door_panel",
+            "parent": 24,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.6,
+                    0.0,
+                    1.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:1.2x0.08x2:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.35,
+                                    0.5,
+                                    0.7,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "name": "door_slot",
+            "parent": 22,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    1.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.7071067811865476,
+                    0.0,
+                    0.0,
+                    -0.7071067811865475
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "smart_object_slot",
+                    "fields": {
+                        "actions": "open",
+                        "tags": "",
+                        "enter": "",
+                        "loop": "",
+                        "exit": ""
+                    }
+                }
+            ]
+        },
+        {
+            "id": 27,
+            "name": "visitor_1",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -12.0,
+                    -2.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "path": "ai/park_visitor.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 28,
+            "name": "visitor_1_body",
+            "parent": 27,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.25,
+                                    0.55,
+                                    0.85,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 29,
+            "name": "visitor_2",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -9.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "path": "ai/park_visitor.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 30,
+            "name": "visitor_2_body",
+            "parent": 29,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.37,
+                                    0.55,
+                                    0.73,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 31,
+            "name": "visitor_3",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    -3.0,
+                    -1.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "path": "ai/park_visitor.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 32,
+            "name": "visitor_3_body",
+            "parent": 31,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.49,
+                                    0.55,
+                                    0.61,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 33,
+            "name": "visitor_4",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    3.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "path": "ai/park_visitor.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 34,
+            "name": "visitor_4_body",
+            "parent": 33,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.61,
+                                    0.55,
+                                    0.49,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 35,
+            "name": "visitor_5",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    11.0,
+                    -1.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "nav_agent",
+                    "fields": {
+                        "radius": 0.4,
+                        "height": 1.8,
+                        "max_speed": 3.0,
+                        "max_acceleration": 8.0
+                    }
+                },
+                {
+                    "type": "behavior_tree",
+                    "fields": {
+                        "tree": {
+                            "path": "ai/park_visitor.btree.json"
+                        },
+                        "enabled": true
+                    }
+                },
+                {
+                    "type": "lua_behavior",
+                    "fields": {
+                        "script": "scripts/guard/face_motion.lua"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 36,
+            "name": "visitor_5_body",
+            "parent": 35,
+            "active": true,
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.9
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:0.6x0.6x1.8:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    0.73,
+                                    0.55,
+                                    0.37,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.7
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
