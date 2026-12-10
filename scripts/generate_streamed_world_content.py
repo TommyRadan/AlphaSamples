@@ -10,11 +10,14 @@ generator seeded with the square's position, and a tower at the centre,
 always loaded), and worlds/streamed_world.world.json, a world of version 2
 naming them, on two grids: the ground and the blocks on "buildings", cells
 of 32 m loading 40 m out, the trees on "props", cells of 16 m loading 24 m
-out. The world's cells are written by the engine's partition, which the
-demo's script runs on loose content as it starts (world.partition) and the
-cook runs again; this writes none. Also the startup scene,
-scenes/streamed_world.scene.json (the lights, the walker with its streaming
-source and the camera following it).
+out; and three data layers, which the demo switches as it walks: "night",
+a lamp in each square, unloaded as the world starts, and a quest's bridge
+across the walk, whole on "bridge_intact" (activated) and broken in two on
+"bridge_broken" (unloaded). The world's cells are written by the engine's
+partition, which the demo's script runs on loose content as it starts
+(world.partition) and the cook runs again; this writes none. Also the
+startup scene, scenes/streamed_world.scene.json (the lights, the walker
+with its streaming source and the camera following it).
 
   generate_streamed_world_content.py [content root]   (default: content/)
 
@@ -66,10 +69,39 @@ def write(content, path, document):
         out.write("\n")
 
 
-def world_object(grid=None, always_loaded=False):
-    # A world_object component placing its node on @grid of the world, or in the always-loaded level.
+def world_object(grid=None, always_loaded=False, layers=None):
+    # A world_object component placing its node on @grid of the world, or in the always-loaded level, and in the
+    # data layers @layers (comma-separated) when given.
     fields = {"always_loaded": True} if always_loaded else {"grid": grid}
+    if layers:
+        fields["data_layers"] = layers
     return {"type": "world_object", "fields": fields}
+
+
+def lamp(gx, gy):
+    # The night layer's lamp of one 32 m square: a glowing bulb with a point light, at a spot seeded by the square.
+    rng = random.Random(gx * 7 + gy * 1009 + 17)
+    px, py = gx * CELL + rng.uniform(6, CELL - 6), gy * CELL + rng.uniform(6, CELL - 6)
+    return ("lamp_%d_%d" % (gx, gy),
+            node(1, "lamp", (px, py, 3.0), [mesh(SPHERE, (1.0, 0.85, 0.5), 0.3),
+                                            {"type": "light", "fields": {"kind": "point", "color": [1.0, 0.8, 0.5],
+                                                                         "intensity": 4.0, "range": 12.0}},
+                                            world_object("props", layers="night")], scale=(0.4, 0.4, 0.4)))
+
+
+def bridge():
+    # The quest's bridge across the walk at (144, 144), all in the buildings cell 4_4: whole on "bridge_intact",
+    # broken in two halves on "bridge_broken".
+    yaw = (0.9238795, 0.0, 0.0, 0.3826834)  # 45 degrees about z, across the walk
+    intact = ("bridge_intact", node(1, "bridge_intact", (144.0, 144.0, 2.0),
+                                    [mesh(BOX, (0.55, 0.42, 0.3)), world_object("buildings", layers="bridge_intact")],
+                                    rotation=yaw, scale=(3.0, 14.0, 0.4)))
+    broken = [("bridge_broken_%d" % side,
+               node(1, "bridge_broken", (144.0 + 3.5 * side, 144.0 - 3.5 * side, 1.4),
+                    [mesh(BOX, (0.4, 0.3, 0.22)), world_object("buildings", layers="bridge_broken")],
+                    rotation=yaw, scale=(3.0, 5.0, 0.4)))
+              for side in (-1, 1)]
+    return [intact] + broken
 
 
 def object_file(order, name, entry):
@@ -131,6 +163,11 @@ def main():
     objects.append(("tower", node(1, "tower", (middle, middle, 20.0),
                                   [mesh(BOX, (0.8, 0.78, 0.72), 0.6), world_object(always_loaded=True)],
                                   scale=(4.0, 4.0, 40.0))))
+    # The data layers' objects, after the rest, so the others keep their order.
+    for gy in range(GRID):
+        for gx in range(GRID):
+            objects.append(lamp(gx, gy))
+    objects.extend(bridge())
     write(content, "scenes/streamed_world/objects.scene.json",
           {"format": "alphaengine.scene", "version": 4, "layout": "split"})
     for order, (name, entry) in enumerate(objects):
@@ -145,6 +182,11 @@ def main():
         "grids": [
             {"name": "buildings", "cell_size": CELL, "loading_range": 40.0, "max_loaded_cells": 16},
             {"name": "props", "cell_size": PROP_CELL, "loading_range": 24.0, "max_loaded_cells": 24},
+        ],
+        "data_layers": [
+            {"name": "night", "initial_state": "unloaded"},
+            {"name": "bridge_intact", "initial_state": "activated"},
+            {"name": "bridge_broken", "initial_state": "unloaded"},
         ],
         "cells": [],
     })

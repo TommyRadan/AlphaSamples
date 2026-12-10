@@ -481,7 +481,7 @@
                 "max": [
                     160.0,
                     160.0,
-                    32.0
+                    33.799999952316284
                 ],
                 "min": [
                     128.0,
@@ -491,6 +491,16 @@
             },
             "grid": "buildings",
             "name": "buildings_4_4",
+            "parts": [
+                {
+                    "layers": "bridge_broken",
+                    "scene": "worlds/streamed_world.cells/buildings_4_4__bridge_broken.scene.json"
+                },
+                {
+                    "layers": "bridge_intact",
+                    "scene": "worlds/streamed_world.cells/buildings_4_4__bridge_intact.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/buildings_4_4.scene.json"
         },
         {
@@ -632,9 +642,31 @@
         {
             "bounds": {
                 "max": [
+                    80.0,
+                    16.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    64.0,
+                    0.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_4_0",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_4_0__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     128.0,
                     16.496145248413086,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     112.0,
@@ -644,7 +676,35 @@
             },
             "grid": "props",
             "name": "props_7_0",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_7_0__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_7_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    16.160564422607422,
+                    18.59999990463257
+                ],
+                "min": [
+                    128.0,
+                    0.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_0",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_8_0__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -685,7 +745,7 @@
                 "max": [
                     192.0,
                     16.0,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     174.57533264160156,
@@ -695,6 +755,12 @@
             },
             "grid": "props",
             "name": "props_11_0",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_11_0__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_11_0.scene.json"
         },
         {
@@ -713,6 +779,50 @@
             "grid": "props",
             "name": "props_0_1",
             "scene": "worlds/streamed_world.cells/props_0_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    32.0,
+                    32.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    16.0,
+                    16.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_1",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_1_1__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    32.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    48.0,
+                    16.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_1",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_1__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -802,6 +912,28 @@
         {
             "bounds": {
                 "max": [
+                    16.0,
+                    48.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    0.0,
+                    32.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_0_2",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_0_2__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     48.0,
                     48.6590690612793,
                     16.0
@@ -815,6 +947,28 @@
             "grid": "props",
             "name": "props_2_2",
             "scene": "worlds/streamed_world.cells/props_2_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    48.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    48.0,
+                    32.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_2",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_2__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -848,6 +1002,12 @@
             },
             "grid": "props",
             "name": "props_6_2",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_6_2__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_6_2.scene.json"
         },
         {
@@ -899,6 +1059,12 @@
             },
             "grid": "props",
             "name": "props_11_2",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_11_2__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_11_2.scene.json"
         },
         {
@@ -957,7 +1123,7 @@
                 "max": [
                     80.0,
                     64.0,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     64.0,
@@ -967,6 +1133,12 @@
             },
             "grid": "props",
             "name": "props_4_3",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_4_3__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_4_3.scene.json"
         },
         {
@@ -984,6 +1156,12 @@
             },
             "grid": "props",
             "name": "props_8_3",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_8_3__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_8_3.scene.json"
         },
         {
@@ -1093,7 +1271,7 @@
                 "max": [
                     96.0,
                     80.0,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     80.0,
@@ -1103,6 +1281,12 @@
             },
             "grid": "props",
             "name": "props_5_4",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_5_4__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_5_4.scene.json"
         },
         {
@@ -1171,6 +1355,12 @@
             },
             "grid": "props",
             "name": "props_9_4",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_9_4__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_9_4.scene.json"
         },
         {
@@ -1227,6 +1417,50 @@
         {
             "bounds": {
                 "max": [
+                    32.0,
+                    96.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    16.0,
+                    80.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_1_5",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_1_5__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    96.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    48.0,
+                    80.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_5",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_5__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     96.0,
                     96.0,
                     16.0
@@ -1246,16 +1480,22 @@
                 "max": [
                     128.0,
                     96.0,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     112.0,
-                    80.0,
+                    79.71541595458984,
                     0.0
                 ]
             },
             "grid": "props",
             "name": "props_7_5",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_7_5__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_7_5.scene.json"
         },
         {
@@ -1291,6 +1531,28 @@
             "grid": "props",
             "name": "props_9_5",
             "scene": "worlds/streamed_world.cells/props_9_5.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0,
+                    96.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    160.0,
+                    80.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_5",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_10_5__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -1419,13 +1681,19 @@
                     16.0
                 ],
                 "min": [
-                    176.0,
+                    175.7815399169922,
                     96.0,
                     0.0
                 ]
             },
             "grid": "props",
             "name": "props_11_6",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_11_6__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_11_6.scene.json"
         },
         {
@@ -1443,6 +1711,12 @@
             },
             "grid": "props",
             "name": "props_0_7",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_0_7__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_0_7.scene.json"
         },
         {
@@ -1465,6 +1739,28 @@
         {
             "bounds": {
                 "max": [
+                    64.0,
+                    128.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    48.0,
+                    112.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_7",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_7__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     80.0,
                     128.0,
                     16.0
@@ -1482,6 +1778,28 @@
         {
             "bounds": {
                 "max": [
+                    96.0,
+                    128.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    80.0,
+                    112.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_7",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_5_7__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     128.0,
                     128.0,
                     16.0
@@ -1494,6 +1812,12 @@
             },
             "grid": "props",
             "name": "props_7_7",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_7_7__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_7_7.scene.json"
         },
         {
@@ -1511,6 +1835,12 @@
             },
             "grid": "props",
             "name": "props_8_7",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_8_7__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_8_7.scene.json"
         },
         {
@@ -1545,6 +1875,12 @@
             },
             "grid": "props",
             "name": "props_0_8",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_0_8__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_0_8.scene.json"
         },
         {
@@ -1579,6 +1915,12 @@
             },
             "grid": "props",
             "name": "props_3_8",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_8__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_3_8.scene.json"
         },
         {
@@ -1788,6 +2130,28 @@
         {
             "bounds": {
                 "max": [
+                    96.0,
+                    160.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    80.0,
+                    144.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_5_9",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_5_9__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     112.0,
                     160.0,
                     16.0
@@ -1800,6 +2164,12 @@
             },
             "grid": "props",
             "name": "props_6_9",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_6_9__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_6_9.scene.json"
         },
         {
@@ -1818,6 +2188,28 @@
             "grid": "props",
             "name": "props_7_9",
             "scene": "worlds/streamed_world.cells/props_7_9.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    144.0,
+                    160.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    128.0,
+                    144.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_8_9",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_8_9__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -1851,6 +2243,12 @@
             },
             "grid": "props",
             "name": "props_10_9",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_10_9__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_10_9.scene.json"
         },
         {
@@ -1919,6 +2317,12 @@
             },
             "grid": "props",
             "name": "props_6_10",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_6_10__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_6_10.scene.json"
         },
         {
@@ -1937,6 +2341,28 @@
             "grid": "props",
             "name": "props_8_10",
             "scene": "worlds/streamed_world.cells/props_8_10.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    176.0659637451172,
+                    176.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    160.0,
+                    160.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_10_10",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_10_10__night.scene.json"
+                }
+            ]
         },
         {
             "bounds": {
@@ -1960,7 +2386,7 @@
                 "max": [
                     32.0,
                     192.0,
-                    16.0
+                    18.59999990463257
                 ],
                 "min": [
                     16.0,
@@ -1970,6 +2396,12 @@
             },
             "grid": "props",
             "name": "props_1_11",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_1_11__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_1_11.scene.json"
         },
         {
@@ -1992,6 +2424,28 @@
         {
             "bounds": {
                 "max": [
+                    64.0,
+                    192.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    48.0,
+                    176.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_3_11",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_3_11__night.scene.json"
+                }
+            ]
+        },
+        {
+            "bounds": {
+                "max": [
                     80.0,
                     192.0,
                     16.0
@@ -2004,6 +2458,12 @@
             },
             "grid": "props",
             "name": "props_4_11",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_4_11__night.scene.json"
+                }
+            ],
             "scene": "worlds/streamed_world.cells/props_4_11.scene.json"
         },
         {
@@ -2056,6 +2516,42 @@
             "grid": "props",
             "name": "props_7_11",
             "scene": "worlds/streamed_world.cells/props_7_11.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    160.0,
+                    192.0,
+                    18.59999990463257
+                ],
+                "min": [
+                    144.0,
+                    176.0,
+                    2.5999999046325684
+                ]
+            },
+            "grid": "props",
+            "name": "props_9_11",
+            "parts": [
+                {
+                    "layers": "night",
+                    "scene": "worlds/streamed_world.cells/props_9_11__night.scene.json"
+                }
+            ]
+        }
+    ],
+    "data_layers": [
+        {
+            "initial_state": "unloaded",
+            "name": "night"
+        },
+        {
+            "initial_state": "activated",
+            "name": "bridge_intact"
+        },
+        {
+            "initial_state": "unloaded",
+            "name": "bridge_broken"
         }
     ],
     "format": "alphaengine.world",

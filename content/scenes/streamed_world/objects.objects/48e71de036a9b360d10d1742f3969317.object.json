@@ -1,0 +1,73 @@
+{
+    "format": "alphaengine.scene.object",
+    "version": 4,
+    "guid": "48e71de036a9b360d10d1742f3969317",
+    "order": 277.0,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "lamp",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    6.774704492775733,
+                    142.73874354568935,
+                    3.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.4,
+                    0.4,
+                    0.4
+                ]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "sphere:16x32:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [
+                                    1.0,
+                                    0.85,
+                                    0.5,
+                                    1.0
+                                ],
+                                "metalness": 0.0,
+                                "roughness": 0.3
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "light",
+                    "fields": {
+                        "kind": "point",
+                        "color": [
+                            1.0,
+                            0.8,
+                            0.5
+                        ],
+                        "intensity": 4.0,
+                        "range": 12.0
+                    }
+                },
+                {
+                    "type": "world_object",
+                    "fields": {
+                        "grid": "props",
+                        "data_layers": "night"
+                    }
+                }
+            ]
+        }
+    ]
+}

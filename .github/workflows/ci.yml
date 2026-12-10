@@ -574,6 +574,7 @@ jobs:
             2>&1 | tee smoke-cooked-streamed_world.log
           grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
             smoke-cooked-streamed_world.log
+          grep -q "streamed world: the data layers' checks passed" smoke-cooked-streamed_world.log
           # The dlc demo cooked: its bonus chunk, downloadable content,
           # cooked beside the game's as content.bonus.apak. The game runs
           # without it (the door stays shut), with it (the door opens onto
