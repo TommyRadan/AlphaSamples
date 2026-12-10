@@ -13,6 +13,14 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target AlphaSamples
 ```
 
+On Windows, the engine's scripts set up the machine (the build tools, CMake and the Vulkan SDK) and build the samples with the Visual Studio generator, from the repository's root:
+
+```
+.\alpha\scripts\setup-windows.ps1
+.\alpha\scripts\build.ps1 -Configuration Debug
+.\Binaries\Debug\AlphaSamples.exe
+```
+
 To build against an installed engine package instead of the submodule (`cmake --install <engine build> --component sdk --prefix <package>`), configure with `-DALPHASAMPLES_FIND_PACKAGE=ON -DCMAKE_PREFIX_PATH=<package>`.
 
 ## Running
