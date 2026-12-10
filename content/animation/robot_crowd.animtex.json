@@ -1,0 +1,9 @@
+{
+    "format": "alphaengine.animation_texture",
+    "version": 1,
+    "model": "models/robot/robot.gltf",
+    "clips": ["idle", "stroll", "walk", "jog", "jump"],
+    "frame_rate": 30,
+    "kind": "palette",
+    "in_place": true
+}
