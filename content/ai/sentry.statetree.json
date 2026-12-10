@@ -1,0 +1,40 @@
+{
+    "format": "alphaengine.state_tree",
+    "version": 1,
+    "blackboard": {"mode": "idle", "shots": 0},
+    "root": {
+        "name": "sentry",
+        "children": [
+            {
+                "name": "attack",
+                "conditions": [{"condition": "is_set", "args": {"key": "target"}}],
+                "tasks": [
+                    {"task": "set", "args": {"key": "mode", "value": "attack"}},
+                    {"script": "scripts/sentry/fire.lua", "args": {"interval": 0.5}}
+                ],
+                "transitions": [{"on": "condition", "condition": {"script": "scripts/sentry/target_lost.lua"}, "to": "alert"}]
+            },
+            {
+                "name": "idle",
+                "tasks": [{"task": "set", "args": {"key": "mode", "value": "idle"}}],
+                "transitions": [
+                    {"on": "condition", "condition": {"condition": "is_set", "args": {"key": "target"}}, "to": "attack"},
+                    {"on": "event", "event": "alarm", "to": "alert"}
+                ]
+            },
+            {
+                "name": "alert",
+                "tasks": [{"task": "set", "args": {"key": "mode", "value": "alert"}}],
+                "transitions": [
+                    {"on": "condition", "condition": {"condition": "is_set", "args": {"key": "target"}}, "to": "attack"},
+                    {"on": "delay", "seconds": 3, "to": "stand_down"}
+                ]
+            },
+            {
+                "name": "stand_down",
+                "tasks": [{"task": "clear", "args": {"key": "last_seen"}}],
+                "transitions": [{"on": "success", "to": "idle"}]
+            }
+        ]
+    }
+}
