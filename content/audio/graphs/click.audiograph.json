@@ -1,0 +1,17 @@
+{
+    "format": "alphaengine.audio_graph",
+    "version": 1,
+    "nodes": [
+        { "id": "pitch", "type": "parameter", "name": "pitch", "default": 1200, "min": 200, "max": 4000 },
+        { "id": "click", "type": "trigger", "name": "click" },
+        { "id": "body", "type": "envelope",
+          "inputs": { "trigger": { "from": "click" }, "attack": 0.002, "decay": 0.06, "sustain": 0, "release_time": 0 } },
+        { "id": "snap", "type": "envelope",
+          "inputs": { "trigger": { "from": "click" }, "attack": 0.0005, "decay": 0.008, "sustain": 0, "release_time": 0 } },
+        { "id": "tone", "type": "triangle", "inputs": { "frequency": { "from": "pitch" }, "amplitude": { "from": "body" } } },
+        { "id": "tick", "type": "noise", "inputs": { "amplitude": { "from": "snap" } } },
+        { "id": "sum", "type": "mix", "inputs": { "in1": { "from": "tone" }, "in2": { "from": "tick" } } },
+        { "id": "level", "type": "gain", "inputs": { "in": { "from": "sum" }, "gain": 0.4 } },
+        { "id": "out", "type": "output", "inputs": { "in": { "from": "level" } } }
+    ]
+}
