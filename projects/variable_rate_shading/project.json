@@ -1,0 +1,11 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Variable-rate shading",
+    "content_root": "../../content",
+    "startup_scene": "scenes/showcase.scene.json",
+    "settings": {
+        "post": { "ambient_occlusion": true },
+        "graphics": { "variable_rate_shading": true, "variable_rate_shading_overlay": true }
+    }
+}
