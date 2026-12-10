@@ -111,7 +111,28 @@ function widgets:on_start()
     ui:widget("stay"):click()
     assert(not ui:widget("confirm").is_open, "the dialog closed")
 
-    log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen) .. " events)")
+    -- A text field takes the keyboard and its text, held to its length, and Enter submits it.
+    local typed = {}
+    local field = ui:widget("player_name")
+    field:on("text_changed", function(text)
+        typed[#typed + 1] = text
+    end)
+    field:on("submit", function(text)
+        typed[#typed + 1] = "submit " .. text
+    end)
+    assert(field.text == "", "the name starts empty, showing its placeholder")
+    assert(field:has_class("empty"), "an empty field is classed empty")
+    field:focus()
+    assert(field.focused and field:has_state("focus"), "the field took the keyboard")
+    field.text = "Ada Lovelace, Countess"
+    assert(field.text == "Ada Lovelace, Co", "the text is held to 16 characters")
+    assert(not field:has_class("empty"), "a field with text is not empty")
+    field.text = "Ada"
+    assert(#typed == 2 and typed[1] == "Ada Lovelace, Co" and typed[2] == "Ada", "each change was heard")
+    -- The field keeps the keyboard, its caret blinking, as the demo runs.
+
+    log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen + #typed) ..
+        " events)")
     self.time = 0
 end
 
