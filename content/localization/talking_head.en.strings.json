@@ -1,0 +1,13 @@
+{
+    "format": "alphaengine.strings",
+    "version": 1,
+    "locale": "en",
+    "strings": {
+        "talking_head": {
+            "speaker": "Head",
+            "hello": "Hello there, my friend.",
+            "welcome": "Welcome to the talking head.",
+            "goodbye": "See you soon, goodbye."
+        }
+    }
+}

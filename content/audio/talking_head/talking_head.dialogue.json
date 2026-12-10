@@ -1,0 +1,22 @@
+{
+    "format": "alphaengine.dialogue",
+    "version": 1,
+    "audio": "audio/talking_head/{id}.wav",
+    "lines": [
+        {
+            "id": "hello",
+            "speaker": "talking_head.speaker",
+            "text_key": "talking_head.hello"
+        },
+        {
+            "id": "welcome",
+            "speaker": "talking_head.speaker",
+            "text_key": "talking_head.welcome"
+        },
+        {
+            "id": "goodbye",
+            "speaker": "talking_head.speaker",
+            "text_key": "talking_head.goodbye"
+        }
+    ]
+}
