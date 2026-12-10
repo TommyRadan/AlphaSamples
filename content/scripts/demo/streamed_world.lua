@@ -4,13 +4,20 @@
 -- left behind; cooked, the cells out of reach but within 160 m draw their
 -- simplified meshes (HLODs) instead of leaving holes. It walks a fixed step
 -- a frame, so a headless run covers the walk whatever its frame rate, and
--- checks every frame that the streamer's main-thread time stays under the
--- stated threshold, that no more cells are loaded than the world's limit,
+-- checks that the streamer's main-thread time stays under the stated
+-- threshold, that no more cells are loaded than the world's limit,
 -- that no cell within the walker's reach stays unloaded for long (a hole),
 -- and, once the world draws HLODs, that a cell it walks out of, drawn by
 -- itself or by its HLOD, stays drawn while it is within the HLOD distance;
 -- a check that fails is an error, so a smoke run with --fail-on-error
 -- fails on it.
+--
+-- The time check allows a few frames over the threshold, each logged as a
+-- warning, and fails on more than that or on one frame over the ceiling:
+-- a build under the sanitizers runs the streamer two to three times
+-- slower, and now and then a frame there takes twice the threshold, while
+-- cells loaded on the main thread would put a frame over it for each of
+-- the dozen or more the walk loads.
 --
 -- The time check is skipped on Direct3D 12's software adapter, WARP, where
 -- the streamer's time measures the adapter rather than the streamer: WARP
@@ -27,7 +34,9 @@ local streamed_world = {
         step = 2.4, -- metres the walker walks a frame, along both x and y: the walk takes 67 frames
         from = 16.0, -- where the walk starts and ends, in x and y
         to = 176.0,
-        threshold_ms = 25.0, -- the most main-thread time a frame of streaming may take
+        threshold_ms = 25.0, -- the main-thread time a frame of streaming should stay under
+        slow_frames = 3, -- the most frames of the walk that may go over threshold_ms
+        ceiling_ms = 250.0, -- the most main-thread time any one frame of streaming may take
         max_cells = 16, -- the world's max_loaded_cells
         hole_frames = 20, -- the most frames a cell within reach may stay unloaded
         radius = 40.0, -- the walker's streaming source radius
@@ -46,6 +55,7 @@ function streamed_world:on_start()
     end
     self.waiting = {} -- frames each cell within reach has waited to load, by name
     self.holes = 0
+    self.slow = 0 -- frames of the walk whose streaming went over threshold_ms
     self.drawn = {} -- whether each cell was drawn, by itself or by its HLOD, the frame before, by name
     self.hlods = false -- whether the world has drawn an HLOD: a cooked world
     self.done = false
@@ -62,9 +72,13 @@ function streamed_world:on_update(dt)
         return
     end
     local stats = world.stats()
-    if self.timed and stats.ms > self.threshold_ms then
-        log.error(string.format("streamed world: a frame of streaming took %.2f ms, above %.1f ms", stats.ms,
-                                self.threshold_ms))
+    if self.timed and stats.ms > self.ceiling_ms then
+        log.error(string.format("streamed world: a frame of streaming took %.2f ms, above the ceiling of %.1f ms",
+                                stats.ms, self.ceiling_ms))
+    elseif self.timed and stats.ms > self.threshold_ms then
+        self.slow = self.slow + 1
+        log.warn(string.format("streamed world: a frame of streaming took %.2f ms, above %.1f ms", stats.ms,
+                               self.threshold_ms))
     end
     if stats.loaded > self.max_cells then
         log.error(string.format("streamed world: %d cells loaded, above the limit of %d", stats.loaded,
@@ -108,7 +122,11 @@ function streamed_world:check(stats)
     if stats.cells_unloaded < 1 then
         log.error("streamed world: no cell was unloaded behind the walker")
     end
-    if self.holes == 0 and stats.cells_loaded >= 12 and stats.cells_unloaded >= 1 then
+    if self.slow > self.slow_frames then
+        log.error(string.format("streamed world: %d frames of streaming went over %.1f ms, more than %d", self.slow,
+                                self.threshold_ms, self.slow_frames))
+    end
+    if self.holes == 0 and stats.cells_loaded >= 12 and stats.cells_unloaded >= 1 and self.slow <= self.slow_frames then
         log.info(string.format("streamed world: the walk's checks passed (%d cells loaded, %d unloaded, at most "
                                .. "%d at once, %.2f ms at most a frame, at most %d HLODs drawn)", stats.cells_loaded,
                                stats.cells_unloaded, stats.peak_loaded, stats.peak_ms, stats.peak_hlods))
