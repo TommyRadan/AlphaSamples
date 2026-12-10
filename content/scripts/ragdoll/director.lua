@@ -10,7 +10,14 @@
 --   in back to its animation, and the next ball comes, from another side;
 -- - the second robot's ragdoll is powered and pinned: its motors hold the
 --   animated pose, its hips on their animated place, so a ball makes its
---   upper body give way and sway back to the pose without it falling.
+--   upper body give way and sway back to the pose without it falling;
+-- - the third robot walks a circle (scripts/ragdoll/walker.lua), its
+--   ragdoll playing the profile "upper_body": its hips and legs follow the
+--   walk while its upper body holds it with motors. A ball makes the upper
+--   body stagger, weakened where the ball struck, while the legs walk on;
+--   then a strong blow takes all the strength out of its upper body, which
+--   tips its centre of mass past its feet, so its balance is lost: it falls,
+--   lies still, gets up where it lies and walks on.
 --
 -- The director checks the robots as it goes. Each step of a round must come
 -- within its budget of game time: the ball hits, the first robot falls,
@@ -19,7 +26,9 @@
 -- it should not, is an error, so a smoke run with --fail-on-error fails on
 -- it; a run that ends before a budget is spent fails nothing. Every step the
 -- first robot is limp, its joints must hold: each part stays as far from
--- the part its joint ties it to as the bone between them is long.
+-- the part its joint ties it to as the bone between them is long. While
+-- the walking robot staggers, its legs must keep the walk and it must not
+-- fall; after the blow it must fall, get up and stand within its budgets.
 --
 -- On an engine built without physics the robots only play their animation.
 local director = {
@@ -34,6 +43,9 @@ local director = {
 
 local falls_home = vec3(0, -1.5, 0)
 local powered_home = vec3(0, 1.5, 0)
+-- The walking robot walks a circle west of the others, setting off on it.
+local walker_home = vec3(-7.5, -3.5, 0)
+local walker_center = vec3(-7.5, 0, 0)
 local ball_diameter = 0.25
 local gravity = 9.81
 
@@ -84,7 +96,19 @@ local check = {
     steady_within = 2.5,
     steady = 0.06,
     upright_head = 1.3,
+    -- The walking robot: how far its head must sway from the walk within
+    -- stagger_seconds of the ball, how far its legs may stray from the walk
+    -- meanwhile, in metres; and the seconds it has to fall after the blow,
+    -- to start getting up once fallen, and to stand once getting up.
+    walker_stagger = 0.02,
+    walker_legs = 0.02,
+    topple_within = 3.0,
+    lie_within = 8.0,
+    rise_within = 3.0,
 }
+
+-- The parts of the walking robot's legs, which follow the walk.
+local legs = { "upper_leg_l", "lower_leg_l", "foot_l", "upper_leg_r", "lower_leg_r", "foot_r" }
 
 local function painted(color, roughness)
     local paint = materials.create("standard")
@@ -113,6 +137,7 @@ function director:on_start()
         log.info("ragdoll: the engine has no physics; the robots only play their animation")
         self:spawn("robot_falls", falls_home, {})
         self:spawn("robot_powered", powered_home, {})
+        self:spawn("robot_walker", walker_home, {}, "scripts/ragdoll/walker.lua")
         return
     end
     ground:add_component("collider", {})
@@ -124,17 +149,21 @@ function director:on_start()
         -- Torque enough to hold the pose against gravity, too little to stop a ball's blow at once.
         motor_max_torque = 80.0,
     })
+    self.walker = self:spawn("robot_walker", walker_home,
+        { center_x = walker_center.x, center_y = walker_center.y, radius = 3.5 }, "scripts/ragdoll/walker.lua")
     self.falls.step = director.step_falls
     self.powered.step = director.step_powered
-    self.robots = { self.falls, self.powered }
+    self.walker.step = director.step_walker
+    self.robots = { self.falls, self.powered, self.walker }
 
     events.on("ragdoll_ball_hit", function(hit)
         self:on_ball_hit(hit)
     end)
 end
 
--- A robot on a character controller at home, its script given properties.
-function director:spawn(name, home, properties)
+-- A robot on a character controller at home, its script (by default
+-- scripts/ragdoll/robot.lua) given properties.
+function director:spawn(name, home, properties, script_path)
     local scene = self.node:scene()
     local node = scene:create_node(name, self.node)
     node.position = home
@@ -146,7 +175,7 @@ function director:spawn(name, home, properties)
             layer = physics.layer("character"),
         })
     end
-    local script = node:add_script("scripts/ragdoll/robot.lua", properties)
+    local script = node:add_script(script_path or "scripts/ragdoll/robot.lua", properties)
     return { node = node, script = script, home = home, phase = "spawning", since = 0, round = 0 }
 end
 
@@ -178,9 +207,13 @@ function director:within(robot, seconds, done, what)
 end
 
 -- Throws a ball at the robot's chest from side, aimed so that it flies
--- straight at it under gravity.
-function director:throw(robot, side)
+-- straight at it under gravity, ahead of it as far as lead (its velocity)
+-- carries it over the flight.
+function director:throw(robot, side, lead)
     local chest = robot.body:part_position("spine") + vec3(0, 0, 0.22)
+    if lead ~= nil then
+        chest = chest + lead * (self.throw_distance / self.ball_speed)
+    end
     local flight = self.throw_distance / self.ball_speed
     local ball = self.node:scene():create_node("ball", self.node)
     ball.position = chest + side * self.throw_distance
@@ -215,7 +248,13 @@ function director:on_ball_hit(hit)
     if robot == nil or robot.phase ~= "thrown" then
         return
     end
-    if robot == self.falls then
+    if robot == self.walker then
+        -- The ball has pushed the part it struck; the hit weakens it and its neighbours.
+        robot.body:hit(hit.point, vec3(0, 0, 0), { drop = 0.8, spread = 1, recovery = 1.5 })
+        robot.sway = 0
+        robot.legs = 0
+        self:enter(robot, "staggering")
+    elseif robot == self.falls then
         -- Limp from the next step on, pushed by the ball where it hit.
         robot.body:set_mode("simulated")
         robot.body:add_impulse(hit.momentum, hit.point)
@@ -339,6 +378,85 @@ function director:step_powered(robot, dt)
             robot.round = robot.round + 1
             log.info(string.format("ragdoll: %s swayed %.2f m and steadied (round %d)", robot.node.name, robot.sway,
                 robot.round))
+            self:enter(robot, "waiting")
+        end
+    end
+end
+
+-- The largest of how far the walking robot's leg parts are from the walk.
+local function legs_off(body)
+    local most = 0
+    for _, part in ipairs(legs) do
+        most = math.max(most, body:part_offset(part) or 0)
+    end
+    return most
+end
+
+-- The third robot: walks, staggers under a ball, falls under a blow, gets up.
+function director:step_walker(robot, dt)
+    local body = robot.body
+    local hips = body:part_position("hips")
+    robot.velocity = robot.last_hips ~= nil and (hips - robot.last_hips) / dt or vec3(0, 0, 0)
+    robot.last_hips = hips
+    if robot.phase == "waiting" then
+        if self.time - robot.since >= self.pause + 2.0 then
+            -- From its left, ahead of where it walks.
+            local side = vec3.normalize(vec3.cross(vec3(0, 0, 1), robot.velocity + vec3(0.001, 0, 0)))
+            self:throw(robot, side, robot.velocity)
+            self:enter(robot, "thrown")
+        end
+    elseif robot.phase == "thrown" then
+        self:within(robot, check.hit_within, false, "was not hit by the ball thrown at it")
+    elseif robot.phase == "staggering" then
+        robot.sway = math.max(robot.sway, body:part_offset("head") or 0)
+        robot.legs = math.max(robot.legs, legs_off(body))
+        if body.balance_state ~= "standing" then
+            self:fail("walker_fell", robot.node.name .. " fell under a ball that should only make it stagger")
+            robot.phase = "failed"
+            return
+        end
+        if self.time - robot.since >= check.stagger_seconds then
+            if robot.sway < check.walker_stagger then
+                self:fail("walker_stagger", string.format("%s's upper body swayed %.2f m under the ball; it did not "
+                    .. "react", robot.node.name, robot.sway))
+            end
+            if robot.legs > check.walker_legs then
+                self:fail("walker_legs", string.format("%s's legs strayed %.3f m from its walk as its upper body "
+                    .. "staggered", robot.node.name, robot.legs))
+            end
+            log.info(string.format("ragdoll: %s staggered %.2f m with its legs within %.3f m of the walk",
+                robot.node.name, robot.sway, robot.legs))
+            self:enter(robot, "steadying")
+        end
+    elseif robot.phase == "steadying" then
+        if self.time - robot.since >= self.pause then
+            -- A blow to the chest that takes the strength out of the whole upper
+            -- body, from the side, where the ground between the feet is narrow.
+            local chest = body:part_position("spine") + vec3(0, 0, 0.22)
+            local side = vec3.normalize(vec3.cross(vec3(0, 0, 1), robot.velocity + vec3(0.001, 0, 0)))
+            local push = side * -150.0
+            body:hit(chest, push, { drop = 1.0, spread = 3, recovery = 4.0 })
+            self:enter(robot, "toppling")
+        end
+    elseif robot.phase == "toppling" then
+        if self:within(robot, check.topple_within, body.balance_state == "fallen",
+                "did not lose its balance under a blow that took the strength out of its upper body") then
+            self:enter(robot, "lying")
+        end
+    elseif robot.phase == "lying" then
+        if self:within(robot, check.lie_within, body.balance_state == "getting_up", "did not get up once it fell") then
+            self:enter(robot, "rising")
+        end
+    elseif robot.phase == "rising" then
+        if self:within(robot, check.rise_within, body.balance_state == "standing", "did not stand up again") then
+            local head = body:part_position("head")
+            if head.z < check.standing_head then
+                self:fail("walker_standing", string.format("%s got up with its head %.2f m up, lower than a robot "
+                    .. "stands", robot.node.name, head.z))
+            end
+            robot.round = robot.round + 1
+            log.info(string.format("ragdoll: %s fell under the blow, got up and walks on (round %d)",
+                robot.node.name, robot.round))
             self:enter(robot, "waiting")
         end
     end
