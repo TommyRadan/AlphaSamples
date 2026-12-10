@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Mass crowd",
+    "content_root": "../../content",
+    "startup_scene": "scenes/mass_crowd.scene.json"
+}
