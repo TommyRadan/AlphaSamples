@@ -11,79 +11,204 @@
             "anchor": "center",
             "pivot": "center",
             "size": [
-                420.0,
+                820.0,
                 0.0
             ],
             "classes": [
-                "card"
+                "card",
+                "columns"
             ],
             "children": [
                 {
-                    "name": "title",
-                    "type": "label",
-                    "text": "Widgets",
-                    "classes": [
-                        "title"
-                    ]
-                },
-                {
-                    "name": "play",
-                    "type": "button",
-                    "text": "Play",
-                    "classes": [
-                        "wide"
-                    ]
-                },
-                {
-                    "name": "sound",
-                    "type": "toggle",
-                    "text": "Sound",
-                    "value": 1.0
-                },
-                {
-                    "name": "vsync",
-                    "type": "toggle",
-                    "text": "V-sync",
-                    "classes": [
-                        "switch"
-                    ]
-                },
-                {
-                    "name": "volume_row",
+                    "name": "controls",
                     "type": "group",
                     "classes": [
-                        "row"
+                        "column"
                     ],
                     "children": [
                         {
-                            "name": "volume_label",
+                            "name": "title",
                             "type": "label",
-                            "text": "Volume"
+                            "text": "Widgets",
+                            "classes": [
+                                "title"
+                            ]
                         },
                         {
-                            "name": "volume",
-                            "type": "slider",
-                            "min": 0.0,
-                            "max": 10.0,
-                            "step": 1.0,
-                            "value": 7.0,
+                            "name": "play",
+                            "type": "button",
+                            "text": "Play",
                             "classes": [
-                                "grow"
+                                "wide"
+                            ]
+                        },
+                        {
+                            "name": "sound",
+                            "type": "toggle",
+                            "text": "Sound",
+                            "value": 1.0
+                        },
+                        {
+                            "name": "vsync",
+                            "type": "toggle",
+                            "text": "V-sync",
+                            "classes": [
+                                "switch"
+                            ]
+                        },
+                        {
+                            "name": "volume_row",
+                            "type": "group",
+                            "classes": [
+                                "row"
+                            ],
+                            "children": [
+                                {
+                                    "name": "volume_label",
+                                    "type": "label",
+                                    "text": "Volume"
+                                },
+                                {
+                                    "name": "volume",
+                                    "type": "slider",
+                                    "min": 0.0,
+                                    "max": 10.0,
+                                    "step": 1.0,
+                                    "value": 7.0,
+                                    "classes": [
+                                        "grow"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "loading",
+                            "type": "progress_bar",
+                            "value": 0.25
+                        },
+                        {
+                            "name": "crate",
+                            "type": "image",
+                            "image": "textures/crate.png",
+                            "classes": [
+                                "picture"
                             ]
                         }
                     ]
                 },
                 {
-                    "name": "loading",
-                    "type": "progress_bar",
-                    "value": 0.25
-                },
-                {
-                    "name": "crate",
-                    "type": "image",
-                    "image": "textures/crate.png",
+                    "name": "views",
+                    "type": "tab_view",
                     "classes": [
-                        "picture"
+                        "views"
+                    ],
+                    "children": [
+                        {
+                            "name": "list_page",
+                            "type": "group",
+                            "text": "Saves",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "saves",
+                                    "type": "list_view",
+                                    "items": 50,
+                                    "size": [
+                                        340.0,
+                                        240.0
+                                    ],
+                                    "classes": [
+                                        "fill"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "save",
+                                            "type": "panel",
+                                            "size": [
+                                                340.0,
+                                                32.0
+                                            ],
+                                            "classes": [
+                                                "save"
+                                            ],
+                                            "children": [
+                                                {
+                                                    "name": "caption",
+                                                    "type": "label",
+                                                    "text": "Save"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "news_page",
+                            "type": "group",
+                            "text": "News",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "news",
+                                    "type": "scroll_view",
+                                    "size": [
+                                        340.0,
+                                        240.0
+                                    ],
+                                    "classes": [
+                                        "fill",
+                                        "news"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "news_0",
+                                            "type": "label",
+                                            "text": "Patch 1.2 is out: faster loading."
+                                        },
+                                        {
+                                            "name": "news_1",
+                                            "type": "label",
+                                            "text": "The winter event starts on Friday."
+                                        },
+                                        {
+                                            "name": "news_2",
+                                            "type": "label",
+                                            "text": "New maps join the rotation."
+                                        },
+                                        {
+                                            "name": "news_3",
+                                            "type": "label",
+                                            "text": "Controller layouts can be remapped."
+                                        },
+                                        {
+                                            "name": "news_4",
+                                            "type": "label",
+                                            "text": "A photo mode is on its way."
+                                        },
+                                        {
+                                            "name": "news_5",
+                                            "type": "label",
+                                            "text": "Servers go down for an hour on Tuesday."
+                                        },
+                                        {
+                                            "name": "news_6",
+                                            "type": "label",
+                                            "text": "The soundtrack is out on vinyl."
+                                        },
+                                        {
+                                            "name": "news_7",
+                                            "type": "label",
+                                            "text": "Thank you for playing!"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
                     ]
                 }
             ]

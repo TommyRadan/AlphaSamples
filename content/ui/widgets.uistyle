@@ -57,3 +57,50 @@ progress_bar
     height: auto;
     border-radius: 8px;
 }
+
+.columns
+{
+    flex-direction: row;
+    column-gap: 20px;
+}
+
+.column
+{
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+    flex-grow: 1;
+}
+
+.views
+{
+    width: 380px;
+    height: 300px;
+}
+
+.page
+{
+    display: flex;
+    padding: 8px 0 0 0;
+}
+
+.fill
+{
+    flex-grow: 1;
+}
+
+.save
+{
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    background-color: #ffffff0c;
+    border-width: 1px;
+    border-color: #ffffff10;
+}
+
+.news .content
+{
+    padding: 10px;
+    row-gap: 10px;
+}
