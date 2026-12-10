@@ -1,0 +1,31 @@
+{
+    "format": "alphaengine.utility",
+    "version": 1,
+    "blackboard": {"hunger": 10, "fatigue": 0},
+    "hysteresis": 0.1,
+    "cooldown": 1,
+    "options": [
+        {
+            "name": "eat",
+            "action": {"script": "scripts/villager/activity.lua", "args": {"spot": "table", "need": "hunger", "rate": 90}},
+            "considerations": [
+                {"name": "hunger", "input": "blackboard", "key": "hunger", "range": [0, 100], "curve": "in_quad"}
+            ]
+        },
+        {
+            "name": "sleep",
+            "action": {"script": "scripts/villager/activity.lua", "args": {"spot": "bed", "need": "fatigue", "rate": 60}},
+            "considerations": [
+                {"name": "fatigue", "input": "blackboard", "key": "fatigue", "range": [0, 100], "curve": "in_quad"}
+            ]
+        },
+        {
+            "name": "work",
+            "action": {"script": "scripts/villager/activity.lua", "args": {"spot": "field"}},
+            "weight": 0.5,
+            "considerations": [
+                {"name": "rested", "input": "blackboard", "key": "fatigue", "range": [0, 100], "invert": true}
+            ]
+        }
+    ]
+}
