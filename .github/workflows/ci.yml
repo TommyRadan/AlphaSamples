@@ -573,6 +573,31 @@ jobs:
           grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
             smoke-cooked-streamed_world.log
 
+      # The cook is deterministic: the crate, streaming and lod projects,
+      # each cooked frozen (from their meta files as they are, writing none)
+      # from the checkout and from a copy of it at another path, loose and
+      # archived, give the same bytes, which the engine's compare_cook.py
+      # (in the scripts directory the build names) checks.
+      - name: Cook twice and compare
+        if: matrix.name == 'plain'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build/CMakeCache.txt)
+          copy="${RUNNER_TEMP}/cook-twice/elsewhere/samples"
+          mkdir -p "${copy}"
+          cp -R projects content "${copy}/"
+          for project in crate streaming lod; do
+            for archive in "" --archive; do
+              kind=${archive:-loose}
+              kind=${kind#--}
+              out="${RUNNER_TEMP}/cook-twice/${project}-${kind}"
+              ./Binaries/alpha_cook --frozen ${archive} "projects/${project}" "${out}-a" > /dev/null
+              ./Binaries/alpha_cook --frozen ${archive} "${copy}/projects/${project}" "${out}-b" > /dev/null
+              python3 "${scripts}/compare_cook.py" "${out}-a" "${out}-b"
+            done
+          done
+
       # The install folder (alpha_package_game()) must run wherever it is
       # moved: install to a temporary prefix, move the folder, and run the
       # moved executable from inside it on the default project, on one
