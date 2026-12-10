@@ -6,9 +6,15 @@
 -- mesh's tiles under it are built again and the agents plan their paths
 -- around it (none is left, so they stop at the wall); it checks that no
 -- path goes through the wall, opens the door again and checks that one
--- does. A check that fails is an error, so a smoke run with
--- --fail-on-error fails on it. After the checks the door keeps opening
--- and shutting, and each agent walks back once it arrives.
+-- does. It also checks the areas the project's settings name: a path past
+-- the swamp in the south-east goes around it along the road, as swamp
+-- costs six times the ground to cross, and straight through it when a
+-- filter makes it cost what the ground does; and the dog, an agent type
+-- with a mesh of its own that leaves out the gateway's area, finds no way
+-- through the gateway where an agent of the default type does. A check
+-- that fails is an error, so a smoke run with --fail-on-error fails on it.
+-- After the checks the door keeps opening and shutting, and each agent
+-- walks back once it arrives.
 local director = {}
 
 -- Frames from the mesh being built to the door shutting, from the door
@@ -27,10 +33,23 @@ local function flat_distance(a, b)
     return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
 end
 
--- Whether the path from from to to over the mesh reaches it.
-local function reaches(from, to)
-    local path = navigation.find_path(from, to)
+-- Whether the path from from to to over the mesh, with an optional filter, reaches it.
+local function reaches(from, to, filter)
+    local path = navigation.find_path(from, to, filter)
     return path ~= nil and flat_distance(path[#path], to) < 0.5, path
+end
+
+-- The ends of the way past the swamp (x 8 to 12, y -10 to -6).
+local swamp_west = vec3(5, -8, 0)
+local swamp_east = vec3(14, -8, 0)
+
+-- The northernmost point of a path.
+local function northmost(path)
+    local y = -math.huge
+    for _, point in ipairs(path) do
+        y = math.max(y, point.y)
+    end
+    return y
 end
 
 function director:on_start()
@@ -80,6 +99,27 @@ function director:check_open_level()
     if not reaches(west, east) then
         log.error("navigation: no path leads through the open gateway")
     end
+
+    local around, around_path = reaches(swamp_west, swamp_east)
+    if not around then
+        log.error("navigation: no path leads past the swamp")
+    elseif northmost(around_path) < -6.2 then
+        log.error("navigation: the path past the swamp goes through it, though the swamp costs more")
+    end
+    local through, through_path = reaches(swamp_west, swamp_east, { costs = { swamp = 1 } })
+    if not through then
+        log.error("navigation: no path leads past the swamp at the ground's cost")
+    elseif northmost(through_path) > -7 then
+        log.error("navigation: the path through a swamp that costs what the ground does goes around it")
+    end
+
+    if not navigation.ready("dog") then
+        log.error("navigation: the dog's mesh is not built")
+    elseif reaches(west, east, { agent_type = "dog" }) then
+        log.error("navigation: the dog finds a way through the gateway its type leaves out")
+    elseif not reaches(west, vec3(-2, 0, 0), { agent_type = "dog" }) then
+        log.error("navigation: the dog finds no way past the first pillar")
+    end
 end
 
 function director:on_update(dt)
@@ -89,7 +129,8 @@ function director:on_update(dt)
             navigation.set_debug_draw(true)
             self:check_open_level()
             self:send_agents()
-            log.info("navigation: the mesh is built; " .. #self.agents .. " agents are on their way")
+            log.info("navigation: the mesh is built and its areas checked; " .. #self.agents ..
+                " agents are on their way")
             self.phase = "open"
             self.since = self.frame
         elseif self.frame > change_frames then

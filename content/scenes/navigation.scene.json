@@ -372,6 +372,97 @@
             ]
         },
         {
+            "id": 30,
+            "name": "swamp",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [10.0, -8.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:4x4x0.04:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.28, 0.36, 0.18, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "nav_area",
+                    "fields": {
+                        "area": "swamp",
+                        "center": [0.0, 0.0, 0.0],
+                        "half_extents": [2.0, 2.0, 1.0]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 31,
+            "name": "road",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [8.5, -5.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "mesh",
+                    "fields": {
+                        "mesh": "box:11x1.2x0.04:1x1x1:position_uv_normal_tangent",
+                        "material": {
+                            "type": "standard",
+                            "fields": {
+                                "base_color": [0.3, 0.3, 0.32, 1.0],
+                                "metalness": 0.0,
+                                "roughness": 0.9
+                            }
+                        }
+                    }
+                },
+                {
+                    "type": "nav_area",
+                    "fields": {
+                        "area": "road",
+                        "center": [0.0, 0.0, 0.0],
+                        "half_extents": [5.5, 0.6, 1.0]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 32,
+            "name": "gateway",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [1.0, 0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0]
+            },
+            "components": [
+                {
+                    "type": "nav_area",
+                    "fields": {
+                        "area": "gateway",
+                        "center": [0.0, 0.0, 0.0],
+                        "half_extents": [0.8, 1.0, 1.0]
+                    }
+                }
+            ]
+        },
+        {
             "id": 13,
             "name": "navmesh",
             "parent": null,
