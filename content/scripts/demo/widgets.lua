@@ -4,6 +4,9 @@
 -- drags would, and checks the events each one fires; then it fills the
 -- progress bar over and over. A failed check is an error, which fails a
 -- smoke run with --fail-on-error.
+-- The UI's input from code; on_start's own ui is the document it loads.
+local menu = ui
+
 local widgets = {
     properties = {
         layout = "ui/widgets.ui.json",
@@ -135,6 +138,39 @@ function widgets:on_start()
     local status = ui:widget("status")
     assert(status.rich, "the status line is rich text")
     assert(not ui:widget("hint").rich, "the hint is plain text, cut with an ellipsis where it does not fit")
+
+    -- The menu walks by navigation alone, as a gamepad or the arrows drive it: down the column from the name field,
+    -- pressing each control the focus reaches.
+    field:blur()
+    local walked = {}
+    for _, name in ipairs({ "play", "sound" }) do
+        ui:widget(name):on("click", function()
+            walked[#walked + 1] = name
+        end)
+    end
+    assert(menu.navigate("next") and ui:widget("player_name").focused, "the tab order starts at the name field")
+    menu.navigate("down")
+    assert(ui:widget("play").focused and ui:widget("play"):has_state("focus"), "down reaches the play button")
+    menu.submit()
+    menu.navigate("down")
+    assert(ui:widget("sound").focused, "down reaches the sound toggle")
+    menu.submit()
+    menu.submit()
+    assert(#walked == 3 and walked[1] == "play" and walked[3] == "sound", "submit pressed what had the focus")
+    menu.navigate("down")
+    menu.navigate("down")
+    assert(ui:widget("volume").focused, "down reaches the volume slider")
+    menu.navigate("left")
+    assert(ui:widget("volume").value == 6, "left steps the slider")
+    menu.navigate("right")
+    menu.navigate("down")
+    assert(ui:widget("difficulty").focused, "down reaches the dropdown")
+    menu.submit()
+    assert(ui:widget("difficulty").is_open, "submit opens the dropdown")
+    menu.cancel()
+    assert(not ui:widget("difficulty").is_open and ui:widget("difficulty").focused, "cancel closes it")
+    menu.cancel()
+    assert(menu.focused() == nil, "cancel lets the focus go")
 
     log.info("widgets: every widget answered as expected (" .. (#heard + #bound + #pages + #chosen + #typed) ..
         " events)")
