@@ -416,15 +416,26 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         else
             record "cook navigation" FAIL "see ${log_dir#"$repo_root"/}/cook-navigation.log"
         fi
-        # The talking head cooked into an archive: its lines given viseme tracks, which its faces play in place of
-        # the estimate the loose run makes from their voices.
+        # The talking head runs long enough for two lines, whose mouth checks it logs once both have passed: loose,
+        # from the visemes the lip sync estimates from the voices, and cooked into an archive, from the lines'
+        # viseme tracks the cook writes.
+        talking_frames=480
+        talking_checked='talking head demo: the mouth opened with each line and closed in the silence after it'
+        smoke "smoke talking head (estimate)" "$log_dir/smoke-talking-head-estimate.log" "$talking_frames" \
+            talking_head --
+        if ! grep -q 'from visemes estimated from its audio' "$log_dir/smoke-talking-head-estimate.log" \
+            || ! grep -q "$talking_checked" "$log_dir/smoke-talking-head-estimate.log"; then
+            record "smoke talking head (estimate)" FAIL "the estimated mouth's checks did not pass"
+        fi
         talking_dir="$repo_root/$build_dir/cooked-talking-head"
         if cook talking-head talking_head "$talking_dir" --archive \
             && grep -qE ' [1-9][0-9]* viseme tracks' "$log_dir/cook-talking-head.log"; then
             record "cook talking head" pass "the lines' viseme tracks, in content.apak"
-            smoke "smoke cooked talking head" "$log_dir/smoke-cooked-talking-head.log" "$frames" "$talking_dir" --
-            if ! grep -q 'from its track' "$log_dir/smoke-cooked-talking-head.log"; then
-                record "smoke cooked talking head" FAIL "the faces did not play the cooked tracks"
+            smoke "smoke cooked talking head" "$log_dir/smoke-cooked-talking-head.log" "$talking_frames" \
+                "$talking_dir" --
+            if ! grep -q 'from its track' "$log_dir/smoke-cooked-talking-head.log" \
+                || ! grep -q "$talking_checked" "$log_dir/smoke-cooked-talking-head.log"; then
+                record "smoke cooked talking head" FAIL "the cooked tracks did not play, or their checks failed"
             fi
         else
             record "cook talking head" FAIL "see ${log_dir#"$repo_root"/}/cook-talking-head.log"
