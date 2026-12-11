@@ -79,7 +79,10 @@ function turner:local_offset(name)
     return vec3(offset.x * c - offset.y * s, offset.x * s + offset.y * c, offset.z)
 end
 
-function turner:on_update(dt)
+-- On the fixed steps, as the animator steps its rig's springs: a slow frame
+-- runs only so many of them, so a clock of frame time would outrun the
+-- springs and judge them before they had the time to settle.
+function turner:on_fixed_update(dt)
     if self.animator == nil then
         return
     end
