@@ -28,10 +28,6 @@ local crowd = {
     },
 }
 
--- Metres a second each walking clip carries the robot, its root's drift
--- over the clip (which the bake took off) over its length.
-local pace = { stroll = 0.75, walk = 1.5, jog = 3.0 }
-
 -- The jump's length, in seconds, before a robot idles again.
 local jump_seconds = 1.2
 
@@ -76,8 +72,16 @@ function crowd:on_start()
     end
 
     -- Sixteen lanes across the view, each of one walking clip, its robots
-    -- all going one way.
+    -- all going one way at the pace its clip walks: the travel the bake
+    -- took off it, in metres a second.
     local clips = { "stroll", "walk", "jog" }
+    local pace = {}
+    for _, clip in ipairs(clips) do
+        pace[clip] = self.walkers:velocity(clip):length()
+        if pace[clip] <= 0 then
+            log.error("crowd: the robot's " .. clip .. " was not baked in place, so its walkers would stand still")
+        end
+    end
     self.lanes = {}
     for lane = 0, 15 do
         local clip = clips[lane % 3 + 1]
