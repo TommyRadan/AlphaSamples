@@ -1,0 +1,41 @@
+/* The terminal of the world_ui sample: a dark screen with a title, a status line and a button. */
+:root {
+    --accent: #3fd0a0;
+}
+
+.screen {
+    background-color: #0c1418;
+    border-width: 4;
+    border-color: var(--accent);
+    border-radius: 18;
+}
+
+.title {
+    color: var(--accent);
+    font-size: 44;
+}
+
+.status {
+    color: #d8e6ea;
+    font-size: 26;
+}
+
+button {
+    background-color: #1d3a40;
+    border-width: 2;
+    border-color: var(--accent);
+    border-radius: 10;
+}
+
+button:hover {
+    background-color: #28525a;
+}
+
+button:pressed {
+    background-color: var(--accent);
+}
+
+.open > .text {
+    color: #ffffff;
+    font-size: 28;
+}
