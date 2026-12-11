@@ -1,0 +1,82 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/terminal.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "screen",
+            "type": "panel",
+            "anchor": "center",
+            "pivot": "center",
+            "position": [
+                0.0,
+                0.0
+            ],
+            "size": [
+                608.0,
+                368.0
+            ],
+            "classes": [
+                "screen"
+            ],
+            "children": [
+                {
+                    "name": "title",
+                    "type": "label",
+                    "anchor": "top",
+                    "pivot": "top",
+                    "position": [
+                        0.0,
+                        36.0
+                    ],
+                    "size": [
+                        520.0,
+                        60.0
+                    ],
+                    "text": "Door control",
+                    "classes": [
+                        "title"
+                    ]
+                },
+                {
+                    "name": "status",
+                    "type": "label",
+                    "anchor": "center",
+                    "pivot": "center",
+                    "position": [
+                        0.0,
+                        -10.0
+                    ],
+                    "size": [
+                        520.0,
+                        40.0
+                    ],
+                    "text": "The door is locked",
+                    "classes": [
+                        "status"
+                    ]
+                },
+                {
+                    "name": "open",
+                    "type": "button",
+                    "anchor": "bottom",
+                    "pivot": "bottom",
+                    "position": [
+                        0.0,
+                        -40.0
+                    ],
+                    "size": [
+                        260.0,
+                        72.0
+                    ],
+                    "text": "Open",
+                    "classes": [
+                        "open"
+                    ]
+                }
+            ]
+        }
+    ]
+}
