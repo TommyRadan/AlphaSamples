@@ -10,7 +10,10 @@ A blocky robot of thirteen joints (hips, spine, head, arms and legs with
 feet), each box of its one skinned mesh bound rigidly to its joint, facing
 glTF's +X with +Y up and its feet on the origin, and the clips its animation
 graph blends: idle, stroll, walk, jog, run, jump, land, turn_left and
-turn_right, and the walk_stop the distance matching project's stops play. The buffer is embedded as a data URI, so the file is text and the
+turn_right, and the walk_stop the distance matching project's stops play, with
+its variants walk_stop_1 to walk_stop_7, each starting a further eighth of the
+stride's cycle on (WALK_STOP_PHASES), so a stop can start on the foot the walk
+is on. The buffer is embedded as a data URI, so the file is text and the
 same every time it is written. In the stroll, walk, jog and run the middle of
 the right foot's stance falls a quarter of the way through the cycle and the
 left's three quarters of the way, so the gaits the graph blends plant their
@@ -558,6 +561,8 @@ LOCOMOTION_KEYS_PER_SECOND = 30
 # pace to a halt at WALK_STOP_DECELERATION metres per second per second, then standing still.
 WALK_STOP = [(1.4, 0.0, 0.0)]
 WALK_STOP_DECELERATION = 2.5
+# How many stops, walk_stop and walk_stop_1 onwards, start the stride's cycle an even share of it apart.
+WALK_STOP_PHASES = 8
 
 
 def smoothstep(x):
@@ -613,7 +618,7 @@ def planted_leg(side, ankle, foot_yaw):
     }
 
 
-def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATION):
+def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATION, start_phase=0.0):
     """The locomotion clip's length, its key count and its sample(phase): the course of LOCOMOTION walked
     by its root, the hips carried along it and turned with it, and the feet stepping under them. Each foot
     stands still on the ground, where it landed, until its stride lifts it, and swings to where the hips
@@ -622,7 +627,7 @@ def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATI
     as it turns on the spot; standing still and not turning, the feet stay where they stand. The legs
     reach their feet by two-bone IK, the arms and the spine swing as the gaits and the idle swing them.
     program is the course (LOCOMOTION by default), which starts at start_speed with the feet where the gait
-    has them then and slows at deceleration."""
+    has them then and slows at deceleration; the stride's cycle starts at start_phase (0 to 1)."""
     program = program or LOCOMOTION
     walk, run = gait_angles(**LOCOMOTION_WALK), gait_angles(**LOCOMOTION_RUN)
     turn_left, turn_right = turn_angles(1.0), turn_angles(-1.0)
@@ -634,7 +639,8 @@ def locomotion(program=None, start_speed=0.0, deceleration=LOCOMOTION_DECELERATI
 
     # The course: per substep, where the hips are, which way they head, the pace, the turn and the cycle.
     states = []
-    heading = rate = phase = x = z = 0.0
+    heading = rate = x = z = 0.0
+    phase = start_phase % 1.0
     speed = start_speed
     step, step_end = 0, program[0][0]
     for n in range(keys * substeps + 1):
@@ -799,6 +805,13 @@ def build(locomotion_only=False, springy=False):
         clip(writer, "walk_stop", *locomotion(WALK_STOP, start_speed=LOCOMOTION_WALK["speed"],
                                               deceleration=WALK_STOP_DECELERATION)),
     ]
+    if not locomotion_only and not springy:
+        animations += [
+            clip(writer, f"walk_stop_{k}", *locomotion(WALK_STOP, start_speed=LOCOMOTION_WALK["speed"],
+                                                       deceleration=WALK_STOP_DECELERATION,
+                                                       start_phase=k / WALK_STOP_PHASES))
+            for k in range(1, WALK_STOP_PHASES)
+        ]
 
     nodes = []
     for name, parent, translation in joints_list:

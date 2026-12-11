@@ -8,7 +8,10 @@
 -- how far the robot has left to go to its next mark. The robot walks on
 -- until the mark is as near as the stop travels, then stops: the clip
 -- starts where that distance puts it, plays on, and its root motion brings
--- the robot to a halt on the mark, wherever the walk's steps fell.
+-- the robot to a halt on the mark, wherever the walk's steps fell, starting
+-- on the foot the walk is on: of eight stop clips a share of the stride
+-- apart, the one that matches the walk's step (the int parameter
+-- stop_phase picks it).
 --
 -- The course walks along a row of marks, the posts beside the lane, at
 -- distances the walk's stride does not divide, stopping at each, and turns
@@ -30,6 +33,14 @@ local course = { -3.0, 2.37, 8.11, 2.37, -3.0, -9.0 }
 
 -- How far the walk_stop clip travels from the walk to its halt, in metres.
 local stop_distance = 0.447
+
+-- The walk's stride: its clip's length in seconds and how far it travels
+-- in one, and the stop clips, walk_stop and walk_stop_1 onwards, each
+-- starting an even share of the stride's cycle after the one before
+-- (scripts/generate_robot.py).
+local walk_cycle_seconds = 0.8
+local walk_cycle_metres = 1.2
+local stop_phases = 8
 
 -- The checks' limits.
 local check = {
@@ -153,6 +164,14 @@ function stopper:on_fixed_update(dt)
         end
     elseif self.phase == "walking" then
         if remaining <= stop_distance then
+            -- The stop starts on the foot the walk is on: of the stop clips,
+            -- the one whose stride is where the walk's is once the clip has
+            -- played to the distance left, the point distance matching
+            -- starts it at. The walk's clip has played since the robot set
+            -- off.
+            local walk_phase = (self.phase_time / walk_cycle_seconds) % 1.0
+            local start = (walk_phase - (stop_distance - remaining) / walk_cycle_metres) % 1.0
+            animator:set_int("stop_phase", math.floor(start * stop_phases + 0.5) % stop_phases)
             animator:set_trigger("stop")
             self:enter("stopping")
         end
