@@ -431,6 +431,10 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         fi
     fi
     if [ "$demos" = 1 ]; then
+        # The accessibility demo checks the engine's accessibility tree of its menu as it walks the focus.
+        if ! grep -q "accessibility demo: the tree's checks passed" "$log_dir/smoke-accessibility.log"; then
+            record "smoke accessibility" FAIL "the accessibility tree's checks did not pass"
+        fi
         # The streamed world demo checks its walk itself; loose, it streams its cells, and cooked into an archive,
         # the cells out of reach draw the HLODs the cook built for them.
         if ! grep -q "streamed world: the walk's checks passed" "$log_dir/smoke-streamed_world.log"; then
