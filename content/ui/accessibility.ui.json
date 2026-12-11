@@ -1,0 +1,23 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "widgets": [
+        { "name": "title", "type": "label", "text": "Settings", "font_size": 32, "position": [80, 60] },
+        { "name": "play", "type": "button", "text": "Play", "tooltip": "Start a new game",
+          "position": [80, 120], "size": [220, 44] },
+        { "name": "subtitles", "type": "toggle", "text": "Subtitles", "position": [80, 180], "size": [220, 36] },
+        { "name": "volume", "type": "slider", "min": 0, "max": 10, "step": 1, "value": 7,
+          "accessible_name": "Volume", "accessible_description": "How loud the game plays",
+          "position": [80, 236], "size": [220, 24] },
+        { "name": "quality", "type": "dropdown", "value": 1, "accessible_name": "Quality",
+          "position": [80, 280], "size": [220, 36],
+          "children": [ { "name": "low", "type": "label", "text": "Low" },
+                        { "name": "medium", "type": "label", "text": "Medium" },
+                        { "name": "high", "type": "label", "text": "High" } ] },
+        { "name": "player", "type": "text_field", "placeholder": "Your name", "accessible_name": "Name",
+          "position": [80, 336], "size": [220, 36] },
+        { "name": "loading", "type": "progress_bar", "value": 0.4, "accessible_name": "Loading",
+          "position": [80, 392], "size": [220, 12] },
+        { "name": "ornament", "type": "panel", "position": [340, 120], "size": [8, 280] }
+    ]
+}
