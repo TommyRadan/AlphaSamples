@@ -1,0 +1,12 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Frame generation",
+    "content_root": "../../content",
+    "startup_scene": "scenes/frame_generation.scene.json",
+    "settings": {
+        "graphics": {
+            "frame_generation": true
+        }
+    }
+}
