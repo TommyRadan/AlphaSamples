@@ -1,0 +1,20 @@
+/* The nameplate of the nameplates sample: a name over a health bar, on a dark rounded plate. */
+.plate {
+    background-color: #101820c0;
+    border-radius: 10;
+}
+
+.name {
+    color: #f2efe6;
+    font-size: 22;
+}
+
+.health {
+    background-color: #2a1414;
+    border-radius: 4;
+}
+
+.health .fill {
+    background-color: #d8443a;
+    border-radius: 4;
+}
