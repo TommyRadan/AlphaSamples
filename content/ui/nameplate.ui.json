@@ -1,0 +1,60 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/nameplate.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "plate",
+            "type": "panel",
+            "anchor_min": "top_left",
+            "anchor_max": "bottom_right",
+            "size": [
+                0.0,
+                0.0
+            ],
+            "classes": [
+                "plate"
+            ],
+            "children": [
+                {
+                    "name": "name",
+                    "type": "label",
+                    "anchor": "top",
+                    "pivot": "top",
+                    "position": [
+                        0.0,
+                        4.0
+                    ],
+                    "size": [
+                        184.0,
+                        28.0
+                    ],
+                    "text": "Name",
+                    "classes": [
+                        "name"
+                    ]
+                },
+                {
+                    "name": "health",
+                    "type": "progress_bar",
+                    "anchor": "bottom",
+                    "pivot": "bottom",
+                    "position": [
+                        0.0,
+                        -8.0
+                    ],
+                    "size": [
+                        168.0,
+                        12.0
+                    ],
+                    "value": 1.0,
+                    "classes": [
+                        "health"
+                    ]
+                }
+            ]
+        }
+    ]
+}
