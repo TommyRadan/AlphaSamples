@@ -58,9 +58,14 @@ function director:on_start()
     end)
 end
 
+-- A director destroyed before it started (in an editor's edit mode, say) holds no handlers.
 function director:on_destroy()
-    events.off(self.on_started)
-    events.off(self.on_finished)
+    if self.on_started ~= nil then
+        events.off(self.on_started)
+    end
+    if self.on_finished ~= nil then
+        events.off(self.on_finished)
+    end
 end
 
 function director:on_update(dt)
