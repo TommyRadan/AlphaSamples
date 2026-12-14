@@ -6,8 +6,10 @@
 -- the controls in the tree's focus order as the navigation moves it, and
 -- that the tree follows a toggle clicked, a widget disabled and a dropdown
 -- opened. A failed check is an error, which fails a smoke run with
--- --fail-on-error.
-local accessibility = {
+-- --fail-on-error. A change of the subtitles setting is announced to the
+-- screen reader (accessibility.announce), as the focus's moves are by the
+-- engine; a run with --accessibility-log writes what a reader was told.
+local demo = {
     properties = {
         layout = "ui/accessibility.ui.json",
         font = "engine:/fonts/DejaVuSans-ascii.ttf",
@@ -30,13 +32,19 @@ local function expect(tree, widget, role, name)
     return node
 end
 
-function accessibility:on_start()
+function demo:on_start()
     self.ui = self.node:load_ui(self.layout, { font = self.font })
+    -- A setting changed is said out loud, not only shown.
+    self.ui:widget("subtitles"):on("value_changed", function(value)
+        local said = value >= 0.5 and "Subtitles on" or "Subtitles off"
+        accessibility.announce(said)
+        log.info("accessibility demo: announced '" .. said .. "'")
+    end)
     self.stage = "read"
     self.step = 0
 end
 
-function accessibility:on_update()
+function demo:on_update()
     local tree = ui.accessibility_tree()
     if self.stage == "read" then
         -- Every widget that means something, by its role, name and value; the decorative panel left out.
@@ -122,4 +130,4 @@ function accessibility:on_update()
     end
 end
 
-return accessibility
+return demo

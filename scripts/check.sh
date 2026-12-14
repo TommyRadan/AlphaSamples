@@ -435,6 +435,17 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
         if ! grep -q "accessibility demo: the tree's checks passed" "$log_dir/smoke-accessibility.log"; then
             record "smoke accessibility" FAIL "the accessibility tree's checks did not pass"
         fi
+        # Run again writing what a screen reader would be told: the focus's moves announced by the engine and the
+        # subtitles setting's change by the script.
+        accessibility_log="$(mktemp -d)/accessibility.log"
+        smoke "smoke accessibility (screen reader log)" "$log_dir/smoke-accessibility-reader.log" "$demo_frames" \
+            accessibility -- ALPHAENGINE_ACCESSIBILITY_LOG="$accessibility_log"
+        if ! grep -q "add button 'Play'" "$accessibility_log" \
+            || ! grep -q "announce polite: Play, button" "$accessibility_log" \
+            || ! grep -q "announce polite: Subtitles on" "$accessibility_log"; then
+            record "smoke accessibility (screen reader log)" FAIL "the reader was not told the menu, the focus and \
+the subtitles' change"
+        fi
         # The streamed world demo checks its walk itself; loose, it streams its cells, and cooked into an archive,
         # the cells out of reach draw the HLODs the cook built for them.
         if ! grep -q "streamed world: the walk's checks passed" "$log_dir/smoke-streamed_world.log"; then
