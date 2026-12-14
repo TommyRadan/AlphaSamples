@@ -1,0 +1,42 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/nameplate.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "marker",
+            "type": "panel",
+            "anchor_min": "top_left",
+            "anchor_max": "bottom_right",
+            "size": [
+                0.0,
+                0.0
+            ],
+            "classes": [
+                "plate"
+            ],
+            "children": [
+                {
+                    "name": "label",
+                    "type": "label",
+                    "anchor": "center",
+                    "pivot": "center",
+                    "position": [
+                        0.0,
+                        0.0
+                    ],
+                    "size": [
+                        110.0,
+                        28.0
+                    ],
+                    "text": "Objective",
+                    "classes": [
+                        "name"
+                    ]
+                }
+            ]
+        }
+    ]
+}
