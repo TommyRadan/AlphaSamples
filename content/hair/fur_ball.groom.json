@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "scalp": {"model": "models/hair/fur_ball.gltf", "node": "fur_ball"},
+    "length": 0.08,
+    "length_variation": 0.3,
+    "density": 4000,
+    "max_strands": 6000,
+    "segments": 5,
+    "root_radius": 0.0008,
+    "tip_radius": 0.0002,
+    "clumps": 300,
+    "clump_strength": 0.3,
+    "guides": 160,
+    "seed": 5
+}

@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Strand hair",
+    "content_root": "../../content",
+    "startup_scene": "scenes/hair.scene.json"
+}
