@@ -1,0 +1,14 @@
+/* The menus sample's light theme: menus.uistyle's colours, lighter, last in each screen's cascade. */
+:root
+{
+    --card: #f4f1ebf2;
+    --text: #22252c;
+    --muted: #5b6270;
+    --field: #00000010;
+    --edge: #00000030;
+}
+
+.title
+{
+    text-shadow: 0 1px 2px #ffffff80;
+}
