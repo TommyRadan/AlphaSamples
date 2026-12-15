@@ -1,0 +1,307 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/menus/menus.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "settings_card",
+            "type": "panel",
+            "size": [
+                528.0,
+                0.0
+            ],
+            "classes": [
+                "card",
+                "screen"
+            ],
+            "anchor": "center",
+            "pivot": "center",
+            "children": [
+                {
+                    "name": "settings_title",
+                    "type": "label",
+                    "classes": [
+                        "title"
+                    ],
+                    "text_key": "menus.settings"
+                },
+                {
+                    "name": "tabs",
+                    "type": "tab_view",
+                    "classes": [
+                        "tabs"
+                    ],
+                    "children": [
+                        {
+                            "name": "audio_page",
+                            "type": "group",
+                            "text_key": "menus.audio",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "music_row",
+                                    "type": "group",
+                                    "classes": [
+                                        "row"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "music_label",
+                                            "type": "label",
+                                            "classes": [
+                                                "caption"
+                                            ],
+                                            "text_key": "menus.music"
+                                        },
+                                        {
+                                            "name": "music",
+                                            "type": "slider",
+                                            "min": 0.0,
+                                            "max": 1.0,
+                                            "step": 0.1,
+                                            "classes": [
+                                                "grow"
+                                            ],
+                                            "bind": {
+                                                "value": {
+                                                    "path": "audio.music",
+                                                    "mode": "two_way"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "effects_row",
+                                    "type": "group",
+                                    "classes": [
+                                        "row"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "effects_label",
+                                            "type": "label",
+                                            "classes": [
+                                                "caption"
+                                            ],
+                                            "text_key": "menus.effects"
+                                        },
+                                        {
+                                            "name": "effects",
+                                            "type": "slider",
+                                            "min": 0.0,
+                                            "max": 1.0,
+                                            "step": 0.1,
+                                            "classes": [
+                                                "grow"
+                                            ],
+                                            "bind": {
+                                                "value": {
+                                                    "path": "audio.effects",
+                                                    "mode": "two_way"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "graphics_page",
+                            "type": "group",
+                            "text_key": "menus.graphics",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "detail_row",
+                                    "type": "group",
+                                    "classes": [
+                                        "row"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "detail_label",
+                                            "type": "label",
+                                            "classes": [
+                                                "caption"
+                                            ],
+                                            "text_key": "menus.detail"
+                                        },
+                                        {
+                                            "name": "detail",
+                                            "type": "slider",
+                                            "min": 0.5,
+                                            "max": 4.0,
+                                            "step": 0.5,
+                                            "classes": [
+                                                "grow"
+                                            ],
+                                            "bind": {
+                                                "value": {
+                                                    "path": "graphics.detail",
+                                                    "mode": "two_way"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "light",
+                                    "type": "toggle",
+                                    "text_key": "menus.theme",
+                                    "bind": {
+                                        "value": {
+                                            "path": "graphics.light",
+                                            "mode": "two_way"
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "controls_page",
+                            "type": "group",
+                            "text_key": "menus.controls",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "jump_row",
+                                    "type": "group",
+                                    "classes": [
+                                        "row"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "jump_label",
+                                            "type": "label",
+                                            "classes": [
+                                                "caption"
+                                            ],
+                                            "text_key": "menus.jump"
+                                        },
+                                        {
+                                            "name": "jump_prompt",
+                                            "type": "label",
+                                            "text": "",
+                                            "classes": [
+                                                "grow"
+                                            ]
+                                        },
+                                        {
+                                            "name": "rebind_jump",
+                                            "type": "button",
+                                            "text_key": "menus.change",
+                                            "tooltip": "Press, then press the new key or button"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "interact_row",
+                                    "type": "group",
+                                    "classes": [
+                                        "row"
+                                    ],
+                                    "children": [
+                                        {
+                                            "name": "interact_label",
+                                            "type": "label",
+                                            "classes": [
+                                                "caption"
+                                            ],
+                                            "text_key": "menus.interact"
+                                        },
+                                        {
+                                            "name": "interact_prompt",
+                                            "type": "label",
+                                            "text": "",
+                                            "classes": [
+                                                "grow"
+                                            ]
+                                        },
+                                        {
+                                            "name": "rebind_interact",
+                                            "type": "button",
+                                            "text_key": "menus.change",
+                                            "tooltip": "Press, then press the new key or button"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "language_page",
+                            "type": "group",
+                            "text_key": "menus.language",
+                            "classes": [
+                                "page"
+                            ],
+                            "children": [
+                                {
+                                    "name": "language",
+                                    "type": "dropdown",
+                                    "value": 0.0,
+                                    "children": [
+                                        {
+                                            "name": "language_en",
+                                            "type": "label",
+                                            "text": "English"
+                                        },
+                                        {
+                                            "name": "language_de",
+                                            "type": "label",
+                                            "text": "Deutsch"
+                                        },
+                                        {
+                                            "name": "language_ja",
+                                            "type": "label",
+                                            "text": "日本語"
+                                        },
+                                        {
+                                            "name": "language_ar",
+                                            "type": "label",
+                                            "text": "العربية"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "settings_buttons",
+                    "type": "group",
+                    "classes": [
+                        "buttons"
+                    ],
+                    "children": [
+                        {
+                            "name": "apply",
+                            "type": "button",
+                            "text_key": "menus.apply",
+                            "classes": [
+                                "grow"
+                            ],
+                            "tooltip": "Keeps the settings for the next start"
+                        },
+                        {
+                            "name": "back",
+                            "type": "button",
+                            "text_key": "menus.back",
+                            "classes": [
+                                "grow"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

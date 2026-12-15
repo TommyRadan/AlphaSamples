@@ -1,0 +1,206 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/menus/menus.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "inventory_card",
+            "type": "panel",
+            "size": [
+                448.0,
+                0.0
+            ],
+            "classes": [
+                "card",
+                "screen"
+            ],
+            "anchor": "center",
+            "pivot": "center",
+            "children": [
+                {
+                    "name": "inventory_header",
+                    "type": "group",
+                    "classes": [
+                        "row"
+                    ],
+                    "children": [
+                        {
+                            "name": "inventory_title",
+                            "type": "label",
+                            "classes": [
+                                "title",
+                                "grow"
+                            ],
+                            "text_key": "menus.inventory"
+                        },
+                        {
+                            "name": "sort",
+                            "type": "dropdown",
+                            "value": 0.0,
+                            "tooltip": "Sorts the items",
+                            "children": [
+                                {
+                                    "name": "sort_name",
+                                    "type": "label",
+                                    "text_key": "menus.by_name"
+                                },
+                                {
+                                    "name": "sort_weight",
+                                    "type": "label",
+                                    "text_key": "menus.by_weight"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "grid",
+                    "type": "panel",
+                    "classes": [
+                        "grid"
+                    ],
+                    "bind": {
+                        "items": {
+                            "path": "inventory.items",
+                            "key": "id"
+                        }
+                    },
+                    "children": [
+                        {
+                            "name": "slot",
+                            "type": "button",
+                            "classes": [
+                                "slot"
+                            ],
+                            "children": [
+                                {
+                                    "name": "icon",
+                                    "type": "image",
+                                    "image": "textures/crate.png",
+                                    "classes": [
+                                        "icon"
+                                    ]
+                                },
+                                {
+                                    "name": "name",
+                                    "type": "label",
+                                    "text": "",
+                                    "bind": {
+                                        "text": {
+                                            "path": "name",
+                                            "text_key": true
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "weight",
+                                    "type": "label",
+                                    "text": "",
+                                    "classes": [
+                                        "weight"
+                                    ],
+                                    "bind": {
+                                        "text": {
+                                            "path": "weight",
+                                            "format": "{:.1f} kg"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "details",
+                    "type": "label",
+                    "text": "",
+                    "classes": [
+                        "muted"
+                    ],
+                    "bind": {
+                        "text": {
+                            "path": "inventory.details",
+                            "text_key": true
+                        }
+                    }
+                },
+                {
+                    "name": "inventory_buttons",
+                    "type": "group",
+                    "classes": [
+                        "buttons"
+                    ],
+                    "children": [
+                        {
+                            "name": "drop",
+                            "type": "button",
+                            "text_key": "menus.drop",
+                            "classes": [
+                                "grow"
+                            ],
+                            "tooltip": "Drops the selected item"
+                        },
+                        {
+                            "name": "inventory_back",
+                            "type": "button",
+                            "text_key": "menus.back",
+                            "classes": [
+                                "grow"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "drop_dialog",
+            "type": "dialog",
+            "anchor_min": "top_left",
+            "anchor_max": "bottom_right",
+            "size": [
+                0.0,
+                0.0
+            ],
+            "classes": [
+                "screen"
+            ],
+            "children": [
+                {
+                    "name": "drop_ask",
+                    "type": "label",
+                    "classes": [
+                        "heading"
+                    ],
+                    "text_key": "menus.drop_ask"
+                },
+                {
+                    "name": "drop_buttons",
+                    "type": "group",
+                    "classes": [
+                        "buttons"
+                    ],
+                    "children": [
+                        {
+                            "name": "drop_yes",
+                            "type": "button",
+                            "text_key": "menus.yes",
+                            "classes": [
+                                "grow"
+                            ]
+                        },
+                        {
+                            "name": "drop_no",
+                            "type": "button",
+                            "text_key": "menus.no",
+                            "classes": [
+                                "grow"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

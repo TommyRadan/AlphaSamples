@@ -1,0 +1,154 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/menus/menus.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "main",
+            "type": "panel",
+            "size": [
+                360.0,
+                0.0
+            ],
+            "classes": [
+                "card",
+                "screen"
+            ],
+            "anchor": "center",
+            "pivot": "center",
+            "children": [
+                {
+                    "name": "title",
+                    "type": "label",
+                    "classes": [
+                        "title"
+                    ],
+                    "text_key": "menus.title"
+                },
+                {
+                    "name": "play",
+                    "type": "button",
+                    "text_key": "menus.play",
+                    "tooltip": "Starts the game"
+                },
+                {
+                    "name": "settings",
+                    "type": "button",
+                    "text_key": "menus.settings"
+                },
+                {
+                    "name": "quit",
+                    "type": "button",
+                    "text_key": "menus.quit"
+                },
+                {
+                    "name": "profile",
+                    "type": "text_field",
+                    "placeholder": "Player",
+                    "max_length": 16,
+                    "tooltip": "Your name, on the save"
+                }
+            ]
+        },
+        {
+            "name": "quit_dialog",
+            "type": "dialog",
+            "anchor_min": "top_left",
+            "anchor_max": "bottom_right",
+            "size": [
+                0.0,
+                0.0
+            ],
+            "classes": [
+                "screen"
+            ],
+            "children": [
+                {
+                    "name": "quit_ask",
+                    "type": "label",
+                    "classes": [
+                        "heading"
+                    ],
+                    "text_key": "menus.quit_ask"
+                },
+                {
+                    "name": "quit_buttons",
+                    "type": "group",
+                    "classes": [
+                        "buttons"
+                    ],
+                    "children": [
+                        {
+                            "name": "quit_yes",
+                            "type": "button",
+                            "text_key": "menus.yes",
+                            "classes": [
+                                "grow"
+                            ]
+                        },
+                        {
+                            "name": "quit_no",
+                            "type": "button",
+                            "text_key": "menus.no",
+                            "classes": [
+                                "grow"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "animations": [
+        {
+            "name": "open",
+            "duration": 0.25,
+            "tracks": [
+                {
+                    "widget": "main",
+                    "property": "opacity",
+                    "keys": [
+                        {
+                            "time": 0,
+                            "value": 0
+                        },
+                        {
+                            "time": 0.25,
+                            "value": 1,
+                            "easing": "out_cubic"
+                        }
+                    ]
+                },
+                {
+                    "widget": "main",
+                    "property": "translate",
+                    "keys": [
+                        {
+                            "time": 0,
+                            "value": [
+                                0,
+                                40
+                            ]
+                        },
+                        {
+                            "time": 0.25,
+                            "value": [
+                                0,
+                                0
+                            ],
+                            "easing": "out_back"
+                        }
+                    ]
+                }
+            ],
+            "events": [
+                {
+                    "time": 0.25,
+                    "name": "opened"
+                }
+            ]
+        }
+    ]
+}
