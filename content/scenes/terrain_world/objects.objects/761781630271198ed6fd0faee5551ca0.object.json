@@ -1,0 +1,91 @@
+{
+    "format": "alphaengine.scene.object",
+    "version": 4,
+    "guid": "761781630271198ed6fd0faee5551ca0",
+    "order": 0.0,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "ground",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    96.0,
+                    96.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "world_object",
+                    "fields": {
+                        "grid": "ground"
+                    }
+                },
+                {
+                    "type": "terrain",
+                    "fields": {
+                        "heightmap": "terrain_world/ground.r16",
+                        "splat_map": "terrain_world/ground.splatmap.png",
+                        "size": 192.0,
+                        "height_scale": 30.0,
+                        "layer0_color": [
+                            0.3,
+                            0.45,
+                            0.16,
+                            1.0
+                        ],
+                        "layer1_color": [
+                            0.22,
+                            0.19,
+                            0.12,
+                            1.0
+                        ],
+                        "layer2_color": [
+                            0.45,
+                            0.36,
+                            0.24,
+                            1.0
+                        ],
+                        "layer3_color": [
+                            0.4,
+                            0.4,
+                            0.4,
+                            1.0
+                        ]
+                    }
+                },
+                {
+                    "type": "collider",
+                    "fields": {
+                        "shape": "heightfield"
+                    }
+                },
+                {
+                    "type": "foliage",
+                    "fields": {
+                        "layer": "foliage/terrain_world.foliage.json",
+                        "wind_direction": [
+                            0.8,
+                            0.6
+                        ],
+                        "wind_strength": 0.15,
+                        "wind_frequency": 0.35
+                    }
+                }
+            ]
+        }
+    ]
+}
