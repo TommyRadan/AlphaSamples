@@ -805,6 +805,13 @@ jobs:
         timeout-minutes: 20
         run: scripts/check_upscaler_capture.sh --runner Binaries/AlphaSamples --out upscaler-capture
 
+      # The image frame generation presents before a rendered frame against
+      # the frame rendered at its time: the captures and the logs go to
+      # frame-generation-capture/, which a failure uploads.
+      - name: Capture check of frame generation
+        timeout-minutes: 10
+        run: scripts/check_frame_generation_capture.sh --runner Binaries/AlphaSamples --out frame-generation-capture
+
       # The materials project's views against their stored captures: the
       # captures, the difference images and the logs go to
       # materials-capture/, which a failure uploads.
@@ -835,6 +842,7 @@ jobs:
           path: |
             smoke-*.log
             upscaler-capture/
+            frame-generation-capture/
             materials-capture/
             light-function-capture/
             eye-capture/
