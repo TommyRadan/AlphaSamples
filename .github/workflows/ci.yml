@@ -513,7 +513,7 @@ jobs:
       # while it runs.
       - name: Smoke run (cooked projects)
         if: matrix.name == 'plain'
-        timeout-minutes: 12
+        timeout-minutes: 16
         run: |
           set -euo pipefail
           ./Binaries/alpha_cook projects/crate "${RUNNER_TEMP}/cooked-crate" 2>&1 | tee cook-crate.log
@@ -575,6 +575,20 @@ jobs:
           grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
             smoke-cooked-streamed_world.log
           grep -q "streamed world: the data layers' checks passed" smoke-cooked-streamed_world.log
+          # The terrain world demo cooked into an archive: the cook cuts its
+          # terrain into 3 x 3 tiles, and the walk across their seams and the
+          # courier's journey along the road over them check themselves. The
+          # clock steps a tenth of a second a frame, so the courier's journey,
+          # which takes game time, ends within the run's frames.
+          ./Binaries/alpha_cook --archive projects/terrain_world "${RUNNER_TEMP}/cooked-terrain_world" \
+            2>&1 | tee cook-terrain_world.log
+          test -f "${RUNNER_TEMP}/cooked-terrain_world/content.apak"
+          ALPHAENGINE_FRAME_TIME=0.1 xvfb-run -a ./Binaries/AlphaSamples \
+            --project "${RUNNER_TEMP}/cooked-terrain_world" \
+            --width 640 --height 360 --frames 300 --fail-on-error \
+            2>&1 | tee smoke-cooked-terrain_world.log
+          grep -q "terrain world: the walk's checks passed" smoke-cooked-terrain_world.log
+          grep -q "terrain world: the courier's checks passed" smoke-cooked-terrain_world.log
           # The dlc demo cooked: its bonus chunk, downloadable content,
           # cooked beside the game's as content.bonus.apak. The game runs
           # without it (the door stays shut), with it (the door opens onto

@@ -1,0 +1,47 @@
+{
+    "format": "alphaengine.scene.object",
+    "version": 4,
+    "guid": "7133bd80b885984eaab5405571cedad0",
+    "order": 1.0,
+    "nodes": [
+        {
+            "id": 1,
+            "name": "navigation",
+            "parent": null,
+            "active": true,
+            "transform": {
+                "position": [
+                    96.0,
+                    96.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "world_object",
+                    "fields": {
+                        "always_loaded": true
+                    }
+                },
+                {
+                    "type": "navmesh",
+                    "fields": {
+                        "agent_radius": 0.4,
+                        "agent_height": 1.8
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,176 @@
+{
+    "cells": [
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    64.0,
+                    70.13000686655985
+                ],
+                "min": [
+                    0.0,
+                    0.0,
+                    6.130006866559853
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_0_0",
+            "scene": "worlds/terrain_world.cells/ground_0_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    64.0,
+                    69.2359807736324
+                ],
+                "min": [
+                    64.0,
+                    0.0,
+                    5.23598077363241
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_1_0",
+            "scene": "worlds/terrain_world.cells/ground_1_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    64.0,
+                    73.68505378805219
+                ],
+                "min": [
+                    128.0,
+                    0.0,
+                    9.685053788052187
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_2_0",
+            "scene": "worlds/terrain_world.cells/ground_2_0.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    128.0,
+                    70.08010986495765
+                ],
+                "min": [
+                    0.0,
+                    64.0,
+                    6.080109864957656
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_0_1",
+            "scene": "worlds/terrain_world.cells/ground_0_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    128.0,
+                    74.18722819867247
+                ],
+                "min": [
+                    64.0,
+                    64.0,
+                    10.187228198672466
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_1_1",
+            "scene": "worlds/terrain_world.cells/ground_1_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    128.0,
+                    70.90272373540856
+                ],
+                "min": [
+                    128.0,
+                    64.0,
+                    6.90272373540856
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_2_1",
+            "scene": "worlds/terrain_world.cells/ground_2_1.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    64.0,
+                    192.0,
+                    75.03364614328221
+                ],
+                "min": [
+                    0.0,
+                    128.0,
+                    11.033646143282215
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_0_2",
+            "scene": "worlds/terrain_world.cells/ground_0_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    128.0,
+                    192.0,
+                    69.81597619592584
+                ],
+                "min": [
+                    64.0,
+                    128.0,
+                    5.815976195925841
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_1_2",
+            "scene": "worlds/terrain_world.cells/ground_1_2.scene.json"
+        },
+        {
+            "bounds": {
+                "max": [
+                    192.0,
+                    192.0,
+                    75.25703822384985
+                ],
+                "min": [
+                    128.0,
+                    128.0,
+                    11.25703822384985
+                ]
+            },
+            "grid": "ground",
+            "name": "ground_2_2",
+            "scene": "worlds/terrain_world.cells/ground_2_2.scene.json"
+        }
+    ],
+    "format": "alphaengine.world",
+    "grids": [
+        {
+            "cell_size": 64.0,
+            "loading_range": 40.0,
+            "max_loaded_cells": 9,
+            "name": "ground"
+        }
+    ],
+    "objects": "scenes/terrain_world/objects.scene.json",
+    "persistent_level": "worlds/terrain_world.cells/persistent_level.scene.json",
+    "streaming": {
+        "budget_ms": 2.0,
+        "hlod_distance": 400.0,
+        "max_loaded_cells": 9,
+        "max_loaded_hlods": 9,
+        "unload_margin": 8.0
+    },
+    "version": 2
+}
