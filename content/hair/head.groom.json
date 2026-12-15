@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "scalp": {
+        "model": "models/hair/scalp.gltf",
+        "node": "scalp"
+    },
+    "length": 0.14,
+    "length_variation": 0.15,
+    "density": 120000,
+    "max_strands": 9000,
+    "segments": 10,
+    "root_radius": 0.0005,
+    "tip_radius": 0.00015,
+    "comb": [
+        -0.4,
+        0.0,
+        -1.0
+    ],
+    "comb_strength": 0.85,
+    "clumps": 160,
+    "clump_strength": 0.45,
+    "curl_radius": 0.004,
+    "curl_turns": 1.5,
+    "guides": 128,
+    "seed": 11
+}
