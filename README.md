@@ -65,6 +65,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `hrtf` | binaural sound for headphones: a speaker placed in front of a listener, beside, behind and above it, each heard from where it is through the mixer's head model |
 | `surround` | surround sound on 5.1 speakers (or stereo, headphones, quad or 7.1): a sound orbiting a listener, placed over the speakers, under an ambisonic forest bed decoded to them |
 | `streamed_world` | a world edited as one, partitioned into 121 cells on two grids and streamed around a walker, with simplified meshes (HLODs) in the distance once cooked |
+| `terrain_world` | one terrain and its plants cut into 3 x 3 tiles that stream with their cells, a walker crossing every seam on solid ground and a courier walking a road across them over a navigation mesh built as they load |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
 | `gameplay_framework` | a game mode, a player controller switching between two characters and the camera manager blending between two cameras, driven and checked from Lua |
 | `particles` | GPU particles: a campfire of flames, smoke and sparks, about a hundred thousand particles, with bursts played from Lua |

@@ -1,0 +1,7 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Terrain world",
+    "content_root": "../../content",
+    "startup_scene": "scenes/terrain_world.scene.json"
+}

@@ -1,0 +1,99 @@
+{
+    "format": "alphaengine.scene.object",
+    "guid": "e832e345a57b1712225d2b771ba3892f",
+    "nodes": [
+        {
+            "active": true,
+            "components": [
+                {
+                    "fields": {
+                        "grid": "ground"
+                    },
+                    "type": "world_object"
+                },
+                {
+                    "fields": {
+                        "apron": true,
+                        "height_scale": 30.0,
+                        "heightmap": "worlds/terrain_world.cells/streamed/e832e345a57b1712225d2b771ba3892f.heightmap.r16",
+                        "joined_edges": 15,
+                        "layer0_color": [
+                            0.3,
+                            0.45,
+                            0.16,
+                            1.0
+                        ],
+                        "layer1_color": [
+                            0.22,
+                            0.19,
+                            0.12,
+                            1.0
+                        ],
+                        "layer2_color": [
+                            0.45,
+                            0.36,
+                            0.24,
+                            1.0
+                        ],
+                        "layer3_color": [
+                            0.4,
+                            0.4,
+                            0.4,
+                            1.0
+                        ],
+                        "size": 64.0,
+                        "source_offset": [
+                            0.3333333432674408,
+                            0.3333333432674408
+                        ],
+                        "source_size": 192.0,
+                        "splat_map": "worlds/terrain_world.cells/streamed/e832e345a57b1712225d2b771ba3892f.splatmap.png"
+                    },
+                    "type": "terrain"
+                },
+                {
+                    "fields": {
+                        "shape": "heightfield"
+                    },
+                    "type": "collider"
+                },
+                {
+                    "fields": {
+                        "instances": "worlds/terrain_world.cells/streamed/e832e345a57b1712225d2b771ba3892f.foliage",
+                        "layer": "foliage/terrain_world.foliage.json",
+                        "wind_direction": [
+                            0.8,
+                            0.6
+                        ],
+                        "wind_frequency": 0.35,
+                        "wind_strength": 0.15
+                    },
+                    "type": "foliage"
+                }
+            ],
+            "id": 1,
+            "name": "ground",
+            "parent": null,
+            "transform": {
+                "position": [
+                    96.0,
+                    96.0,
+                    0.0
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        }
+    ],
+    "order": 0.0,
+    "version": 4
+}

@@ -30,8 +30,9 @@
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
 #                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation, talking_head,
-#                    streamed_world and dlc projects (dlc without its bonus chunk, with it and with it moved in
-#                    while it runs), and the navigation demo's baked mesh held to its scene, as in CI
+#                    streamed_world, terrain_world and dlc projects (dlc without its bonus chunk, with it and
+#                    with it moved in while it runs), and the navigation demo's baked mesh held to its scene,
+#                    as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, and run the capture check of FSR 2 against native
@@ -454,6 +455,25 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             fi
         else
             record "cook streamed_world" FAIL "see ${log_dir#"$repo_root"/}/cook-streamed_world.log"
+        fi
+        # The terrain world demo checks its walk across the terrain's tiles and its courier's journey along the road
+        # itself; loose, it partitions the terrain into its tiles as it starts, and cooked into an archive it streams
+        # the tiles the cook cut. The cooked run steps the clock a tenth of a second a frame, so the courier's journey,
+        # which takes game time, ends within its frames however fast they run.
+        if ! grep -q "terrain world: the walk's checks passed" "$log_dir/smoke-terrain_world.log"; then
+            record "smoke terrain_world" FAIL "the walk's checks did not pass"
+        fi
+        terrain_dir="$repo_root/$build_dir/cooked-terrain_world"
+        if cook terrain_world terrain_world "$terrain_dir" --archive && [ -f "$terrain_dir/content.apak" ]; then
+            record "cook terrain_world" pass "in content.apak"
+            smoke "smoke cooked terrain_world" "$log_dir/smoke-cooked-terrain_world.log" "$frames" "$terrain_dir" -- \
+                ALPHAENGINE_FRAME_TIME=0.1
+            if ! grep -q "terrain world: the walk's checks passed" "$log_dir/smoke-cooked-terrain_world.log" ||
+                ! grep -q "terrain world: the courier's checks passed" "$log_dir/smoke-cooked-terrain_world.log"; then
+                record "smoke cooked terrain_world" FAIL "the walk's or the courier's checks did not pass"
+            fi
+        else
+            record "cook terrain_world" FAIL "see ${log_dir#"$repo_root"/}/cook-terrain_world.log"
         fi
         # The dlc demo cooked: its bonus chunk is downloadable content, cooked beside the game's as
         # content.bonus.apak. The game runs without it (the door stays shut), with it (the door opens onto the bonus
