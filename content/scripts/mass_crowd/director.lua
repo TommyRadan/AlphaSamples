@@ -4,8 +4,10 @@
 -- forward and stops. The crowd moves them on the job pool, the near ones
 -- every update and avoiding one another, the farther ones every few updates
 -- (their level of detail, by their distance from the camera), and the
--- scene's crowd_display draws them: a mesh near, a lighter one farther and a
--- card farther still. It checks that all ten thousand exist, that every one
+-- scene's crowd_display draws them: near, the robot (models/robot/robot.gltf)
+-- GPU-skinned from its animation texture, each idling, strolling, walking or
+-- jogging by its speed; a box farther and a card farther still. It checks
+-- that all ten thousand exist, that every one
 -- reaches its goal within a budget of game time, and that none then
 -- overlaps another (no two closer than their two radii, less a centimetre);
 -- a check that fails is an error, so a smoke run with --fail-on-error fails
