@@ -1,0 +1,109 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/menus/menus.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "pause_card",
+            "type": "panel",
+            "size": [
+                360.0,
+                0.0
+            ],
+            "classes": [
+                "card",
+                "screen"
+            ],
+            "anchor": "center",
+            "pivot": "center",
+            "children": [
+                {
+                    "name": "pause_title",
+                    "type": "label",
+                    "classes": [
+                        "title"
+                    ],
+                    "text_key": "menus.paused"
+                },
+                {
+                    "name": "resume",
+                    "type": "button",
+                    "text_key": "menus.resume"
+                },
+                {
+                    "name": "pause_settings",
+                    "type": "button",
+                    "text_key": "menus.settings"
+                },
+                {
+                    "name": "main_menu",
+                    "type": "button",
+                    "text_key": "menus.main_menu"
+                },
+                {
+                    "name": "objectives",
+                    "type": "scroll_view",
+                    "size": [
+                        332.0,
+                        80.0
+                    ],
+                    "classes": [
+                        "objectives"
+                    ],
+                    "children": [
+                        {
+                            "name": "objective_0",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Find the old gate"
+                        },
+                        {
+                            "name": "objective_1",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Open the chest by the well"
+                        },
+                        {
+                            "name": "objective_2",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Speak to the guard"
+                        },
+                        {
+                            "name": "objective_3",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Cross the valley before dawn"
+                        },
+                        {
+                            "name": "objective_4",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Bring the map to the tower"
+                        },
+                        {
+                            "name": "objective_5",
+                            "type": "label",
+                            "classes": [
+                                "muted"
+                            ],
+                            "text": "Rest at the inn"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

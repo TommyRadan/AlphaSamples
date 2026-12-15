@@ -1,0 +1,97 @@
+{
+    "format": "alphaengine.ui",
+    "version": 2,
+    "stylesheets": [
+        "ui/menus/menus.uistyle"
+    ],
+    "widgets": [
+        {
+            "name": "hud_top",
+            "type": "panel",
+            "anchor": "top_left",
+            "pivot": "top_left",
+            "classes": [
+                "hud_top",
+                "screen"
+            ],
+            "children": [
+                {
+                    "name": "health",
+                    "type": "progress_bar",
+                    "classes": [
+                        "health"
+                    ],
+                    "tooltip": "Health",
+                    "bind": {
+                        "value": {
+                            "path": "hud.health"
+                        }
+                    }
+                },
+                {
+                    "name": "stamina_box",
+                    "type": "group",
+                    "classes": [
+                        "stamina_box"
+                    ],
+                    "children": [
+                        {
+                            "name": "stamina_track",
+                            "type": "shape",
+                            "classes": [
+                                "stamina_track"
+                            ]
+                        },
+                        {
+                            "name": "stamina",
+                            "type": "shape",
+                            "classes": [
+                                "stamina"
+                            ],
+                            "bind": {
+                                "value": {
+                                    "path": "hud.stamina"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "prompt",
+            "type": "label",
+            "text": "",
+            "anchor": "center",
+            "pivot": "center",
+            "position": [
+                0.0,
+                80.0
+            ],
+            "classes": [
+                "prompt",
+                "screen"
+            ]
+        },
+        {
+            "name": "subtitle",
+            "type": "label",
+            "text": "",
+            "anchor": "bottom",
+            "pivot": "bottom",
+            "position": [
+                0.0,
+                -40.0
+            ],
+            "classes": [
+                "subtitle",
+                "screen"
+            ],
+            "bind": {
+                "text": {
+                    "path": "hud.subtitle"
+                }
+            }
+        }
+    ]
+}

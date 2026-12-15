@@ -1,0 +1,281 @@
+/* The menus sample's look (projects/menus): one sheet for every screen, dark by default; menus_light.uistyle is the
+   light theme, swapped in last in each screen's cascade. A screen's root takes the class rtl while the locale reads
+   right to left, which turns its rows around. */
+:root
+{
+    --accent: #e07a30;
+    --card: #1c2029ee;
+    --text: #f0f2f6;
+    --muted: #8a93a6;
+    --field: #ffffff12;
+    --edge: #ffffff30;
+}
+
+.screen
+{
+    font: "fonts/NotoSans-Regular-subset.ttf";
+    color: var(--text);
+    font-size: 15px;
+}
+
+.card
+{
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+    padding: 14px;
+    height: auto;
+    background-color: var(--card);
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: var(--edge);
+    box-shadow: 0 10px 28px #000000a0;
+}
+
+.title
+{
+    font-size: 22px;
+    text-gradient: linear-gradient(to right, #ffd27a, var(--accent));
+    text-shadow: 0 2px 3px #000000c0;
+}
+
+.heading
+{
+    font-size: 17px;
+}
+
+.muted
+{
+    color: var(--muted);
+    font-size: 15px;
+}
+
+button
+{
+    height: 30px;
+    background-color: var(--field);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--edge);
+    transition: background-color 0.15s out_cubic, scale 0.15s out_cubic;
+}
+
+button:hover, button:focus
+{
+    background-color: #e07a3060;
+    border-color: var(--accent);
+}
+
+button:pressed
+{
+    scale: 0.96;
+}
+
+toggle:focus .box, slider:focus .thumb, dropdown:focus, text_field:focus
+{
+    border-color: var(--accent);
+}
+
+slider .fill, progress_bar .fill, toggle:selected .box
+{
+    background-color: var(--accent);
+}
+
+.row
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 10px;
+    height: 26px;
+}
+
+.rtl .row, .rtl .buttons
+{
+    flex-direction: row-reverse;
+}
+
+.buttons
+{
+    display: flex;
+    flex-direction: row;
+    column-gap: 10px;
+    height: 30px;
+}
+
+.grow
+{
+    flex-grow: 1;
+}
+
+.caption
+{
+    width: 150px;
+}
+
+slider
+{
+    height: 20px;
+}
+
+dropdown
+{
+    height: 28px;
+}
+
+text_field
+{
+    height: 28px;
+}
+
+.tabs
+{
+    width: 500px;
+    height: 170px;
+}
+
+.page
+{
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+    padding: 10px 0 0 0;
+}
+
+.objectives
+{
+    height: 80px;
+}
+
+.objectives .content
+{
+    padding: 8px;
+    row-gap: 8px;
+}
+
+.hud_top
+{
+    background-color: #00000060;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 14px;
+    padding: 16px;
+    height: auto;
+    width: auto;
+}
+
+.health
+{
+    width: 260px;
+    height: 14px;
+}
+
+.health .fill
+{
+    background-image: linear-gradient(to right, #d04040, #f07a5a);
+}
+
+.stamina_track, .stamina
+{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    shape: arc;
+    border-width: 5px;
+}
+
+.stamina_box
+{
+    width: 36px;
+    height: 36px;
+}
+
+.stamina_track
+{
+    border-color: #ffffff1c;
+}
+
+.stamina
+{
+    border-color: #6fd08c;
+    stroke-linecap: round;
+}
+
+.prompt
+{
+    font-size: 20px;
+    text-shadow: 0 1px 2px #000000c0;
+}
+
+.subtitle
+{
+    font-size: 22px;
+    text-shadow: 0 1px 3px #000000e0;
+}
+
+.grid
+{
+    background-color: #00000000;
+    display: grid;
+    grid-columns: 3;
+    row-gap: 6px;
+    column-gap: 6px;
+    width: 420px;
+    height: auto;
+}
+
+.slot
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 2px;
+    padding: 4px;
+    height: 70px;
+}
+
+.slot:selected
+{
+    border-color: var(--accent);
+    background-color: #e07a3040;
+}
+
+.icon
+{
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    mask: shape;
+}
+
+.weight
+{
+    color: var(--muted);
+    font-size: 12px;
+}
+
+dialog .box
+{
+    row-gap: 12px;
+    padding: 16px;
+    background-color: var(--card);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--edge);
+}
+
+tab_view .tab
+{
+    background-color: var(--field);
+    border-radius: 6px;
+}
+
+tab_view .tab:selected
+{
+    background-color: #e07a3050;
+    border-color: var(--accent);
+}
