@@ -35,7 +35,8 @@
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, and run the capture check of FSR 2 against native
-#                    (scripts/check_upscaler_capture.sh), as CI's release smoke job does; Binaries/
+#                    (scripts/check_upscaler_capture.sh) and of frame generation against the midpoint
+#                    (scripts/check_frame_generation_capture.sh), as CI's release smoke job does; Binaries/
 #                    then holds the Release AlphaSamples
 #   --capture <dir>  also write a reproducible capture into <dir>: a screenshot and the
 #                    per-frame statistics of each project run (AlphaSamples.* for the default,
@@ -573,6 +574,15 @@ if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
             else
                 grep -E '^FAIL|BELOW' "$log_dir/upscaler-capture.log" | head -20
                 record "upscaler capture check" FAIL "see build-logs/upscaler-capture.log"
+            fi
+            # The image frame generation presents held to the frame rendered at its time.
+            section "frame generation capture check"
+            if scripts/check_frame_generation_capture.sh --runner "$binary" --scripts "$release_scripts" \
+                --out "$log_dir/frame-generation-capture" > "$log_dir/frame-generation-capture.log" 2>&1; then
+                record "frame generation capture check" pass "the generated image within the thresholds of the midpoint"
+            else
+                grep -E '^FAIL|BELOW' "$log_dir/frame-generation-capture.log" | head -20
+                record "frame generation capture check" FAIL "see build-logs/frame-generation-capture.log"
             fi
         fi
     else
