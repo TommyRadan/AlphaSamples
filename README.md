@@ -71,6 +71,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `lens_effects` | a camera's lens and film effects: a lens flare from a bright lamp swinging across the view, chromatic aberration, a vignette, film grain and sharpening, shown together, one at a time and not at all |
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `virtual_shadows`, `cornell_box`, `area_lights`, `subsurface`, `variable_rate_shading`, `eye`, `eye_side`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 | `volumes` | sparse volumes: a NanoVDB cloud lit by the sun and shadowing itself, and a ball of smoke glowing along a blackbody curve by its temperature, and a column of fire and smoke simulated on the GPU, marched by the volumetric fog pass |
+| `hair` | strand hair: a head of hair simulated on the GPU turning on its neck, lit through a hair shading model and shadowed through a deep opacity map, and a ball of fur drawn as cards past a distance |
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
 

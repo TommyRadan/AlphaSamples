@@ -1,0 +1,104 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "AlphaSamples scripts/hair/make_scalps.py"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "scalp",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "scalp",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "scalp.bin",
+      "byteLength": 22560
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 5148,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5148,
+      "byteLength": 5148,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 10296,
+      "byteLength": 3432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 13728,
+      "byteLength": 8832,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 429,
+      "type": "VEC3",
+      "min": [
+        -0.1117601994027236,
+        -0.1115738061862755,
+        -0.047333245314958326
+      ],
+      "max": [
+        0.09174502896036708,
+        0.1115738061862755,
+        0.112
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 429,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 429,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 2208,
+      "type": "SCALAR"
+    }
+  ]
+}
