@@ -1511,7 +1511,11 @@ jobs:
         # A frame on WARP takes up to seconds, longer than the samples' own
         # checks allow for: an expression is over before a frame shows it
         # fully in. So the clock takes a fixed step per frame, but for the
-        # two networking projects that measure real time.
+        # two networking projects that measure real time. A sound device plays
+        # in real time all the same, and talking_head's first line is over
+        # within a few frames. So those runs have none, and the engine plays
+        # each voice on by the frame's time. talking_head takes 90 frames to
+        # finish a line and close its mouth.
         timeout-minutes: 150
         shell: pwsh
         run: |
@@ -1520,8 +1524,10 @@ jobs:
           for ($i = ${{ matrix.shard }} - 1; $i -lt $projects.Count; $i += ${{ strategy.job-total }}) {
             $project = $projects[$i]
             if ($project.Name -eq "showcase") { continue }
-            $frames = if ($project.Name -eq "terrain") { 10 } else { 60 }
-            $clock = @(if ($project.Name -notin "network", "replication") { "--frame-time", "0.0333333" })
+            $frames = switch ($project.Name) { "terrain" { 10 } "talking_head" { 90 } default { 60 } }
+            $real_time = $project.Name -in "network", "replication"
+            $clock = @(if (-not $real_time) { "--frame-time", "0.0333333" })
+            $env:SDL_AUDIO_DRIVER = if ($real_time) { "dummy" } else { "none" }
             $log = "smoke-d3d12-$($project.Name).log"
             Write-Host "::group::$($project.Name)"
             .\Binaries\AlphaSamples.exe --project $project.FullName --backend d3d12 --d3d12-adapter warp `
