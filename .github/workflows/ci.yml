@@ -571,10 +571,14 @@ jobs:
           fi
           # The streamed world demo cooked into an archive: the cook builds an
           # HLOD for each of its 121 cells on its two grids, and the walk draws
-          # the ones out of reach while its own checks hold.
+          # the ones out of reach while its own checks hold. The cook takes in
+          # every project's worlds, so this world's HLODs are counted in the
+          # manifest of what it released, not in the summary it logs.
           ./Binaries/alpha_cook --archive projects/streamed_world "${RUNNER_TEMP}/cooked-streamed_world" \
             2>&1 | tee cook-streamed_world.log
-          grep -q ' 121 world cell HLODs' cook-streamed_world.log
+          hlods=$(grep -c '"worlds/streamed_world\.hlod/.*\.scene\.json"' \
+            "${RUNNER_TEMP}/cooked-streamed_world/release_manifest.json")
+          test "${hlods}" = 121
           xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streamed_world" \
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-cooked-streamed_world.log
