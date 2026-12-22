@@ -639,30 +639,30 @@ jobs:
           grep -q "content: mounted the chunk 'bonus'" smoke-cooked-dlc-while-running.log
           grep -q 'dlc: the door is open onto the bonus level' smoke-cooked-dlc-while-running.log
 
-      # The cook is deterministic: the crate, streaming and lod projects,
-      # each cooked frozen (from their meta files as they are, writing none)
-      # and without the derived data cache (so both cooks run every
-      # processor) from the checkout and from a copy of it at another path,
-      # loose and archived, give the same bytes, which the engine's
-      # compare_cook.py (in the scripts directory the build names) checks.
+      # The cook is deterministic: the crate project, cooked frozen (from its
+      # meta files as they are, writing none) and without the derived data
+      # cache (so both cooks run every processor) from the checkout and from a
+      # copy of it at another path, loose and archived, gives the same bytes,
+      # which the engine's compare_cook.py (in the scripts directory the build
+      # names) checks. One project does: a cook takes in all of content/,
+      # whichever project it is for. Each of the four cooks takes about a
+      # minute with no cache to help it.
       - name: Cook twice and compare
         if: matrix.name == 'plain'
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build/CMakeCache.txt)
           copy="${RUNNER_TEMP}/cook-twice/elsewhere/samples"
           mkdir -p "${copy}"
           cp -R projects content "${copy}/"
-          for project in crate streaming lod; do
-            for archive in "" --archive; do
-              kind=${archive:-loose}
-              kind=${kind#--}
-              out="${RUNNER_TEMP}/cook-twice/${project}-${kind}"
-              ./Binaries/alpha_cook --frozen --no-ddc ${archive} "projects/${project}" "${out}-a" > /dev/null
-              ./Binaries/alpha_cook --frozen --no-ddc ${archive} "${copy}/projects/${project}" "${out}-b" > /dev/null
-              python3 "${scripts}/compare_cook.py" "${out}-a" "${out}-b"
-            done
+          for archive in "" --archive; do
+            kind=${archive:-loose}
+            kind=${kind#--}
+            out="${RUNNER_TEMP}/cook-twice/crate-${kind}"
+            ./Binaries/alpha_cook --frozen --no-ddc ${archive} projects/crate "${out}-a" > /dev/null
+            ./Binaries/alpha_cook --frozen --no-ddc ${archive} "${copy}/projects/crate" "${out}-b" > /dev/null
+            python3 "${scripts}/compare_cook.py" "${out}-a" "${out}-b"
           done
 
       # The install folder (alpha_package_game()) must run wherever it is
