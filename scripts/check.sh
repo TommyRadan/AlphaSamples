@@ -451,7 +451,8 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
 the subtitles' change"
         fi
         # The streamed world demo checks its walk itself; loose, it streams its cells, and cooked into an archive,
-        # the cells out of reach draw the HLODs the cook built for them.
+        # the cells out of reach draw the HLODs the cook built for them, counted in the manifest of what it released,
+        # as its summary counts every project's worlds.
         if ! grep -q "streamed world: the walk's checks passed" "$log_dir/smoke-streamed_world.log"; then
             record "smoke streamed_world" FAIL "the walk's checks did not pass"
         fi
@@ -460,7 +461,8 @@ the subtitles' change"
         fi
         streamed_dir="$repo_root/$build_dir/cooked-streamed_world"
         if cook streamed_world streamed_world "$streamed_dir" --archive \
-            && grep -q ' 121 world cell HLODs' "$log_dir/cook-streamed_world.log"; then
+            && [ "$(grep -c '"worlds/streamed_world\.hlod/.*\.scene\.json"' \
+                "$streamed_dir/release_manifest.json")" = 121 ]; then
             record "cook streamed_world" pass "121 cell HLODs, in content.apak"
             smoke "smoke cooked streamed_world" "$log_dir/smoke-cooked-streamed_world.log" "$demo_frames" \
                 "$streamed_dir" --
