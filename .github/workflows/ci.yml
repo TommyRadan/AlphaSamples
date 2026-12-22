@@ -1507,6 +1507,11 @@ jobs:
         # so it runs for ten: enough for its rays, while the smoke job holds
         # the bodies it drops. The shards are dealt out as
         # scripts/shard_projects.sh deals them.
+        #
+        # A frame on WARP takes up to seconds, longer than the samples' own
+        # checks allow for: an expression is over before a frame shows it
+        # fully in. So the clock takes a fixed step per frame, but for the
+        # networking projects, which measure real time.
         timeout-minutes: 150
         shell: pwsh
         run: |
@@ -1516,10 +1521,11 @@ jobs:
             $project = $projects[$i]
             if ($project.Name -eq "showcase") { continue }
             $frames = if ($project.Name -eq "terrain") { 10 } else { 60 }
+            $clock = @(if ($project.Name -notin "network", "prediction", "replication") { "--frame-time", "0.0333333" })
             $log = "smoke-d3d12-$($project.Name).log"
             Write-Host "::group::$($project.Name)"
             .\Binaries\AlphaSamples.exe --project $project.FullName --backend d3d12 --d3d12-adapter warp `
-              --d3d12-debug-layer on --width 640 --height 360 --frames $frames --fail-on-error 2>&1 |
+              --d3d12-debug-layer on --width 640 --height 360 --frames $frames @clock --fail-on-error 2>&1 |
               Tee-Object -FilePath $log
             $code = $LASTEXITCODE
             Write-Host "::endgroup::"
