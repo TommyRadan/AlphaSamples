@@ -589,15 +589,16 @@ jobs:
             exit 1
           fi
           # The streamed world demo cooked into an archive: the cook builds an
-          # HLOD for each of its 121 cells on its two grids, and the walk draws
-          # the ones out of reach while its own checks hold. The cook takes in
-          # every project's worlds, so this world's HLODs are counted in the
-          # manifest of what it released, not in the summary it logs.
+          # HLOD for each of its 121 cells on its two grids and for each
+          # square of 2 x 2 and of 4 x 4 of them, and the walk draws the ones
+          # out of reach while its own checks hold. The cook takes in every
+          # project's worlds, so this world's HLODs are counted in the manifest
+          # of what it released, not in the summary it logs.
           ./Binaries/alpha_cook --archive projects/streamed_world "${RUNNER_TEMP}/cooked-streamed_world" \
             2>&1 | tee cook-streamed_world.log
           hlods=$(grep -c '"worlds/streamed_world\.hlod/.*\.scene\.json"' \
             "${RUNNER_TEMP}/cooked-streamed_world/release_manifest.json")
-          test "${hlods}" = 121
+          test "${hlods}" = 179
           xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streamed_world" \
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-cooked-streamed_world.log
@@ -657,6 +658,15 @@ jobs:
           grep -q 'dlc: the door is shut' smoke-cooked-dlc-while-running.log
           grep -q "content: mounted the chunk 'bonus'" smoke-cooked-dlc-while-running.log
           grep -q 'dlc: the door is open onto the bonus level' smoke-cooked-dlc-while-running.log
+
+      # The streamed world from past its corner, the two coarser levels of
+      # its HLODs against every cell loaded: the captures, the difference
+      # image and the logs go to streamed-world-capture/, which a failure
+      # uploads.
+      - name: Capture check of the streamed world's HLODs
+        if: matrix.name == 'plain' && matrix.shard == 1
+        timeout-minutes: 15
+        run: scripts/check_streamed_world_capture.sh --validation --out streamed-world-capture
 
       # The cook is deterministic: the crate project, cooked frozen (from its
       # meta files as they are, writing none) and without the derived data
@@ -737,7 +747,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-${{ matrix.name }}-${{ matrix.shard }}
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
           if-no-files-found: ignore
           retention-days: 14
 

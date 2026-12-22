@@ -31,8 +31,9 @@
 #                    with validation and with synchronization validation, for 120 frames, and
 #                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation, talking_head,
 #                    streamed_world, terrain_world and dlc projects (dlc without its bonus chunk, with it and
-#                    with it moved in while it runs), and the navigation demo's baked mesh held to its scene,
-#                    as in CI
+#                    with it moved in while it runs), the streamed world's HLODs held to its cells from afar
+#                    (scripts/check_streamed_world_capture.sh) and the navigation demo's baked mesh held to its
+#                    scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
 #                    every project) without the validation layer, failing a run that loads the
 #                    shader compiler, and run the capture check of FSR 2 against native
@@ -462,8 +463,8 @@ the subtitles' change"
         streamed_dir="$repo_root/$build_dir/cooked-streamed_world"
         if cook streamed_world streamed_world "$streamed_dir" --archive \
             && [ "$(grep -c '"worlds/streamed_world\.hlod/.*\.scene\.json"' \
-                "$streamed_dir/release_manifest.json")" = 121 ]; then
-            record "cook streamed_world" pass "121 cell HLODs, in content.apak"
+                "$streamed_dir/release_manifest.json")" = 179 ]; then
+            record "cook streamed_world" pass "179 cell HLODs, in content.apak"
             smoke "smoke cooked streamed_world" "$log_dir/smoke-cooked-streamed_world.log" "$demo_frames" \
                 "$streamed_dir" --
             if ! grep -q "streamed world: the walk's checks passed.*at most [1-9][0-9]* HLODs drawn" \
@@ -475,6 +476,14 @@ the subtitles' change"
             fi
         else
             record "cook streamed_world" FAIL "see ${log_dir#"$repo_root"/}/cook-streamed_world.log"
+        fi
+        # From afar, the two coarser levels of its HLODs draw what every cell loaded does.
+        if scripts/check_streamed_world_capture.sh --runner "$binary" --scripts "$engine_scripts" --validation \
+            --out "$log_dir/streamed-world-capture" > "$log_dir/streamed-world-capture.log" 2>&1; then
+            record "streamed world capture check" pass "two levels of HLODs within the thresholds of the cells"
+        else
+            grep -E 'FAILED|BELOW|\[ERR\]' "$log_dir/streamed-world-capture.log" | head -20
+            record "streamed world capture check" FAIL "see build-logs/streamed-world-capture.log"
         fi
         # The terrain world demo checks its walk across the terrain's tiles and its courier's journey along the road
         # itself; loose, it partitions the terrain into its tiles as it starts, and cooked into an archive it streams
