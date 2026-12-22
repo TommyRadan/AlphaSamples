@@ -91,6 +91,14 @@ function director:on_start()
     log.info("mass_crowd: " .. crowd.count("pedestrian") .. " pedestrians walking")
 end
 
+-- The crowd is the engine's and outlives the scene, so the pedestrians go with their director. One destroyed before it
+-- started (in an editor's edit mode, say) has none.
+function director:on_destroy()
+    for _, agent in ipairs(self.agents or {}) do
+        crowd.despawn(agent)
+    end
+end
+
 -- Sends every pedestrian 2 m ahead of where it started, or back there.
 function director:send()
     for index, agent in ipairs(self.agents) do
