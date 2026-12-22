@@ -545,8 +545,14 @@ jobs:
             2>&1 | tee smoke-cooked-lod.log
           # The soundtrack demo cooked into an archive: its music encoded as
           # Opus and streamed from the archive while levels load beside it.
+          # The cooks before it have encoded the music, so the derived data
+          # cache answers and the cook logs no encoding of its own: its
+          # summary counts the clip either way, and the run, which has
+          # nothing but the archive to read, names the codec it streams.
           ./Binaries/alpha_cook --archive projects/soundtrack "${RUNNER_TEMP}/cooked-soundtrack" 2>&1 | tee cook-soundtrack.log
-          grep -q 'audio/soundtrack.ogg: [0-9]* bytes of opus' cook-soundtrack.log
+          grep -qE ' [1-9][0-9]* encoded audio clips' cook-soundtrack.log
+          test -f "${RUNNER_TEMP}/cooked-soundtrack/content.apak"
+          test ! -e "${RUNNER_TEMP}/cooked-soundtrack/content"
           xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-soundtrack" \
             --width 640 --height 360 --frames 300 --fail-on-error \
             2>&1 | tee smoke-cooked-soundtrack.log
