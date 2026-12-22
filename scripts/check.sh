@@ -30,13 +30,14 @@
 #   --demos          also smoke-run every project under projects/ besides the default one,
 #                    with validation and with synchronization validation, for 120 frames, and
 #                    the cooked crate (loose and archived), streaming, lod, soundtrack, navigation, talking_head,
-#                    streamed_world, terrain_world and dlc projects (dlc without its bonus chunk, with it and
-#                    with it moved in while it runs), the streamed world's HLODs held to its cells from afar
+#                    streamed_world, terrain_world, open_world (generated first, the 4 by 4 km around its
+#                    journey's end) and dlc projects (dlc without its bonus chunk, with it and with it moved in
+#                    while it runs), the streamed world's HLODs held to its cells from afar
 #                    (scripts/check_streamed_world_capture.sh) and the navigation demo's baked mesh held to its
 #                    scene, as in CI
 #   --release        also build the release preset and smoke-run the default project (with --demos,
-#                    every project) without the validation layer, failing a run that loads the
-#                    shader compiler, and run the capture check of FSR 2 against native
+#                    every project, open_world as the whole 16 by 16 km) without the validation layer,
+#                    failing a run that loads the shader compiler, and run the capture check of FSR 2 against native
 #                    (scripts/check_upscaler_capture.sh) and of frame generation against the midpoint
 #                    (scripts/check_frame_generation_capture.sh), as CI's release smoke job does; Binaries/
 #                    then holds the Release AlphaSamples
@@ -256,12 +257,14 @@ fi
 
 # ---- smoke runs ---------------------------------------------------------
 # The projects --demos adds: every directory under projects/ but the default one, showcase, which the build writes
-# beside the executable as the project.json AlphaSamples runs with no --project.
+# beside the executable as the project.json AlphaSamples runs with no --project, and open_world, whose content is
+# generated and which runs cooked alone (open_world, below).
 demo_projects=()
 if [ "$demos" = 1 ]; then
     for dir in projects/*/; do
         name=$(basename "$dir")
-        [ "$name" = showcase ] || [ ! -f "$dir/project.json" ] || demo_projects+=("$name")
+        case $name in showcase | open_world) continue ;; esac
+        [ ! -f "$dir/project.json" ] || demo_projects+=("$name")
     done
 fi
 binary=./Binaries/AlphaSamples
@@ -303,6 +306,41 @@ cook() {
     shift 3
     rm -rf "$output"
     ./Binaries/alpha_cook "$@" "projects/$project" "$output" > "$log_dir/cook-$name.log" 2>&1
+}
+# open_world <name> <log> [argument of open_world.py run...] -- [extra env...]: run the cooked open world's journey,
+# which checks itself, with the last 600 m of its drive.
+open_world() {
+    local name=$1 log=$2 run_args=()
+    shift 2
+    while [ "$1" != -- ]; do
+        run_args+=("$1")
+        shift
+    done
+    shift
+    if env VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation ALPHAENGINE_SHADER_VARIANTS_OUT="$shader_variants" "$@" \
+        VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
+        ALPHAENGINE_GRAPHICS_BACKEND=vulkan SDL_AUDIO_DRIVER=dummy \
+        xvfb-run -a python3 scripts/open_world.py run --runner "$binary" --drive 600 --log "$log" "${run_args[@]}" \
+        > "$log.summary" 2>&1; then
+        record "$name" pass "the journey's checks passed"
+    else
+        tail -20 "$log.summary"
+        record "$name" FAIL "see ${log#"$repo_root"/}"
+    fi
+}
+# cook_open_world <name> <log> [--part]: generate the open world, or only the part of it around its journey's end, held
+# to the committed digest, and cook it into an archive.
+cook_open_world() {
+    local name=$1 log=$2
+    shift 2
+    if python3 scripts/open_world.py generate "$@" > "$log.summary" 2>&1 \
+        && python3 scripts/open_world.py cook --cook ./Binaries/alpha_cook --log "$log" >> "$log.summary" 2>&1; then
+        record "$name" pass "$(tail -1 "$log.summary")"
+    else
+        tail -20 "$log.summary"
+        record "$name" FAIL "see ${log#"$repo_root"/}.summary"
+        return 1
+    fi
 }
 if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
     section "smoke runs"
@@ -504,6 +542,12 @@ the subtitles' change"
         else
             record "cook terrain_world" FAIL "see ${log_dir#"$repo_root"/}/cook-terrain_world.log"
         fi
+        # The open world, too large to commit: its generator writes its content into the build tree. A Debug alpha_cook
+        # takes two minutes over this part and would take about half an hour over the whole of it.
+        # Synchronization validation runs beside the layer's core checks, so one run is held to both.
+        if cook_open_world "cook open_world (part)" "$log_dir/cook-open_world.log" --part; then
+            open_world "smoke cooked open_world (sync)" "$log_dir/smoke-cooked-open_world.log" --sync --
+        fi
         # The dlc demo cooked: its bonus chunk is downloadable content, cooked beside the game's as
         # content.bonus.apak. The game runs without it (the door stays shut), with it (the door opens onto the bonus
         # level) and with it moved in while it runs (the director mounts it then, and the door opens).
@@ -613,6 +657,12 @@ if [ "$release" = 1 ] && [ "$run_build" = 1 ]; then
                 release_smoke "smoke $project (release)" "$log_dir/smoke-$project-release.log" "$demo_frames" \
                     "$project" --
             done
+            if [ "$demos" = 1 ] && cook_open_world "cook open_world" "$log_dir/cook-open_world-release.log"; then
+                open_world "smoke open_world (release)" "$log_dir/smoke-open_world-release.log" -- VK_INSTANCE_LAYERS=
+                if grep -q 'Shader compiler: DXC from' "$log_dir/smoke-open_world-release.log"; then
+                    record "smoke open_world (release)" FAIL "loaded the shader compiler"
+                fi
+            fi
             # FSR 2 at its quality preset held to native by the thresholds the script states.
             section "upscaler capture check"
             release_scripts=$(sed -n 's/^ALPHAENGINE_SCRIPTS_DIR:INTERNAL=//p' build-release/CMakeCache.txt 2>/dev/null)

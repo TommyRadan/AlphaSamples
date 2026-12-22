@@ -473,9 +473,7 @@ jobs:
           sync_validation=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
           projects=$(scripts/shard_projects.sh "${SHARD}")
           for name in ${projects}; do
-            if [ "${name}" = showcase ]; then
-              continue
-            fi
+            case "${name}" in showcase | open_world) continue ;; esac
             echo "::group::${name}"
             xvfb-run -a ./Binaries/AlphaSamples --project "projects/${name}" \
               --width 640 --height 360 --frames 120 --fail-on-error \
@@ -668,6 +666,25 @@ jobs:
         timeout-minutes: 15
         run: scripts/check_streamed_world_capture.sh --validation --out streamed-world-capture
 
+      # The open world, whose content is too large to commit: the generator
+      # writes it into the build tree, the same bytes everywhere (its digest is
+      # committed), alpha_cook packs it into an archive, and the run drives,
+      # walks and streams through it until its journey's checks passed. Here
+      # and on the other backends it is the 4 by 4 km around the journey's
+      # end, for the Debug alpha_cook, which would take about half an hour
+      # over the whole world, and the last 600 m of the 4 km drive, for the
+      # software rasterizer; smoke-release has the whole world.
+      # Synchronization validation runs beside the layer's core checks, so
+      # one run is held to both.
+      - name: Smoke run (open world, synchronization validation)
+        if: matrix.name == 'plain' && matrix.shard == 2
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          python3 scripts/open_world.py generate --part
+          python3 scripts/open_world.py cook --cook ./Binaries/alpha_cook -- --no-ddc
+          xvfb-run -a python3 scripts/open_world.py run --runner ./Binaries/AlphaSamples --drive 600 --sync
+
       # The cook is deterministic: the crate project, cooked frozen (from its
       # meta files as they are, writing none) and without the derived data
       # cache (so both cooks run every processor) from the checkout and from a
@@ -858,14 +875,30 @@ jobs:
           set -euo pipefail
           projects=$(scripts/shard_projects.sh "${SHARD}")
           for project in ${projects}; do
-            if [ "${project}" = showcase ]; then
-              continue
-            fi
+            case "${project}" in showcase | open_world) continue ;; esac
             xvfb-run -a ./Binaries/AlphaSamples --project "projects/$project" \
               --width 640 --height 360 --frames 120 --fail-on-error \
               2>&1 | tee "smoke-release-$project.log"
           done
           if grep -l 'Shader compiler: DXC from' smoke-release*.log; then
+            echo "::error::a Release run loaded the shader compiler"
+            exit 1
+          fi
+
+      # The whole open world, 16 by 16 km: a Release alpha_cook takes about
+      # five minutes over it. Its archive is 1.9 GB, and the derived data
+      # cache, which would hold the same again, stays off. The drive is the
+      # last 600 m of 4 km, as in the smoke job.
+      - name: Smoke run (release, the whole open world)
+        if: matrix.shard == 2
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          python3 scripts/open_world.py generate
+          python3 scripts/open_world.py cook --cook ./Binaries/alpha_cook -- --no-ddc
+          xvfb-run -a python3 scripts/open_world.py run --runner ./Binaries/AlphaSamples --drive 600 \
+            --log smoke-release-open_world.log
+          if grep -q 'Shader compiler: DXC from' smoke-release-open_world.log; then
             echo "::error::a Release run loaded the shader compiler"
             exit 1
           fi
@@ -1536,7 +1569,7 @@ jobs:
           $projects = @(Get-ChildItem projects -Directory)
           for ($i = ${{ matrix.shard }} - 1; $i -lt $projects.Count; $i += ${{ strategy.job-total }}) {
             $project = $projects[$i]
-            if ($project.Name -eq "showcase") { continue }
+            if ($project.Name -in "showcase", "open_world") { continue }
             $frames = switch ($project.Name) { "terrain" { 10 } "talking_head" { 90 } default { 60 } }
             $real_time = $project.Name -in "network", "replication"
             $clock = @(if (-not $real_time) { "--frame-time", "0.0333333" })
@@ -1558,6 +1591,22 @@ jobs:
         timeout-minutes: 30
         shell: bash
         run: scripts/check_streamed_world_capture.sh --backend d3d12 --validation --out streamed-world-capture
+
+      # The part of the open world the smoke job runs, in a smaller window:
+      # its plants take WARP one to three seconds a frame.
+      - name: Smoke run (d3d12, WARP, debug layer, open world)
+        if: matrix.shard == 1
+        timeout-minutes: 120
+        shell: pwsh
+        run: |
+          python scripts/open_world.py generate --part
+          if ($LASTEXITCODE -ne 0) { throw "generating the open world failed" }
+          python scripts/open_world.py cook --cook .\Binaries\alpha_cook.exe -- --no-ddc
+          if ($LASTEXITCODE -ne 0) { throw "cooking the open world failed" }
+          python scripts/open_world.py run --runner .\Binaries\AlphaSamples.exe --drive 600 `
+            --log smoke-d3d12-open_world.log -- `
+            --backend d3d12 --d3d12-adapter warp --d3d12-debug-layer on --width 320 --height 180
+          if ($LASTEXITCODE -ne 0) { throw "the open world failed on d3d12" }
 
       - name: Upload smoke log
         if: failure()
@@ -1808,9 +1857,7 @@ jobs:
           set -euo pipefail
           projects=$(scripts/shard_projects.sh "${SHARD}")
           for name in ${projects}; do
-            if [ "${name}" = showcase ]; then
-              continue
-            fi
+            case "${name}" in showcase | open_world) continue ;; esac
             echo "::group::${name}"
             ./Binaries/AlphaSamples --backend metal --project "projects/${name}" \
               --width 640 --height 360 --frames 120 --fail-on-error \
@@ -1828,6 +1875,17 @@ jobs:
           scripts/check_streamed_world_capture.sh --backend metal --out streamed-world-capture
           cp streamed-world-capture/hlods.log smoke-metal-streamed_world-hlods.log
           cp streamed-world-capture/cells.log smoke-metal-streamed_world-cells.log
+
+      # The part of the open world the Linux smoke job runs.
+      - name: Smoke run (Metal, open world)
+        if: matrix.shard == 1
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          python3 scripts/open_world.py generate --part
+          python3 scripts/open_world.py cook --cook ./Binaries/alpha_cook -- --no-ddc
+          python3 scripts/open_world.py run --runner ./Binaries/AlphaSamples --drive 600 \
+            --log smoke-metal-open_world.log -- --backend metal
 
       # The validation layer aborts on an error but only logs a warning,
       # through NSLog to stderr, where --fail-on-error does not see it. Each

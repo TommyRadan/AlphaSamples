@@ -1,0 +1,13 @@
+{
+    "format": "alphaengine.project",
+    "version": 1,
+    "name": "Open world",
+    "content_root": "../../build/open_world/content",
+    "startup_scene": "scenes/open_world.scene.json",
+    "settings": {
+        "window": {
+            "width": 640,
+            "height": 360
+        }
+    }
+}

@@ -66,6 +66,7 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `surround` | surround sound on 5.1 speakers (or stereo, headphones, quad or 7.1): a sound orbiting a listener, placed over the speakers, under an ambisonic forest bed decoded to them |
 | `streamed_world` | a world edited as one, partitioned into 121 cells on two grids and streamed around a walker, with simplified meshes (HLODs) in the distance once cooked, for each cell and for squares of 2 x 2 and 4 x 4 of them |
 | `terrain_world` | one terrain and its plants cut into 3 x 3 tiles that stream with their cells, a walker crossing every seam on solid ground and a courier walking a road across them over a navigation mesh built as they load |
+| `open_world` | 16 by 16 km streamed around a car, a walker and agents: terrain with woods, a lake and a coast, roads and villages built from prefabs, a day and a night layer and simplified meshes to the horizon; its content is generated (see below) |
 | `localization` | text from string tables in English, German, Japanese and Arabic, switched at run time, with fallback fonts and Arabic shaped right to left |
 | `gameplay_framework` | a game mode, a player controller switching between two characters and the camera manager blending between two cameras, driven and checked from Lua |
 | `particles` | GPU particles: a campfire of flames, smoke and sparks, about a hundred thousand particles, with bursts played from Lua |
@@ -73,6 +74,14 @@ To build against an installed engine package instead of the submodule (`cmake --
 | `many_lights`, `phong`, `scene_graph`, `occlusion`, `fog`, `skybox`, `line`, `points`, `ui_clip`, `gltf`, `views`, `shadow_atlas`, `virtual_shadows`, `cornell_box`, `area_lights`, `subsurface`, `variable_rate_shading`, `eye`, `eye_side`, `decals`, `time_of_day`, `instanced`, `stress` | one rendering or scene feature each, as a scene and Lua scripts |
 | `volumes` | sparse volumes: a NanoVDB cloud lit by the sun and shadowing itself, and a ball of smoke glowing along a blackbody curve by its temperature, and a column of fire and smoke simulated on the GPU, marched by the volumetric fog pass |
 | `hair` | strand hair: a head of hair simulated on the GPU turning on its neck, lit through a hair shading model and shadowed through a deep opacity map, and a ball of fur drawn as cards past a distance |
+
+The `open_world` project's content is too large to commit, so it is generated from a seed and cooked before it runs. The cook takes about four minutes with a Release build's `alpha_cook` and, by an estimate, half an hour with a Debug build's:
+
+```sh
+python3 scripts/open_world.py generate
+python3 scripts/open_world.py cook --cook Binaries/alpha_cook
+./Binaries/AlphaSamples --project build/open_world/cooked
+```
 
 `cmake --install build --component AlphaSamples --prefix <dir>` stages a folder with the runner, its cooked content and every project, which runs wherever it is moved; `cmake --build build --target package` zips it.
 
