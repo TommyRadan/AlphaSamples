@@ -1478,12 +1478,21 @@ jobs:
           }
           if ($failed.Count -ne 0) { throw "these projects failed on d3d12: $($failed -join ', ')" }
 
+      # The cooked streamed world's HLODs, as the Linux smoke job checks them.
+      - name: Capture check of the streamed world's HLODs (d3d12, WARP, debug layer)
+        timeout-minutes: 30
+        shell: bash
+        run: scripts/check_streamed_world_capture.sh --backend d3d12 --validation --out streamed-world-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-windows-d3d12
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1728,6 +1737,16 @@ jobs:
             echo "::endgroup::"
           done
 
+      # The cooked streamed world's HLODs, as the Linux smoke job checks
+      # them; the logs join the others for the step below.
+      - name: Capture check of the streamed world's HLODs (Metal)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          scripts/check_streamed_world_capture.sh --backend metal --out streamed-world-capture
+          cp streamed-world-capture/hlods.log smoke-metal-streamed_world-hlods.log
+          cp streamed-world-capture/cells.log smoke-metal-streamed_world-cells.log
+
       # The validation layer aborts on an error but only logs a warning,
       # through NSLog to stderr, where --fail-on-error does not see it. Each
       # such message is an NSLog line, "<date> <time> AlphaSamples[pid:tid]
@@ -1775,6 +1794,8 @@ jobs:
           name: smoke-logs-macos-metal
           path: |
             smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
             ~/Library/Application Support/AlphaEngine/AlphaEngine/crashes/
           if-no-files-found: ignore
           retention-days: 14
