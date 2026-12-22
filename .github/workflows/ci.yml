@@ -1934,8 +1934,8 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
-          page=$(find build-web -name AlphaSamples.html | head -1)
-          test -n "${page}"
+          page=Binaries/AlphaSamples.html
+          test -f "${page}"
           for project in "" ${WEB_PROJECTS}; do
             for backend in null webgpu; do
               args=(--backend "${backend}" --frames 120 --fail-on-error)
