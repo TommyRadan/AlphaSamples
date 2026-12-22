@@ -42,8 +42,8 @@ repo_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo_root"
 
 # The thresholds every project's FSR 2 screenshot must reach against its native one: at least 32 dB luma PSNR
-# and 0.96 SSIM. Measured on lavapipe at 60 frames, the projects this check holds score 35.2 dB (morph_targets)
-# to 52.8 dB (crate) and 0.975 (streaming) to 0.999 SSIM, so the floor sits about 3 dB and 0.015 below the
+# and 0.96 SSIM. Measured on lavapipe at 60 frames, the projects this check holds score 33.6 dB (hair)
+# to 55.4 dB (menus) and 0.971 (terrain) to 0.999 SSIM, so the floor sits about 1.5 dB and 0.01 below the
 # lowest; a black frame scores at most 22.4 dB and 0.951 against the native one in any of them but line, whose
 # one-pixel lines on black leave a black frame 27.5 dB and 0.968 (FSR 2 scores 37.1 dB and 0.996 there), so an
 # FSR 2 run that presents nothing, or garbage, fails. PSNR and SSIM over these mostly dark scenes are lenient past
@@ -79,6 +79,14 @@ reactive mask lifts (a black frame scores 22.3 dB and 0.949)"
 while the camera walks the path, resolve differently through FSR 2 at the quality preset than native draws them \
 (26.8 dB, 0.896), with the sky and the bare ground alike; its smoke runs hold its plant count and frame \
 budget"
+    [terrain_world]="its walker carries the camera 5.5 m on every frame over plants cut out by alpha test, which \
+leaves a temporal upscaler no history to resolve them from (21.6 dB, 0.763), and the engine's own temporal AA at the \
+same scale scores no better (22.5 dB, 0.788); its smoke runs hold its walk"
+    [mass_crowd]="its ten thousand walkers, most of them a few pixels tall, step on every frame, and at 0.67 of the \
+resolution neither FSR 2 (33.0 dB, 0.904) nor the engine's own temporal AA (33.5 dB, 0.924) draws them as native does"
+    [global_illumination]="its dark room is lit by screen probes, which are placed at the render resolution, so at \
+0.67 of it the bounced light itself differs, through FSR 2 (33.1 dB, 0.937) and through the engine's own temporal AA \
+(33.8 dB, 0.941) alike, after 300 frames as after 60"
     [stress]="65,536 instances at over half a second a frame on lavapipe: its two runs alone would add more than a \
 minute, for a lit scene the many_lights and showcase projects already cover"
 )
