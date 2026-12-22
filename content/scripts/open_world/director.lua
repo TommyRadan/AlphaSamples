@@ -144,6 +144,7 @@ function director:on_start()
     self.sun, self.ambient = scene:find("sun"), scene:find("ambient")
     self.cameras = { car = scene:find("car_camera"), walker = scene:find("walker_camera"),
                      courier = scene:find("courier_camera") }
+    self.shown = "car"
     if root == nil or self.car == nil or self.walker == nil or self.home == nil or self.away == nil then
         self:fail("the startup scene lacks the road, the car, the walker or the villages")
         return
@@ -205,7 +206,6 @@ function director:on_start()
     end
     self.source = world.add_source(self.car.position, 0.0, { priority = 1 })
     self.sources = { { x = at.x, y = at.y } }
-    self:show("car")
     self:enter("settle")
 end
 
@@ -225,9 +225,20 @@ function director:enter(phase)
     end
 end
 
+-- Cuts to one of the cameras. Its script starts the frame after its node wakes and only then puts it behind what it
+-- follows, so the camera before it stays in front until then.
 function director:show(name)
-    for key, camera in pairs(self.cameras) do
-        camera.active = key == name
+    local before = self.cameras[self.shown]
+    self.cameras[name].active = true
+    self.shown = name
+    before:get_component("camera").priority = 1
+    self.leaving = { camera = before, since = self.frames }
+end
+
+function director:finish_cut()
+    if self.leaving ~= nil and self.frames > self.leaving.since + 1 then
+        self.leaving.camera.active = false
+        self.leaving = nil
     end
 end
 
@@ -640,6 +651,7 @@ function director:on_update(dt)
     end
     self.frames = self.frames + 1
     self.clock = self.clock + dt
+    self:finish_cut()
     self:check_streaming()
     if self.phase == "settle" then
         self:settle()
