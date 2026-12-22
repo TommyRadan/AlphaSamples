@@ -1,0 +1,46 @@
+{
+    "seed": 926,
+    "size": 16384,
+    "ground_cell": 512,
+    "low": -40.0,
+    "height_scale": 560.0,
+    "bays": [[14650, 11600, 900], [2100, 7300, 1300]],
+    "massifs": [[7300, 10700, 2300, 420.0], [3300, 5900, 1900, 330.0], [11900, 6200, 2100, 260.0]],
+    "lake": {"at": [11600, 10760], "radius": 420, "level": 38.0},
+    "villages": [
+        {"name": "southwick", "at": [3000, 3200], "radius": 110, "houses": 8},
+        {"name": "millbridge", "at": [5600, 4300], "radius": 120, "houses": 10},
+        {"name": "eastdown", "at": [8900, 3000], "radius": 100, "houses": 7},
+        {"name": "highmoor", "at": [7800, 6900], "radius": 110, "houses": 8},
+        {"name": "westlea", "at": [4400, 8900], "radius": 110, "houses": 8},
+        {"name": "northgate", "at": [6200, 13000], "radius": 110, "houses": 8},
+        {"name": "fieldham", "at": [9800, 8900], "radius": 120, "houses": 10},
+        {"name": "stonely", "at": [10700, 13200], "radius": 110, "houses": 8},
+        {"name": "lakehead", "at": [13050, 11400], "radius": 130, "houses": 14},
+        {"name": "seaview", "at": [13440, 11620], "radius": 130, "houses": 14}
+    ],
+    "roads": [
+        {"name": "main", "through": ["fieldham", [10500, 9150], [11080, 9700], [11700, 10100], [12300, 10340], [12760, 10850], "lakehead"]},
+        {"name": "shore", "through": ["lakehead", [13250, 11480], "seaview"]},
+        {"name": "south", "through": ["southwick", [4300, 3500], "millbridge", [6700, 5600], "highmoor", [8900, 7800], "fieldham"]},
+        {"name": "east", "through": ["millbridge", [7200, 3500], "eastdown"]},
+        {"name": "west", "through": ["millbridge", [5500, 6300], [5000, 7700], "westlea"]},
+        {"name": "north", "through": ["westlea", [4300, 11000], "northgate", [8500, 13500], "stonely", [12000, 12400], "lakehead"]}
+    ],
+    "drive": {"road": "main", "street": "shore", "home": "lakehead", "away": "seaview", "couriers": 4},
+    "trees": {"density": 0.004, "bushes": 0.003},
+    "grass": {"road": "main", "density": 0.6, "reach": 26.0},
+    "navmesh": {"cell_size": 0.5, "cell_height": 0.2, "tile_size": 128, "agent_radius": 0.4, "agent_height": 1.8},
+    "streaming": {
+        "unload_margin": 32.0, "max_loaded_cells": 96, "budget_ms": 10.0,
+        "hlod_distance": 1024.0, "max_loaded_hlods": 160, "hlod_levels": [2560.0, 6000.0, 16000.0]
+    },
+    "grids": [
+        {"name": "ground", "cell_size": 512.0, "loading_range": 320.0, "max_loaded_cells": 16},
+        {"name": "props", "cell_size": 128.0, "loading_range": 192.0, "max_loaded_cells": 72}
+    ],
+    "data_layers": [
+        {"name": "day", "initial_state": "activated"},
+        {"name": "night", "initial_state": "unloaded"}
+    ]
+}

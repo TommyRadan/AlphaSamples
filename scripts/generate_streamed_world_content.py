@@ -10,7 +10,9 @@ generator seeded with the square's position, and a tower at the centre,
 always loaded), and worlds/streamed_world.world.json, a world of version 2
 naming them, on two grids: the ground and the blocks on "buildings", cells
 of 32 m loading 40 m out, the trees on "props", cells of 16 m loading 24 m
-out; and three data layers, which the demo switches as it walks: "night",
+out, its cells' HLODs drawn within 64 m and two coarser levels of them, of
+2 x 2 and 4 x 4 cells, beyond, within 128 m and 512 m; and three data
+layers, which the demo switches as it walks: "night",
 a lamp in each square, unloaded as the world starts, and a quest's bridge
 across the walk, whole on "bridge_intact" (activated) and broken in two on
 "bridge_broken" (unloaded). The world's cells are written by the engine's
@@ -178,7 +180,7 @@ def main():
         "format": "alphaengine.world", "version": 2,
         "objects": "scenes/streamed_world/objects.scene.json",
         "streaming": {"unload_margin": 8.0, "max_loaded_cells": 16, "budget_ms": 2.0,
-                      "hlod_distance": 160.0, "max_loaded_hlods": 128},
+                      "hlod_distance": 64.0, "max_loaded_hlods": 128, "hlod_levels": [128.0, 512.0]},
         "grids": [
             {"name": "buildings", "cell_size": CELL, "loading_range": 40.0, "max_loaded_cells": 16},
             {"name": "props", "cell_size": PROP_CELL, "loading_range": 24.0, "max_loaded_cells": 24},

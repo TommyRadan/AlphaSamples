@@ -83,6 +83,7 @@ budget"
     [terrain_world]="its walker carries the camera 5.5 m on every frame over plants cut out by alpha test, which \
 leaves a temporal upscaler no history to resolve them from (21.6 dB, 0.763), and the engine's own temporal AA at the \
 same scale scores no better (22.5 dB, 0.788); its smoke runs hold its walk"
+    [open_world]="its content is generated and cooked for its own runs (scripts/open_world.py), which hold its journey"
     [mass_crowd]="its ten thousand walkers, most of them a few pixels tall, step on every frame, and at 0.67 of the \
 resolution neither FSR 2 (33.0 dB, 0.904) nor the engine's own temporal AA (33.5 dB, 0.924) draws them as native does"
     [global_illumination]="its dark room is lit by screen probes, which are placed at the render resolution, so at \
