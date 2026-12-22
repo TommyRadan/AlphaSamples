@@ -3,7 +3,12 @@
 -- traveller and a guard trade four lines, each said from its speaker's node
 -- and queued on the main channel, so each waits for the one before. While
 -- the traveller asks the third, the guard shouts an alarm of a higher
--- priority, which cuts the question short; the guard's answer follows. Each
+-- priority, which cuts the question short as it starts; the guard's answer
+-- follows. The alarm is shouted from the question's own start event, not on
+-- a timer of the script's: a line ends with its voice, which the mixer plays
+-- in real time, while the script's clock is the game's, and a fixed frame
+-- time (--frame-time) or a slow frame sets the two apart, so a timer could
+-- fire after the question had ended on its own. Each
 -- line's audio is the locale's (English, or German with --locale de); the
 -- alarm has English audio alone, which the German run falls back to. The
 -- subtitle label shows the speaker's name and the line's text from the
@@ -16,7 +21,6 @@
 -- --fail-on-error fails on it.
 local dialogue_demo = {
     properties = {
-        alarm_after = 0.4, -- seconds into the question the alarm is shouted
         pause = 1.0, -- seconds between exchanges
     },
 }
@@ -62,7 +66,7 @@ function dialogue_demo:on_start()
         self:heard("started " .. event.line)
         self:check_subtitle(event)
         if event.line == "traveller_ask" and not event.relocalized then
-            self.alarm_in = self.alarm_after
+            dialogue.say("guard_alarm", { node = self.speakers.guard })
         end
     end)
     self.on_finished = events.on("dialogue_line_finished", function(event)
@@ -125,13 +129,6 @@ end
 function dialogue_demo:on_update(dt)
     if self.speakers == nil then
         return
-    end
-    if self.alarm_in ~= nil then
-        self.alarm_in = self.alarm_in - dt
-        if self.alarm_in <= 0 then
-            self.alarm_in = nil
-            dialogue.say("guard_alarm", { node = self.speakers.guard })
-        end
     end
     if self.next_in ~= nil then
         self.next_in = self.next_in - dt
