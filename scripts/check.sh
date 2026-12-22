@@ -380,11 +380,13 @@ if [ "$run_smoke" = 1 ] && [ "$built" = 1 ]; then
             record "cook lod" FAIL "see ${log_dir#"$repo_root"/}/cook-lod.log"
         fi
         # The soundtrack demo cooked into an archive: its music encoded as Opus, streamed from the archive while
-        # levels load beside it.
+        # levels load beside it. The cook counts a clip it took from the derived data cache too; that the archive's
+        # music is Opus shows in the run, which logs the codec it streams.
         soundtrack_dir="$repo_root/$build_dir/cooked-soundtrack"
         if cook soundtrack soundtrack "$soundtrack_dir" --archive \
-            && grep -q 'audio/soundtrack.ogg: [0-9]* bytes of opus' "$log_dir/cook-soundtrack.log"; then
-            record "cook soundtrack" pass "the music as Opus, in content.apak"
+            && [ -f "$soundtrack_dir/content.apak" ] && [ ! -e "$soundtrack_dir/content" ] \
+            && grep -qE ' [1-9][0-9]* encoded audio clips' "$log_dir/cook-soundtrack.log"; then
+            record "cook soundtrack" pass "the music encoded, in content.apak"
             smoke "smoke cooked soundtrack" "$log_dir/smoke-cooked-soundtrack.log" "$frames" "$soundtrack_dir" --
             if ! grep -q "'audio/soundtrack.ogg' streams (Opus" "$log_dir/smoke-cooked-soundtrack.log"; then
                 record "smoke cooked soundtrack" FAIL "the music did not stream as Opus"
