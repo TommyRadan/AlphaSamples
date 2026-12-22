@@ -9,6 +9,10 @@
 -- by a limit, and the head looks at the orb within 70 degrees of the way
 -- the robot faces.
 --
+-- The orb moves a fixed step at a time, as the rig is solved, so the pose a
+-- frame shows is off the orb by a step's travel at most, however long the
+-- frame took.
+--
 -- Each frame the robot checks itself, logging an error when the arm points
 -- fully and is off the orb, or the orb is well inside the head's reach and
 -- the head looks elsewhere, so a smoke run fails on it.
@@ -29,6 +33,7 @@ function pointer:on_start()
     self.checks = 0
     self.misses = 0
     self.next_report = 10
+    self.shown = false
     self.node:add_model(assets.model(self.model), function(min)
         if min then
             self:attach()
@@ -75,14 +80,20 @@ function pointer:orb_position(t)
     return vec3(at.x + distance * math.cos(heading), at.y + distance * math.sin(heading), height)
 end
 
-function pointer:on_update(dt)
+function pointer:on_update()
+    self.shown = true
+end
+
+function pointer:on_fixed_update(dt)
     if self.animator == nil then
         return
     end
-    self.clock = self.clock + dt
-    if self.clock >= self.settle then
+    -- The first step after a frame still sees the pose the frame showed and the orb where the frame left it.
+    if self.shown and self.clock >= self.settle then
         self:check()
     end
+    self.shown = false
+    self.clock = self.clock + dt
     local target = self:orb_position(self.clock)
     self.orb.position = target
     self.animator:set_rig_input("target", target)
@@ -92,7 +103,7 @@ function pointer:on_update(dt)
     end
 end
 
--- The pose shown against the orb where it was when that pose was solved.
+-- The pose shown against the orb where it was when that pose was solved, or a step before.
 function pointer:check()
     local orb = self.orb.world_position
     local shoulder = self.shoulder.world_position
