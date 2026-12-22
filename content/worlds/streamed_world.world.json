@@ -2573,7 +2573,11 @@
     "persistent_level": "worlds/streamed_world.cells/persistent_level.scene.json",
     "streaming": {
         "budget_ms": 2.0,
-        "hlod_distance": 160.0,
+        "hlod_distance": 64.0,
+        "hlod_levels": [
+            128.0,
+            512.0
+        ],
         "max_loaded_cells": 16,
         "max_loaded_hlods": 128,
         "unload_margin": 8.0

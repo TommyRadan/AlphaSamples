@@ -564,11 +564,12 @@ jobs:
             exit 1
           fi
           # The streamed world demo cooked into an archive: the cook builds an
-          # HLOD for each of its 121 cells on its two grids, and the walk draws
-          # the ones out of reach while its own checks hold.
+          # HLOD for each of its 121 cells on its two grids and for each
+          # square of 2 x 2 and of 4 x 4 of them, and the walk draws the ones
+          # out of reach while its own checks hold.
           ./Binaries/alpha_cook --archive projects/streamed_world "${RUNNER_TEMP}/cooked-streamed_world" \
             2>&1 | tee cook-streamed_world.log
-          grep -q ' 121 world cell HLODs' cook-streamed_world.log
+          grep -q ' 188 world cell HLODs' cook-streamed_world.log
           xvfb-run -a ./Binaries/AlphaSamples --project "${RUNNER_TEMP}/cooked-streamed_world" \
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-cooked-streamed_world.log
@@ -628,6 +629,15 @@ jobs:
           grep -q 'dlc: the door is shut' smoke-cooked-dlc-while-running.log
           grep -q "content: mounted the chunk 'bonus'" smoke-cooked-dlc-while-running.log
           grep -q 'dlc: the door is open onto the bonus level' smoke-cooked-dlc-while-running.log
+
+      # The streamed world from past its corner, the two coarser levels of
+      # its HLODs against every cell loaded: the captures, the difference
+      # image and the logs go to streamed-world-capture/, which a failure
+      # uploads.
+      - name: Capture check of the streamed world's HLODs
+        if: matrix.name == 'plain'
+        timeout-minutes: 15
+        run: scripts/check_streamed_world_capture.sh --validation --out streamed-world-capture
 
       # The cook is deterministic: the crate, streaming and lod projects,
       # each cooked frozen (from their meta files as they are, writing none)
@@ -708,7 +718,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-${{ matrix.name }}
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1465,12 +1478,21 @@ jobs:
           }
           if ($failed.Count -ne 0) { throw "these projects failed on d3d12: $($failed -join ', ')" }
 
+      # The cooked streamed world's HLODs, as the Linux smoke job checks them.
+      - name: Capture check of the streamed world's HLODs (d3d12, WARP, debug layer)
+        timeout-minutes: 30
+        shell: bash
+        run: scripts/check_streamed_world_capture.sh --backend d3d12 --validation --out streamed-world-capture
+
       - name: Upload smoke log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-logs-windows-d3d12
-          path: smoke-*.log
+          path: |
+            smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1715,6 +1737,16 @@ jobs:
             echo "::endgroup::"
           done
 
+      # The cooked streamed world's HLODs, as the Linux smoke job checks
+      # them; the logs join the others for the step below.
+      - name: Capture check of the streamed world's HLODs (Metal)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          scripts/check_streamed_world_capture.sh --backend metal --out streamed-world-capture
+          cp streamed-world-capture/hlods.log smoke-metal-streamed_world-hlods.log
+          cp streamed-world-capture/cells.log smoke-metal-streamed_world-cells.log
+
       # The validation layer aborts on an error but only logs a warning,
       # through NSLog to stderr, where --fail-on-error does not see it. Each
       # such message is an NSLog line, "<date> <time> AlphaSamples[pid:tid]
@@ -1762,6 +1794,8 @@ jobs:
           name: smoke-logs-macos-metal
           path: |
             smoke-*.log
+            streamed-world-capture/*.log
+            streamed-world-capture/*.png
             ~/Library/Application Support/AlphaEngine/AlphaEngine/crashes/
           if-no-files-found: ignore
           retention-days: 14

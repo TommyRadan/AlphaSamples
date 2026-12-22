@@ -3,16 +3,21 @@
 -- and the blocks into cells of 32 m loaded within 40 m, the trees into
 -- cells of 16 m loaded within 24 m, diagonally, and the engine's world
 -- streamer loads the cells within reach of it and unloads the ones it has
--- left behind; cooked, the cells out of reach but within 160 m draw their
--- simplified meshes (HLODs) instead of leaving holes. It walks a fixed step
--- a frame, so a headless run covers the walk whatever its frame rate, and
--- checks that the streamer's main-thread time stays under the stated
--- threshold, that no more cells of a grid are loaded than its limit,
--- that no cell within the walker's reach stays unloaded for long (a hole),
--- and, once the world draws HLODs, that a cell it walks out of, drawn by
--- itself or by its HLOD, stays drawn while it is within the HLOD distance;
--- a check that fails is an error, so a smoke run with --fail-on-error
--- fails on it.
+-- left behind; cooked, the cells out of reach but within 64 m draw their
+-- simplified meshes (HLODs) instead of leaving holes, and beyond them two
+-- coarser levels draw one for each square of 2 x 2 cells, within 128 m, and
+-- of 4 x 4. It walks a fixed step a frame, so a headless run covers the walk
+-- whatever its frame rate, and checks that the streamer's main-thread time
+-- stays under the stated threshold, that no more cells of a grid are loaded
+-- than its limit, that no cell within the walker's reach stays unloaded for
+-- long (a hole), and, once the world draws HLODs, that a cell it walks out
+-- of, drawn by itself or by its HLOD, stays drawn while it is within the
+-- HLOD distance; a check that fails is an error, so a smoke run with
+-- --fail-on-error fails on it.
+--
+-- With the ALPHAENGINE_STREAMED_WORLD_VIEW environment variable at "far" the
+-- demo stands still past the world's corner instead
+-- (scripts/demo/streamed_world_far.lua), for the capture check of the HLODs.
 --
 -- The world's data layers switch on the walk: the night falls as it starts
 -- (the "night" layer, a lamp in each square, activated), and past the
@@ -52,7 +57,7 @@ local streamed_world = {
         props_limit = 24,
         buildings_range = 40.0,
         props_range = 24.0,
-        hlod_distance = 160.0, -- the world's hlod_distance
+        hlod_distance = 64.0, -- the world's hlod_distance
         -- The bridge's cell, loaded from x = 104 on (its box within the buildings' 40 m), where the quest breaks it.
         bridge_cell = "buildings_4_4",
         bridge_seen_from = 106.0, -- from here until the swap, the whole bridge must be in
@@ -74,6 +79,11 @@ function streamed_world:on_start()
     if not partitioned then
         log.info("streamed world: the world is not partitioned here: " .. tostring(why))
     end
+    if engine.environment("ALPHAENGINE_STREAMED_WORLD_VIEW") == "far" then
+        self.node:add_script("scripts/demo/streamed_world_far.lua", { world = self.world })
+        self.done = true
+        return
+    end
     if not world.load(self.world) then
         log.error("streamed world: the world could not be loaded")
     end
@@ -89,6 +99,7 @@ function streamed_world:on_start()
     self.limits = { buildings = self.buildings_limit, props = self.props_limit }
     self.ranges = { buildings = self.buildings_range, props = self.props_range }
     self.peaks = {} -- the most cells of each grid loaded at once, by grid name
+    self.peak_nodes = 0 -- the most HLODs of the coarser levels drawn at once
     self.settled = {} -- the state each data layer last settled in, by name
     events.on("data_layer_streamed", function(event)
         self.settled[event.name] = event.state
@@ -119,6 +130,7 @@ function streamed_world:on_update(dt)
         log.warn(string.format("streamed world: a frame of streaming took %.2f ms, above %.1f ms", stats.ms,
                                self.threshold_ms))
     end
+    self.peak_nodes = math.max(self.peak_nodes, stats.hlod_nodes)
     -- Each grid holds its own limit.
     for _, grid in ipairs(stats.grids) do
         local limit = self.limits[grid.name]
@@ -224,9 +236,10 @@ function streamed_world:check(stats)
     end
     if self.holes == 0 and stats.cells_loaded >= 12 and stats.cells_unloaded >= 1 and self.slow <= self.slow_frames then
         log.info(string.format("streamed world: the walk's checks passed (%d cells loaded, %d unloaded, at most "
-                               .. "%d at once, %.2f ms at most a frame, at most %d HLODs drawn; at most %d buildings "
-                               .. "and %d props cells)", stats.cells_loaded, stats.cells_unloaded, stats.peak_loaded,
-                               stats.peak_ms, stats.peak_hlods, self.peaks.buildings or 0, self.peaks.props or 0))
+                               .. "%d at once, %.2f ms at most a frame, at most %d HLODs drawn and %d of the "
+                               .. "coarser levels; at most %d buildings and %d props cells)", stats.cells_loaded,
+                               stats.cells_unloaded, stats.peak_loaded, stats.peak_ms, stats.peak_hlods,
+                               self.peak_nodes, self.peaks.buildings or 0, self.peaks.props or 0))
     end
 end
 
