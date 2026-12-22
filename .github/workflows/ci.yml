@@ -306,30 +306,37 @@ jobs:
   # missing barrier the default checks miss, then with the async compute
   # passes forced to run as async work on lavapipe's single queue; every
   # other project under projects/ then runs the same two ways, for fewer
-  # frames. The plain entry then cooks and runs the crate, streaming and
+  # frames. The plain build then cooks and runs the crate, streaming and
   # lod projects, and runs the install folder from where it is moved to.
   # Every run records the shader variants it compiled, and a variant that
   # neither the engine's manifest nor the runner's lists fails the job: a
   # Release build, which compiles none at run time, would fail on it.
   #
-  # The second entry repeats the runs under AddressSanitizer +
-  # UndefinedBehaviorSanitizer. Its leak check reads
+  # A project takes about the same time in every run, so the time grows
+  # with the number of projects: each build runs them in shards, a job
+  # each, that scripts/shard_projects.sh deals them out to. The first
+  # shard of a build also makes every run that is not one of those.
+  #
+  # The asan+ubsan entries repeat the runs under AddressSanitizer +
+  # UndefinedBehaviorSanitizer. Their leak check reads
   # .github/lsan-suppressions.txt, which covers the state libX11 keeps in
   # its own globals: SDL unloads the library at shutdown, so that state is
   # unreachable by the time LeakSanitizer runs.
   # ---------------------------------------------------------------------------
   smoke:
-    name: smoke (linux vulkan ${{ matrix.name }})
+    name: smoke (linux vulkan ${{ matrix.name }} ${{ matrix.shard }}/${{ matrix.shards }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: plain
-            cmake_args: ""
-          - name: asan+ubsan
-            cmake_args: -DALPHAENGINE_SANITIZE=address,undefined
+          - {name: plain, shard: 1, shards: 2, cmake_args: ""}
+          - {name: plain, shard: 2, shards: 2, cmake_args: ""}
+          - {name: asan+ubsan, shard: 1, shards: 3, cmake_args: "-DALPHAENGINE_SANITIZE=address,undefined"}
+          - {name: asan+ubsan, shard: 2, shards: 3, cmake_args: "-DALPHAENGINE_SANITIZE=address,undefined"}
+          - {name: asan+ubsan, shard: 3, shards: 3, cmake_args: "-DALPHAENGINE_SANITIZE=address,undefined"}
     env:
+      SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
       VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
       ALPHAENGINE_GRAPHICS_BACKEND: vulkan
@@ -380,7 +387,8 @@ jobs:
           key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'alpha/CMakeLists.txt', 'alpha/cmake/*.cmake') }}
           restore-keys: fetchcontent-${{ runner.os }}-
 
-      # Keyed on the entry: the sanitizers change every object file.
+      # Keyed on the build, which its shards share: the sanitizers change
+      # every object file.
       - name: Cache ccache
         uses: actions/cache@v4
         with:
@@ -406,6 +414,7 @@ jobs:
       # A smaller window than the engine's default keeps lavapipe's
       # software rasterizer inside the timeout.
       - name: Smoke run (validation)
+        if: matrix.shard == 1
         timeout-minutes: 8
         run: |
           set -euo pipefail
@@ -414,6 +423,7 @@ jobs:
             2>&1 | tee smoke-validation.log
 
       - name: Smoke run (synchronization validation)
+        if: matrix.shard == 1
         timeout-minutes: 8
         env:
           VK_LAYER_ENABLES: VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
@@ -428,6 +438,7 @@ jobs:
       # the graphics queue checks the cross-queue synchronisation the
       # frame graph sets up, under synchronization validation.
       - name: Smoke run (async compute, synchronization validation)
+        if: matrix.shard == 1
         timeout-minutes: 8
         env:
           VK_LAYER_ENABLES: VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
@@ -439,6 +450,7 @@ jobs:
             2>&1 | tee smoke-async-compute.log
 
       - name: Smoke run (hello_world)
+        if: matrix.shard == 1
         timeout-minutes: 8
         run: |
           set -euo pipefail
@@ -450,43 +462,54 @@ jobs:
             --width 640 --height 360 --frames 120 --fail-on-error \
             2>&1 | tee smoke-hello_world-sync.log
 
-      # About forty minutes under the sanitizers for the sixty-odd projects,
-      # two runs each; the limit leaves room for projects still to come.
-      - name: Smoke run (every other project)
+      # The 105 projects, two runs each, take 42 to 72 minutes on a hosted
+      # runner and 95 to 125 under the sanitizers: about half an hour a
+      # shard, three quarters on a slow runner. The limit leaves room for
+      # projects still to come.
+      - name: Smoke run (the shard's projects)
         timeout-minutes: 75
         run: |
           set -euo pipefail
           sync_validation=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT
-          for project in projects/*/; do
-            name=$(basename "${project}")
+          projects=$(scripts/shard_projects.sh "${SHARD}")
+          for name in ${projects}; do
             if [ "${name}" = showcase ]; then
               continue
             fi
             echo "::group::${name}"
-            xvfb-run -a ./Binaries/AlphaSamples --project "${project}" \
+            xvfb-run -a ./Binaries/AlphaSamples --project "projects/${name}" \
               --width 640 --height 360 --frames 120 --fail-on-error \
               2>&1 | tee "smoke-project-${name}.log"
             echo "::endgroup::"
             echo "::group::${name} (synchronization validation)"
-            VK_LAYER_ENABLES=${sync_validation} xvfb-run -a ./Binaries/AlphaSamples --project "${project}" \
+            VK_LAYER_ENABLES=${sync_validation} xvfb-run -a ./Binaries/AlphaSamples --project "projects/${name}" \
               --width 640 --height 360 --frames 120 --fail-on-error \
               2>&1 | tee "smoke-project-${name}-sync.log"
             echo "::endgroup::"
+            case "${name}" in
+              # The mixer demo logs once its music has ducked under the dialogue.
+              mixer) grep -q 'mixer demo: the music ducked' smoke-project-mixer.log ;;
+              # The crowd demo logs once it has counted its animators' updates with and without the update LOD.
+              crowd) grep -q "crowd: the .* animators advanced" smoke-project-crowd.log ;;
+              # The HRTF demo logs once the mixer's head model has placed its speaker.
+              hrtf) grep -q 'hrtf demo: the head model placed the speaker' smoke-project-hrtf.log ;;
+              # The navigation demo must have taken every tile from the baked mesh it ships.
+              navigation)
+                if grep -q "is out of date" smoke-project-navigation.log smoke-project-navigation-sync.log; then
+                  echo "::error::the navigation demo's baked mesh did not match its scene"
+                  exit 1
+                fi
+                ;;
+            esac
           done
-          # The mixer demo logs once its music has ducked under the dialogue.
-          grep -q 'mixer demo: the music ducked' smoke-project-mixer.log
-          # The crowd demo logs once it has counted its animators' updates with and without the update LOD.
-          grep -q "crowd: the .* animators advanced" smoke-project-crowd.log
-          # The HRTF demo logs once the mixer's head model has placed its speaker.
-          grep -q 'hrtf demo: the head model placed the speaker' smoke-project-hrtf.log
 
       # The navigation demo ships a baked navigation mesh: a bake of its
       # scene must write the same bytes (10 frames, before its director
-      # shuts the door), so the file is held to the scene, and its smoke
-      # runs above must have taken every tile from it. The bake is the
-      # same on the GCC build only, so only the plain entry runs it.
+      # shuts the door), so the file is held to the scene. The bake is the
+      # same on the GCC build only, and once is enough, so only the plain
+      # build runs it.
       - name: Baked navigation mesh
-        if: matrix.name == 'plain'
+        if: matrix.name == 'plain' && matrix.shard == 1
         timeout-minutes: 8
         run: |
           set -euo pipefail
@@ -494,10 +517,6 @@ jobs:
             --width 640 --height 360 --frames 10 --fail-on-error \
             --bake-navmesh content/navmesh/navigation.navmesh --bake-navmesh-check \
             2>&1 | tee bake-navmesh-check.log
-          if grep -q "is out of date" smoke-project-navigation.log smoke-project-navigation-sync.log; then
-            echo "::error::the navigation demo's baked mesh did not match its scene"
-            exit 1
-          fi
 
       # The cooked build: alpha_cook cooks the crate project, whose scene
       # draws a glTF model with a PNG texture, into a directory that must
@@ -512,7 +531,7 @@ jobs:
       # demo, without its downloadable chunk, with it and with it moved in
       # while it runs.
       - name: Smoke run (cooked projects)
-        if: matrix.name == 'plain'
+        if: matrix.name == 'plain' && matrix.shard == 1
         timeout-minutes: 16
         run: |
           set -euo pipefail
@@ -648,7 +667,7 @@ jobs:
       # whichever project it is for. Each of the four cooks takes about a
       # minute with no cache to help it.
       - name: Cook twice and compare
-        if: matrix.name == 'plain'
+        if: matrix.name == 'plain' && matrix.shard == 1
         timeout-minutes: 12
         run: |
           set -euo pipefail
@@ -671,9 +690,9 @@ jobs:
       # other project and on the plugin project, whose plugin's content the
       # install cooked into the runner's (content/banner/), with the shader
       # override off so nothing is read from the checkout. Once is enough,
-      # so only the plain entry runs it.
+      # so only the plain build runs it.
       - name: Smoke run (moved install)
-        if: matrix.name == 'plain'
+        if: matrix.name == 'plain' && matrix.shard == 1
         timeout-minutes: 8
         env:
           ALPHAENGINE_SHADER_DIR: "off"
@@ -717,7 +736,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-logs-${{ matrix.name }}
+          name: smoke-logs-${{ matrix.name }}-${{ matrix.shard }}
           path: smoke-*.log
           if-no-files-found: ignore
           retention-days: 14
@@ -730,20 +749,26 @@ jobs:
   # off, as in a shipped build; a non-zero exit or any [ERR] / [FTL] line
   # fails the step, as does a run that loads the shader compiler: a Release
   # build runs on the shader variants it compiled, and one it lacks fails
-  # the run. Then it captures the projects scripts/check_upscaler_capture.sh
+  # the run. Two shards, a job each, share the projects (see the smoke
+  # job). Then each captures those scripts/check_upscaler_capture.sh
   # holds at native resolution with temporal AA and with FSR 2 at its
   # quality preset, fails when an FSR 2 screenshot falls below the luma
   # PSNR and SSIM thresholds the script states, and prints each pair's GPU
-  # frame time side by side; and captures each view of the materials
+  # frame time side by side; and one captures each view of the materials
   # project, failing when one moves from the capture stored in
   # captures/materials/ (scripts/check_materials_capture.sh), the light
   # function and the eye sample (scripts/check_light_function_capture.sh,
   # scripts/check_eye_capture.sh) the same way.
   # ---------------------------------------------------------------------------
   smoke-release:
-    name: smoke (linux vulkan release)
+    name: smoke (linux vulkan release ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
+      SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
       ALPHAENGINE_GRAPHICS_BACKEND: vulkan
       SDL_AUDIO_DRIVER: dummy
@@ -804,15 +829,25 @@ jobs:
         run: cmake --build build --target AlphaSamples
 
       - name: Smoke run (release)
-        timeout-minutes: 25
+        if: matrix.shard == 1
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           xvfb-run -a ./Binaries/AlphaSamples \
             --width 640 --height 360 --frames 300 --fail-on-error \
             2>&1 | tee smoke-release.log
-          for dir in projects/*/; do
-            project=$(basename "$dir")
-            [ "$project" = showcase ] && continue
+
+      # About 25 minutes on a hosted runner for the 105 projects, so 11 to
+      # 14 a shard; the limit leaves room for projects still to come.
+      - name: Smoke run (release, the shard's projects)
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          projects=$(scripts/shard_projects.sh "${SHARD}")
+          for project in ${projects}; do
+            if [ "${project}" = showcase ]; then
+              continue
+            fi
             xvfb-run -a ./Binaries/AlphaSamples --project "projects/$project" \
               --width 640 --height 360 --frames 120 --fail-on-error \
               2>&1 | tee "smoke-release-$project.log"
@@ -824,15 +859,17 @@ jobs:
 
       # FSR 2 at 0.67 of the output against native: the captures, the
       # difference images and the logs go to upscaler-capture/, which a
-      # failure uploads.
+      # failure uploads. About a quarter of a minute a project, 12 to 14
+      # minutes a shard.
       - name: Capture check of FSR 2 against native
         timeout-minutes: 20
-        run: scripts/check_upscaler_capture.sh --runner Binaries/AlphaSamples --out upscaler-capture
+        run: scripts/check_upscaler_capture.sh --runner Binaries/AlphaSamples --shard "${SHARD}" --out upscaler-capture
 
       # The image frame generation presents before a rendered frame against
       # the frame rendered at its time: the captures and the logs go to
       # frame-generation-capture/, which a failure uploads.
       - name: Capture check of frame generation
+        if: matrix.shard == 1
         timeout-minutes: 10
         run: scripts/check_frame_generation_capture.sh --runner Binaries/AlphaSamples --out frame-generation-capture
 
@@ -840,6 +877,7 @@ jobs:
       # captures, the difference images and the logs go to
       # materials-capture/, which a failure uploads.
       - name: Capture check of the materials views
+        if: matrix.shard == 1
         timeout-minutes: 15
         run: scripts/check_materials_capture.sh --runner Binaries/AlphaSamples --out materials-capture
 
@@ -847,6 +885,7 @@ jobs:
       # capture: the capture, the difference image and the log go to
       # light-function-capture/, which a failure uploads.
       - name: Capture check of the light function
+        if: matrix.shard == 1
         timeout-minutes: 10
         run: scripts/check_light_function_capture.sh --runner Binaries/AlphaSamples --out light-function-capture
 
@@ -855,6 +894,7 @@ jobs:
       # capture; the captures, the difference image and the logs go to
       # eye-capture/, which a failure uploads.
       - name: Capture check of the eye
+        if: matrix.shard == 1
         timeout-minutes: 10
         run: scripts/check_eye_capture.sh --runner Binaries/AlphaSamples --out eye-capture
 
@@ -862,7 +902,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-logs-release
+          name: smoke-logs-release-${{ matrix.shard }}
           path: |
             smoke-*.log
             upscaler-capture/
@@ -1308,11 +1348,16 @@ jobs:
   # feature, which the runner image leaves out, so the job installs it
   # first, and checks the log for the lines that say the run was on WARP
   # with the layer on. The default project runs for 120 frames, every
-  # other project for 60.
+  # other project for 60. Three shards, a job each, share the projects (see
+  # the smoke job).
   # ---------------------------------------------------------------------------
   smoke-windows-d3d12:
-    name: smoke (windows d3d12)
+    name: smoke (windows d3d12 ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       SCCACHE_DIR: ${{ github.workspace }}\.sccache
       SCCACHE_CACHE_SIZE: 1G
@@ -1443,6 +1488,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "cmake build failed" }
 
       - name: Smoke run (d3d12, WARP, debug layer)
+        if: matrix.shard == 1
         timeout-minutes: 10
         shell: pwsh
         run: |
@@ -1454,20 +1500,26 @@ jobs:
           if ($log -notmatch "d3d12: debug layer enabled") { throw "the run did not enable the Direct3D 12 debug layer" }
           if ($log -notmatch "d3d12: adapter '.*' \(software\)") { throw "the run did not render on WARP" }
 
-      - name: Smoke run every other project (d3d12, WARP, debug layer)
-        # About an hour and a half on a typical runner for the sixty-odd
-        # projects, a fifth of it the stress project's instances on WARP; the
-        # limit leaves room for a slow runner and for projects still to come.
+      - name: Smoke run (d3d12, WARP, debug layer, the shard's projects)
+        # About an hour a shard on a typical runner, the stress and particles
+        # projects over ten minutes each. The terrain project's scattered
+        # pines and rocks take WARP about a minute and a half a frame there,
+        # so it runs for ten: enough for its rays, while the smoke job holds
+        # the bodies it drops. The shards are dealt out as
+        # scripts/shard_projects.sh deals them.
         timeout-minutes: 150
         shell: pwsh
         run: |
           $failed = @()
-          foreach ($project in Get-ChildItem projects -Directory) {
+          $projects = @(Get-ChildItem projects -Directory)
+          for ($i = ${{ matrix.shard }} - 1; $i -lt $projects.Count; $i += ${{ strategy.job-total }}) {
+            $project = $projects[$i]
             if ($project.Name -eq "showcase") { continue }
+            $frames = if ($project.Name -eq "terrain") { 10 } else { 60 }
             $log = "smoke-d3d12-$($project.Name).log"
             Write-Host "::group::$($project.Name)"
             .\Binaries\AlphaSamples.exe --project $project.FullName --backend d3d12 --d3d12-adapter warp `
-              --d3d12-debug-layer on --width 640 --height 360 --frames 60 --fail-on-error 2>&1 |
+              --d3d12-debug-layer on --width 640 --height 360 --frames $frames --fail-on-error 2>&1 |
               Tee-Object -FilePath $log
             $code = $LASTEXITCODE
             Write-Host "::endgroup::"
@@ -1479,7 +1531,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-logs-windows-d3d12
+          name: smoke-logs-windows-d3d12-${{ matrix.shard }}
           path: smoke-*.log
           if-no-files-found: ignore
           retention-days: 14
@@ -1598,12 +1650,18 @@ jobs:
   # (MTL_DEBUG_LAYER_WARNING_MODE=nslog), which fails the job unless the
   # allowlist of the validation-messages step names it. The log must also
   # show the Metal device coming up, so a silent fallback to another
-  # backend fails the job.
+  # backend fails the job. Two shards, a job each, share the projects (see
+  # the smoke job).
   # ---------------------------------------------------------------------------
   smoke-macos-metal:
-    name: smoke (macos metal)
+    name: smoke (macos metal ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
+      SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 1G
       MTL_DEBUG_LAYER: "1"
@@ -1695,6 +1753,7 @@ jobs:
 
       # A small window keeps the run short on the runner's virtual GPU.
       - name: Smoke run (Metal, API and shader validation)
+        if: matrix.shard == 1
         timeout-minutes: 8
         run: |
           set -euo pipefail
@@ -1706,20 +1765,19 @@ jobs:
             exit 1
           fi
 
-      # About eighteen minutes for the sixty-odd projects, a quarter of a
-      # minute each; the limit leaves room for a slow runner and for
-      # projects still to come.
-      - name: Smoke run (Metal, every project)
-        timeout-minutes: 40
+      # About half a minute a project, so 23 to 34 minutes a shard of the
+      # 105 projects; the limit leaves room for projects still to come.
+      - name: Smoke run (Metal, the shard's projects)
+        timeout-minutes: 50
         run: |
           set -euo pipefail
-          for project in projects/*/; do
-            name=$(basename "${project}")
+          projects=$(scripts/shard_projects.sh "${SHARD}")
+          for name in ${projects}; do
             if [ "${name}" = showcase ]; then
               continue
             fi
             echo "::group::${name}"
-            ./Binaries/AlphaSamples --backend metal --project "${project}" \
+            ./Binaries/AlphaSamples --backend metal --project "projects/${name}" \
               --width 640 --height 360 --frames 120 --fail-on-error \
               2>&1 | tee "smoke-metal-${name}.log"
             echo "::endgroup::"
@@ -1769,7 +1827,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-logs-macos-metal
+          name: smoke-logs-macos-metal-${{ matrix.shard }}
           path: |
             smoke-*.log
             ~/Library/Application Support/AlphaEngine/AlphaEngine/crashes/

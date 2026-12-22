@@ -30,6 +30,7 @@
 #                     build-logs/upscaler-capture)
 #   --frames <n>      frames each run renders; the screenshot is the last (default: 60, over three
 #                     of FSR 2's 18-frame jitter cycles at the quality preset)
+#   --shard <n>/<of>  check one shard of the default projects, as shard_projects.sh deals them out
 #   project...        the projects to check (default: every project under projects/ but those
 #                     excluded below)
 #   -h, --help        print this help
@@ -95,6 +96,7 @@ runner=Binaries/AlphaSamples
 scripts=alpha/scripts
 out=build-logs/upscaler-capture
 frames=60
+shard=1/1
 projects=()
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -102,6 +104,7 @@ while [ $# -gt 0 ]; do
         --scripts) scripts=$2; shift ;;
         --out) out=$2; shift ;;
         --frames) frames=$2; shift ;;
+        --shard) shard=$2; shift ;;
         -h | --help) awk 'NR > 4 && /^#/ { sub(/^# ?/, ""); print; next } NR > 4 { exit }' "$0"; exit 0 ;;
         -*) echo "check_upscaler_capture.sh: unknown option '$1' (see --help)" >&2; exit 2 ;;
         *) projects+=("$1") ;;
@@ -117,11 +120,11 @@ if [ ! -f "$scripts/compare_capture.py" ]; then
     exit 2
 fi
 if [ ${#projects[@]} -eq 0 ]; then
-    for dir in projects/*/; do
-        name=$(basename "$dir")
+    names=$(scripts/shard_projects.sh "$shard") || exit 2
+    for name in $names; do
         if [ -n "${excluded[$name]:-}" ]; then
             echo "skipping $name: ${excluded[$name]}"
-        elif [ -f "$dir/project.json" ]; then
+        elif [ -f "projects/$name/project.json" ]; then
             projects+=("$name")
         fi
     done
